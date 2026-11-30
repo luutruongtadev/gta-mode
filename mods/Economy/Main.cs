@@ -70,20 +70,13 @@ namespace Economy
             ModBus.RegisterBank(() => _bank);
             ModBus.RegisterWithdrawAll(WithdrawAllForUninstall);
             ModBus.RegisterBankOps(PayFromBank, DepositFromMod);
-            ModBus.RegisterPhoneApp("bank", "Ngan hang", unchecked((int)0xFF14705A), () =>
-            {
-                if (CharacterKey() != "Other" && _character != CharacterKey()) LoadCharacter();
-                return new System.Collections.Generic.List<Tuple<string, string, Action>>
-                {
-                    Tuple.Create("So du tai khoan", $"${_bank:N0}", (Action)null),
-                    Tuple.Create("Tien mat trong vi", $"${Game.Player.Money:N0}", (Action)null),
-                    Tuple.Create("Rut / gui tien", "Den ATM bat ky va nhan E", (Action)null),
-                    Tuple.Create("Moi ngay", $"Lai {_interestPercent:0.##}% - chi phi sinh hoat ${_livingCost}", (Action)null),
-                };
-            });
+            _mobileWithdraw = Settings.GetValue("Phone", "MobileWithdraw", true);
+            _mobileFeePercent = Settings.GetValue("Phone", "MobileFeePercent", 2f);
+            _atmBlips = Settings.GetValue("General", "AtmBlips", true);
+            ModBus.RegisterPhoneApp("bank", "Ngan hang", unchecked((int)0xFF14705A), BankAppItems);
 
             Tick += Perf.Wrap(this, "Economy", OnTick);
-            Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };
+            Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); ModBus.UnregisterPhoneApp("bank"); RemoveDroppedBag(); ClearAtmBlips(); };
         }
 
         // ------------------------------------------------------------------ dữ liệu
@@ -203,6 +196,95 @@ namespace Economy
             Notification.Show($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
         }
 
+        // ------------------------------------------------------------------ app Ngân hàng & tìm ATM
+
+        private bool _mobileWithdraw, _atmBlips;
+        private float _mobileFeePercent;
+        private readonly System.Collections.Generic.Dictionary<int, Blip> _atmBlipMap = new System.Collections.Generic.Dictionary<int, Blip>();
+        private int _nextAtmScan;
+        private Blip _atmRoute;
+
+        private System.Collections.Generic.List<Tuple<string, string, Action>> BankAppItems()
+        {
+            if (CharacterKey() != "Other" && _character != CharacterKey()) LoadCharacter();
+            var l = new System.Collections.Generic.List<Tuple<string, string, Action>>
+            {
+                Tuple.Create("So du tai khoan", $"${_bank:N0}", (Action)null),
+                Tuple.Create("Tien mat trong vi", $"${Game.Player.Money:N0}", (Action)null),
+                Tuple.Create("Tim ATM gan nhat", "Dat duong chi dan toi cay ATM gan nhat (trong 500m)", (Action)FindNearestAtm),
+            };
+            if (_mobileWithdraw)
+                foreach (int amount in new[] { 500, 1000, 5000, 10000 })
+                {
+                    int fee = MobileFee(amount);
+                    int a = amount;
+                    l.Add(Tuple.Create($"Rut ${amount:N0} qua app", $"Phi ${fee} - khong can toi ATM", (Action)(() => MobileWithdraw(a))));
+                }
+            l.Add(Tuple.Create("Moi ngay", $"Lai {_interestPercent:0.##}% - chi phi sinh hoat ${_livingCost}", (Action)null));
+            return l;
+        }
+
+        private int MobileFee(int amount) => Math.Max(10, (int)(amount * _mobileFeePercent / 100f));
+
+        private void MobileWithdraw(int amount)
+        {
+            int fee = MobileFee(amount);
+            if (_bank < amount + fee) { Notification.Show("~r~So du khong du."); return; }
+            _bank -= amount + fee;
+            Game.Player.Money += amount;
+            Save();
+            Notification.Show($"Da rut ~g~${amount:N0}~s~ qua app (phi ${fee}).");
+        }
+
+        private void FindNearestAtm()
+        {
+            Ped player = ModUtil.PlayerPed;
+            Prop nearest = World.GetNearbyProps(player.Position, 500f, AtmModelList)
+                .OrderBy(p => p.Position.DistanceTo(player.Position)).FirstOrDefault();
+            if (nearest == null) { Notification.Show("~o~Khong thay ATM trong 500m.~s~ Thu vao khu pho, tram xang, cua hang."); return; }
+            if (_atmRoute != null && _atmRoute.Exists()) _atmRoute.Delete();
+            _atmRoute = World.CreateBlip(nearest.Position);
+            _atmRoute.Sprite = (BlipSprite)108; // biểu tượng ngân hàng ($)
+            _atmRoute.Color = BlipColor.Green;
+            _atmRoute.ShowRoute = true;
+            _atmRoute.Name = "ATM gan nhat";
+            Notification.Show($"ATM gan nhat cach {nearest.Position.DistanceTo(player.Position):0}m - da chi duong.");
+        }
+
+        /// <summary>Dò ATM quanh người chơi mỗi 5 giây và gắn biểu tượng $ (gần thì hiện, xa thì gỡ).</summary>
+        private void ScanAtms(Ped player)
+        {
+            if (!_atmBlips) return;
+            float radius = Perf.Radius(150f);
+            var seen = new System.Collections.Generic.HashSet<int>();
+            foreach (Prop atm in World.GetNearbyProps(player.Position, radius, AtmModelList))
+            {
+                seen.Add(atm.Handle);
+                if (_atmBlipMap.ContainsKey(atm.Handle) || _atmBlipMap.Count >= 30) continue;
+                Blip b = World.CreateBlip(atm.Position);
+                b.Sprite = (BlipSprite)108;
+                b.Color = BlipColor.Green;
+                b.Scale = 0.6f;
+                b.IsShortRange = true;
+                b.Name = "ATM";
+                _atmBlipMap[atm.Handle] = b;
+            }
+            foreach (int h in _atmBlipMap.Keys.Where(h => !seen.Contains(h)).ToList())
+            {
+                if (_atmBlipMap[h].Exists()) _atmBlipMap[h].Delete();
+                _atmBlipMap.Remove(h);
+            }
+            // Tới nơi thì bỏ đường chỉ dẫn
+            if (_atmRoute != null && _atmRoute.Exists() && _atmRoute.Position.DistanceTo(player.Position) < 5f) { _atmRoute.Delete(); _atmRoute = null; }
+        }
+
+        private void ClearAtmBlips()
+        {
+            foreach (Blip b in _atmBlipMap.Values) if (b.Exists()) b.Delete();
+            _atmBlipMap.Clear();
+            if (_atmRoute != null && _atmRoute.Exists()) _atmRoute.Delete();
+        }
+
         private static readonly Model[] AtmModelList = AtmModels.Select(m => new Model(m)).ToArray(); // tạo một lần
         private bool _nearAtm;
         private int _hudBank = int.MinValue;
@@ -243,6 +325,7 @@ namespace Economy
             if (ModUtil.Every(ref _nextSlowUpdate, 250))
             {
                 HandleDroppedBag(player);
+                if (ModUtil.Every(ref _nextAtmScan, 5000)) ScanAtms(player);
                 HandleNewDay();
                 if (!ModUtil.ShouldPause() && Perf.AmbientAllowed) HandleMuggers(player);
             }

@@ -288,6 +288,10 @@ Gồm 5 ngành, toàn bộ tính theo **từng ngày trong game** (không tạo 
 
 ## Mod: Economy (kinh tế & ví tiền)
 
+- **Tìm ATM**:
+  - Các cây ATM trong khoảng 150m quanh bạn tự hiện biểu tượng **$ xanh** trên bản đồ thu nhỏ.
+  - App **Ngân hàng** (F2) có mục **"Tim ATM gan nhat"**: dò trong 500m và chỉ đường tới cây gần nhất.
+  - Rút tiền **qua app** cũng được, không cần tới ATM: mất 2% phí, tối thiểu $10. Tắt được trong `Economy.ini`.
 - Số tiền hiện ở góc màn hình là **tiền mặt**. Phần còn lại nằm trong **ngân hàng**, hiện ngay bên dưới dạng `NH $...`.
 - Lần đầu cài mod, tiền vượt quá $500 sẽ được chuyển vào ngân hàng. Mua đồ chỉ trừ tiền mặt, nên bạn phải **ra ATM** (bấm E) để rút tiền. Mỗi lần rút mất $5.
 - Chết thì **rơi 50% tiền mặt** tại chỗ. Bạn có 5 phút để quay lại nhặt.
