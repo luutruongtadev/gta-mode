@@ -46,6 +46,7 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | WeaponLimit | MEDIUM → LOW | Kiểm tra vũ khí: trước đây ~400 native + cấp phát mỗi 0.5s | Một lần duyệt mảng vũ khí tính sẵn mỗi 1.5s × tải; cache phân loại; tìm cốp/tủ mỗi 200ms | — |
 | WeaponSystem | LOW–MEDIUM | Đồng bộ vũ khí 1s (~100 native) + 2–3 native/frame khi đi bộ | Mảng vũ khí & phân loại tính sẵn; độ bền ghi theo lô mỗi giây; chỉ đếm đạn khi cầm súng | Bắn tự động liên tục: mỗi frame đọc số đạn trong băng |
 | TrunkInventory | LOW | Tìm cốp xe gần | 200ms qua SharedScan; kiểm tra xe nổ 2s; menu dựng lại chỉ khi thao tác | — |
+| Business | LOW | Tính toán 1 lần / ngày trong game; tìm cơ sở gần mỗi 300ms (33 điểm) | NPC chỉ khi ở gần chung cư / xưởng (tối đa 4, trong ngân sách chung) | Spawn NPC khi tới gần có thể khựng 1 frame |
 | GtaMods.Core | LOW | Ghi file lưu | Debounce 15s, chỉ ghi khi có thay đổi | — |
 | HuntingFishing | LOW | Tìm xác thú | 250ms qua SharedScan, cache hash model; tối thiểu khi câu cá | Minigame câu cá vẽ UI mỗi frame (chỉ khi đang kéo cá) |
 | StoreRobbery | LOW | Xác định thu ngân khi ngắm | Chỉ chạy khi ở trong 40m quanh cửa hàng (kiểm tra 500ms); bỏ LINQ | — |

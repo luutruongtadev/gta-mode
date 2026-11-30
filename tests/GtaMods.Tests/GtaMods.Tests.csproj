@@ -11,5 +11,7 @@
     <Compile Include="..\..\core\GtaMods.Core\ItemTypes.cs" Link="Linked\ItemTypes.cs" />
     <Compile Include="..\..\core\GtaMods.Core\InventoryCodec.cs" Link="Linked\InventoryCodec.cs" />
     <Compile Include="..\..\shared\IniText.cs" Link="Linked\IniText.cs" />
+    <Compile Include="..\..\mods\Business\Sim.cs" Link="Linked\BusinessSim.cs" />
+    <Compile Include="..\..\mods\Business\Sites.cs" Link="Linked\BusinessSites.cs" />
   </ItemGroup>
 </Project>

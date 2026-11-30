@@ -20,13 +20,14 @@ internal static class Program
         IniTests();
         CodecTests();
         SectionKeyTests();
+        BusinessTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");
         return _fail == 0 ? 0 : 1;
     }
 
-    private static void Check(bool ok, string name)
+    internal static void Check(bool ok, string name)
     {
         if (ok) { _pass++; Console.WriteLine("  [OK]   " + name); }
         else { _fail++; Console.WriteLine("  [LOI]  " + name); }

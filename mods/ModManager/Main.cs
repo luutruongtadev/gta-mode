@@ -35,6 +35,7 @@ namespace ModManager
             ("WeaponSystem", "Quan ly vu khi"),
             ("TrunkInventory", "Kho do cop xe"),
             ("Economy", "Vi tien & ngan hang"),
+            ("Business", "Kinh doanh (cua hang, nha hang, bar, cho thue, xuong xe)"),
             ("SmartPhone", "Dien thoai"),
             ("Trainer", "Menu trainer"),
             ("PerfMonitor", "Do hieu nang"),
@@ -197,11 +198,15 @@ namespace ModManager
             Perf.SetRuntimeDisabled("Economy", true);
             IniEditor.Set(_iniPath, "Modules", "Economy", "false");
 
+            // 2b) Gom tiền trong két mọi cơ sở kinh doanh (mod Business) về ví
+            int? business = ModBus.CollectAllBusinessCash();
+
             // 3) Trả vũ khí, đạn, tiền trong mọi cốp xe / tủ ở nhà về nhân vật
             GtaMods.Core.SafeUninstall.Result r = GtaMods.Core.SafeUninstall.ReturnAllToPlayer();
 
             Notification.Show($"~g~Da tra ve nhan vat:~s~ {r.Weapons} vu khi, {r.Ammo} vien dan, ${r.Cash + (bank ?? 0):N0} tien" +
-                              (bank.HasValue ? $" (gom ${bank.Value:N0} tu ngan hang)" : ""));
+                              (bank.HasValue ? $" (gom ${bank.Value:N0} tu ngan hang)" : "") +
+                              (business.HasValue ? $"~n~Tien trong ket cac co so kinh doanh: ${business.Value:N0}. Co so kinh doanh se mat khi go mod." : ""));
             if (r.LootLeft > 0)
                 Notification.Show($"~o~Con {r.LootLeft} mon (thit, da, ca...)~s~ khong co trong game goc - hay ban truoc khi go mod.");
             Notification.Show("~b~Buoc tiep:~s~ LUU GAME, roi go cac DLL. Lap lai cho tung nhan vat (Michael / Franklin / Trevor).");

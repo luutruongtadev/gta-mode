@@ -23,7 +23,7 @@ hits=$(grep -rnE 'File\.(Write|Append|Replace|Move|Create|Open)|new StreamWriter
 
 echo "4) Moi file cau hinh / du lieu nam trong thu muc scripts (BaseDirectory hoac thu muc cua DLL):"
 hits=$(grep -rnE 'ScriptSettings\.Load\(|File\.(ReadAll|Exists|Write|Append)' $SRC --include=*.cs \
-       | grep -vE 'BaseDirectory|Path\.Combine\((dir|baseDir)|\((path|_dataPath|_oldDataPath|_iniPath|tmp)\b|\((path|tmp), ' || true)
+       | grep -vE 'BaseDirectory|Path\.Combine\((dir|baseDir)|\((path|_dataPath|_oldDataPath|_iniPath|_sitesPath|tmp)\b|\((path|tmp), ' || true)
 [ -n "$hits" ] && report "Duong dan file khong ro nguon goc" "$hits" || echo "  [OK]"
 
 echo "5) Ten file du lieu chi la cac file cua bo mod:"

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Business</AssemblyName>
+    <RootNamespace>Business</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Cần GtaMods.Core.dll và LemonUI.SHVDN3.dll trong GTA V\scripts -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+    <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
+  </ItemGroup>
+</Project>

@@ -32,6 +32,7 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   QuickMask/                    đeo/tháo mặt nạ nhanh, nối với hệ thống nhận diện
   PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
+  Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
 shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
 config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
 docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
@@ -111,6 +112,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
+| Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
 | *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
 
@@ -169,6 +171,25 @@ Toàn bộ mod tuân theo [chỉ thị hiệu năng](docs/PERFORMANCE_GUIDELINES
   - **Shift+F11**: benchmark đối chứng, đo 30 giây khi tắt mọi mod rồi 30 giây khi bật lại, và tính ra **% FPS giảm do mod**. Báo cáo ghi vào `scripts\GtaMods-benchmark-*.txt`.
 
 > Các con số hiệu năng trong tài liệu là ước lượng từ code, **chưa đo trên máy thật**. Hãy chạy Shift+F11 trên máy bạn để có số liệu thật.
+
+## Mod: Business (bạn là ông chủ)
+
+Gồm 5 ngành, toàn bộ tính theo **từng ngày trong game** (không tạo NPC, trừ người thuê nhà và thợ ở xưởng):
+
+| Ngành | Cách chơi |
+|---|---|
+| **Cửa hàng tiện lợi** (19 cửa hàng) | Nhập hàng (giá sỉ dao động theo tuần, hàng về hôm sau, có thể tự động nhập), chọn mức giá, thuê nhân viên (mỗi người phục vụ 300 khách/ngày), thuê bảo vệ (giảm nguy cơ bị cướp còn 1/4). Bạn không cướp được cửa hàng của mình. |
+| **Nhà hàng** | Giống cửa hàng, nhưng **giao thịt hoặc cá săn và câu được** (HuntingFishing) làm nguyên liệu, 1 kg = 4 suất, không tốn tiền mua sỉ. |
+| **Bar / club** | Cuối tuần đông khách gấp 1,5 lần. Hay có ẩu đả nên cần bảo vệ. |
+| **Cho thuê nhà** | Người thuê là **NPC có hồ sơ** (tên, tiền thuê, uy tín, độ hài lòng). Tới tòa nhà thì họ hiện ra trước cửa, bấm E để nói chuyện: duyệt người xin thuê, đòi nợ hoặc dọa để đòi nợ, sửa chữa, đuổi. Người nợ quá 3 tuần hoặc quá bực thì bỏ đi. |
+| **Xưởng xe ăn cắp** | Đỗ xe trộm vào xưởng rồi xuống xe: **thợ cả (NPC) đi tới kiểm tra và báo giá** theo loại xe và tình trạng. Mua xưởng thì được giá 100% (chưa mua chỉ 60%), có **3 mẫu xe đặt hàng mỗi ngày (+50%)**, nhưng có **độ nóng**. Nóng quá thì cảnh sát đột kích, mất tiền và đóng cửa 3 ngày. Hối lộ để giảm nhiệt. Không nhận xe đang bị truy nã, xe cá nhân, xe nhiệm vụ. |
+
+- **Mua tận nơi** (bấm E): biểu tượng $ xanh lá trên bản đồ là cơ sở đang rao bán, xanh dương là của bạn. Giá $150k–$700k.
+- **F9**: quản lý mọi cơ sở từ xa, chuyển tiền trong két về ngân hàng (phí 3%). Tới tận nơi lấy tiền mặt thì miễn phí.
+- **Báo cáo cuối ngày**: doanh thu, chi phí, lãi/lỗ, sự kiện (hết hàng, bị cướp, người thuê bỏ đi…). Ngủ hoặc tua nhiều ngày thì được tính bù tối đa 7 ngày.
+- Mục tiêu: cơ sở vận hành tốt lãi khoảng **$2k–6k/ngày trong game**. Đã kiểm bằng test tự động: cửa hàng ~$2,4k, nhà hàng ~$5,2k, bar ~$3k. Chỉnh được bằng `IncomeMultiplier` và `PriceMultiplier` trong `Business.ini`.
+- **Vị trí nhà hàng, bar, chung cư, xưởng là ước lượng.** Nếu sai, đứng tại chỗ đúng rồi vào **F9 → "Dat lai vi tri co so"**.
+- **Gỡ mod an toàn** (F8): tiền trong két được gom về ví. Bản thân cơ sở kinh doanh sẽ mất khi gỡ mod.
 
 ## Mod: StoreRobbery (cướp cửa hàng)
 

@@ -58,6 +58,45 @@ namespace GtaMods.Shared
         /// <summary>Rút hết tiền ngân hàng về ví (null nếu chưa cài Economy).</summary>
         public static int? WithdrawAllBank() => AppDomain.CurrentDomain.GetData(WithdrawAllKey) is Func<int> f ? f() : (int?)null;
 
+        private const string BankPayKey = "GtaMods.Economy.Pay";
+        private const string BankDepositKey = "GtaMods.Economy.Deposit";
+
+        /// <summary>Economy đăng ký: trừ tiền ngân hàng (true nếu đủ) và nạp tiền vào ngân hàng.</summary>
+        public static void RegisterBankOps(Func<int, bool> tryPay, Action<int> deposit)
+        {
+            AppDomain.CurrentDomain.SetData(BankPayKey, tryPay);
+            AppDomain.CurrentDomain.SetData(BankDepositKey, deposit);
+        }
+
+        /// <summary>Trả bằng tiền ngân hàng. null = chưa cài Economy; false = không đủ tiền.</summary>
+        public static bool? TryPayFromBank(int amount) =>
+            AppDomain.CurrentDomain.GetData(BankPayKey) is Func<int, bool> f ? f(amount) : (bool?)null;
+
+        /// <summary>Nạp tiền vào ngân hàng. false nếu chưa cài Economy.</summary>
+        public static bool DepositToBank(int amount)
+        {
+            if (!(AppDomain.CurrentDomain.GetData(BankDepositKey) is Action<int> f)) return false;
+            f(amount);
+            return true;
+        }
+
+        // ---------------------------------------------------------------- kinh doanh (mod Business)
+
+        private const string OwnedAtKey = "GtaMods.Business.OwnedAt";
+        private const string CollectAllKey = "GtaMods.Business.CollectAll";
+
+        /// <summary>Business đăng ký: vị trí này có phải cơ sở của người chơi không (StoreRobbery dùng để không tự cướp).</summary>
+        public static void RegisterOwnedCheck(Func<Vector3, bool> check) => AppDomain.CurrentDomain.SetData(OwnedAtKey, check);
+
+        public static bool IsOwnedBusinessAt(Vector3 pos) =>
+            AppDomain.CurrentDomain.GetData(OwnedAtKey) is Func<Vector3, bool> f && f(pos);
+
+        /// <summary>Business đăng ký: gom hết tiền trong két mọi cơ sở về ví (dùng khi gỡ mod an toàn).</summary>
+        public static void RegisterBusinessCollectAll(Func<int> collect) => AppDomain.CurrentDomain.SetData(CollectAllKey, collect);
+
+        public static int? CollectAllBusinessCash() =>
+            AppDomain.CurrentDomain.GetData(CollectAllKey) is Func<int> f ? f() : (int?)null;
+
         /// <summary>Số dư ngân hàng nếu đã cài mod Economy, ngược lại null.</summary>
         public static int? BankBalance => AppDomain.CurrentDomain.GetData(BankKey) is Func<int> f ? f() : (int?)null;
 

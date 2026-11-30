@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+using GTA;
+using GTA.Math;
+using GTA.Native;
+using GTA.UI;
+using GtaMods.Core;
+using GtaMods.Shared;
+using LemonUI;
+using LemonUI.Menus;
+
+namespace Business
+{
+    /// <summary>
+    /// Kinh doanh: bạn là ông chủ. Ngành: cửa hàng tiện lợi, nhà hàng, bar / club, cho thuê nhà (người thuê là NPC có hồ sơ),
+    /// xưởng xe ăn cắp (thợ là NPC). Tính toán kinh doanh trong Sim.cs (thuần, có test); file này lo phần trong game.
+    ///  - Mua tận nơi: đứng ở quầy / cửa, nhấn E.
+    ///  - F9: quản lý mọi cơ sở từ xa (giá, nhân viên, bảo vệ, nhập hàng, nâng cấp, chuyển khoản, bán, đặt lại vị trí).
+    ///  - Mỗi ngày trong game: tính doanh thu / chi phí / rủi ro, báo cáo cuối ngày.
+    /// </summary>
+    public partial class Main : Script
+    {
+        internal const string ModName = "Business";
+
+        private readonly Keys _menuKey;
+        private readonly bool _showForSale;
+        private readonly float _priceMult;
+        internal readonly bool TenantNpcs, ChopNpcs;
+
+        internal List<SiteDef> SitesList;
+        internal readonly Dictionary<string, BizState> Owned = new Dictionary<string, BizState>();
+        private readonly Dictionary<string, Blip> _blips = new Dictionary<string, Blip>();
+        private string _character;
+        private int _lastDay = -1;
+        internal readonly Random Rng = new Random();
+
+        private readonly ObjectPool _pool = new ObjectPool();
+        internal readonly NativeMenu Menu;
+        private readonly NativeMenu _manager;
+
+        private SiteDef _near;
+        private int _nextNearCheck, _nextDayCheck, _nextSave;
+        private readonly string _sitesPath;
+
+        public Main()
+        {
+            _menuKey = Settings.GetValue("Keys", "Menu", Keys.F9);
+            _showForSale = Settings.GetValue("General", "ShowForSaleBlips", true);
+            _priceMult = Settings.GetValue("Economy", "PriceMultiplier", 1f);
+            Rules.IncomeMultiplier = Settings.GetValue("Economy", "IncomeMultiplier", 1f);
+            TenantNpcs = Settings.GetValue("NPC", "TenantNpcs", true);
+            ChopNpcs = Settings.GetValue("NPC", "ChopShopNpcs", true);
+
+            _sitesPath = Path.Combine(BaseDirectory, "Business.data.ini");
+            SitesList = LoadSites();
+
+            Menu = new NativeMenu("Kinh doanh", "");
+            _manager = new NativeMenu("Kinh doanh", "Quan ly");
+            _pool.Add(Menu);
+            _pool.Add(_manager);
+
+            ModBus.RegisterOwnedCheck(IsOwnedAt);
+            ModBus.RegisterBusinessCollectAll(CollectAllSafes);
+
+            Tick += Perf.Wrap(this, ModName, OnTick);
+            KeyDown += OnKeyDown;
+            Aborted += (s, e) =>
+            {
+                SaveAll();
+                SaveManager.Flush();
+                DespawnTenants();
+                DespawnChopCrew();
+                foreach (Blip b in _blips.Values) if (b.Exists()) b.Delete();
+                Perf.SetSpawned(ModName, 0);
+            };
+        }
+
+        // ------------------------------------------------------------------ dữ liệu
+
+        private List<SiteDef> LoadSites()
+        {
+            List<SiteDef> list = Sites.Defaults();
+            ScriptSettings ov = ScriptSettings.Load(_sitesPath);
+            foreach (SiteDef d in list)
+            {
+                string v = ov.GetValue("Sites", d.Id, "");
+                string[] p = v.Split(',');
+                if (p.Length != 3) continue;
+                if (float.TryParse(p[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float x) &&
+                    float.TryParse(p[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float y) &&
+                    float.TryParse(p[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z))
+                { d.X = x; d.Y = y; d.Z = z; }
+            }
+            foreach (SiteDef d in list) d.Price = (int)(d.Price * _priceMult);
+            return list;
+        }
+
+        internal void MoveSite(SiteDef d, Vector3 p)
+        {
+            d.X = p.X; d.Y = p.Y; d.Z = p.Z;
+            ScriptSettings ov = ScriptSettings.Load(_sitesPath);
+            ov.SetValue("Sites", d.Id, string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0},{1:0.0},{2:0.0}", p.X, p.Y, p.Z));
+            ov.Save();
+            RefreshBlip(d);
+            Notification.Show($"Da dat {d.Name} tai vi tri hien tai.");
+        }
+
+        private string Section => "Business." + _character;
+
+        private void EnsureCharacter()
+        {
+            string who = Character.Current;
+            if (who == _character) return;
+            if (_character != null) SaveAll();
+            _character = who;
+            Owned.Clear();
+            _lastDay = int.Parse(SaveManager.Get(Section, "_day", "-1"));
+            foreach (SiteDef d in SitesList)
+            {
+                string raw = SaveManager.Get(Section, d.Id, "");
+                if (raw != "") Owned[d.Id] = BizCodec.Parse(d.Id, raw);
+            }
+            foreach (SiteDef d in SitesList) RefreshBlip(d);
+        }
+
+        internal void SaveAll()
+        {
+            if (_character == null) return;
+            foreach (SiteDef d in SitesList)
+                SaveManager.Set(Section, d.Id, Owned.TryGetValue(d.Id, out BizState s) ? BizCodec.Serialize(s) : "");
+            SaveManager.Set(Section, "_day", _lastDay.ToString());
+        }
+
+        internal SiteDef Def(string id) => SitesList.First(d => d.Id == id);
+        internal static Vector3 Pos(SiteDef d) => new Vector3(d.X, d.Y, d.Z);
+        internal BizState StateOf(SiteDef d) => Owned.TryGetValue(d.Id, out BizState s) ? s : null;
+
+        private bool IsOwnedAt(Vector3 pos)
+        {
+            foreach (var kv in Owned)
+            {
+                SiteDef d = Def(kv.Key);
+                if ((d.Type == BizType.Store || d.Type == BizType.Restaurant) && Pos(d).DistanceTo(pos) < 15f) return true;
+            }
+            return false;
+        }
+
+        private int CollectAllSafes()
+        {
+            EnsureCharacter();
+            int total = 0;
+            foreach (BizState s in Owned.Values)
+            {
+                if (s.Safe <= 0) continue;
+                total += s.Safe;
+                s.Safe = 0;
+            }
+            Game.Player.Money += total;
+            SaveAll();
+            SaveManager.Flush();
+            return total;
+        }
+
+        // ------------------------------------------------------------------ tiền
+
+        /// <summary>Trả tiền: ngân hàng (Economy) trước, không đủ / không cài thì tiền mặt.</summary>
+        internal bool Pay(int amount, string what)
+        {
+            if (amount <= 0) return true;
+            bool? bank = ModBus.TryPayFromBank(amount);
+            if (bank == true) return true;
+            if (Game.Player.Money >= amount) { Game.Player.Money -= amount; return true; }
+            Notification.Show($"~r~Khong du tien~s~ de {what} (${amount:N0}).");
+            return false;
+        }
+
+        // ------------------------------------------------------------------ vòng lặp
+
+        private void OnTick(object sender, EventArgs e)
+        {
+            _pool.Process();
+            EnsureCharacter();
+            Ped player = ModUtil.PlayerPed;
+            bool paused = ModUtil.ShouldPause() || player.IsDead;
+
+            if (!paused && ModUtil.Every(ref _nextDayCheck, 2000)) CheckNewDay();
+            if (ModUtil.Every(ref _nextSave, 1000)) SaveManager.Tick();
+
+            if (paused) { DespawnTenants(); DespawnChopCrew(); return; }
+
+            UpdateTenants(player);
+            UpdateChopShop(player);
+            if (_pool.AreAnyVisible) return;
+
+            if (ModUtil.Every(ref _nextNearCheck, 300))
+            {
+                _near = null;
+                if (!player.IsInVehicle())
+                    foreach (SiteDef d in SitesList)
+                        if (Pos(d).DistanceTo(player.Position) < 3f) { _near = d; break; }
+            }
+
+            if (TenantInteraction(player) || ChopInteraction(player)) return;
+
+            if (_near != null)
+            {
+                BizState s = StateOf(_near);
+                ModUtil.HelpText(s == null
+                    ? $"~INPUT_CONTEXT~ Xem {_near.Name} (dang ban ${_near.Price:N0})"
+                    : $"~INPUT_CONTEXT~ Quan ly {_near.Name} (ket ${s.Safe:N0})");
+                if (Game.IsControlJustPressed(GTA.Control.Context)) OpenSite(_near, onSite: true);
+            }
+        }
+
+        private void OnKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != _menuKey) return;
+            if (_pool.AreAnyVisible) { _pool.HideAll(); return; }
+            OpenManager();
+        }
+
+        // ------------------------------------------------------------------ ngày mới
+
+        private static int DayNumber(DateTime d) => (int)(d.Date - new DateTime(2000, 1, 1)).TotalDays;
+
+        private void CheckNewDay()
+        {
+            DateTime now = World.CurrentDate;
+            int today = DayNumber(now);
+            if (_lastDay < 0) { _lastDay = today; SaveAll(); return; }
+            if (today <= _lastDay) return;
+
+            int days = Math.Min(Rules.MaxCatchUpDays, today - _lastDay);
+            int revenue = 0, costs = 0, loss = 0;
+            var notes = new List<string>();
+            for (int i = days - 1; i >= 0; i--)
+            {
+                int dayNo = today - i;
+                int dow = (int)now.AddDays(-i).DayOfWeek;
+                foreach (var kv in Owned)
+                {
+                    SiteDef d = Def(kv.Key);
+                    DayReport r = Sim.SimulateDay(d, kv.Value, dayNo, dow, Rng);
+                    revenue += r.Revenue; costs += r.Costs; loss += r.Loss;
+                    foreach (string n in r.Notes)
+                        if (n != "Dong cua" && !n.StartsWith("Tu nhap")) notes.Add($"{d.Name}: {n}");
+                }
+            }
+            _lastDay = today;
+            SaveAll();
+
+            if (Owned.Count == 0) return;
+            int profit = revenue - costs - loss;
+            Notification.Show($"~b~Bao cao kinh doanh~s~ ({days} ngay)~n~Doanh thu ~g~${revenue:N0}~s~, chi phi ~r~${costs:N0}~s~" +
+                              (loss > 0 ? $", thiet hai ~r~${loss:N0}~s~" : "") +
+                              $"~n~{(profit >= 0 ? "~g~Lai" : "~r~Lo")} ${Math.Abs(profit):N0}~s~. Tien nam trong ket tung co so.");
+            foreach (string n in notes.Take(4)) Notification.Show("~o~" + n);
+            if (notes.Count > 4) Notification.Show($"... va {notes.Count - 4} su kien khac (xem F9).");
+        }
+
+        // ------------------------------------------------------------------ bản đồ
+
+        internal void RefreshBlip(SiteDef d)
+        {
+            if (_blips.TryGetValue(d.Id, out Blip old) && old.Exists()) old.Delete();
+            _blips.Remove(d.Id);
+            bool owned = Owned.ContainsKey(d.Id);
+            if (!owned && !_showForSale) return;
+
+            Blip b = World.CreateBlip(Pos(d));
+            b.Sprite = owned ? BlipSprite.Business : BlipSprite.BusinessForSale;
+            b.Color = owned ? BlipColor.Blue : BlipColor.Green;
+            b.Scale = owned ? 0.85f : 0.6f;
+            b.IsShortRange = !owned;
+            b.Name = owned ? d.Name : $"Dang ban: {d.Name}";
+            _blips[d.Id] = b;
+        }
+    }
+}

@@ -143,6 +143,13 @@ namespace StoreRobbery
             bool clerkModel = Array.IndexOf(ClerkHashes, target.Model.Hash) >= 0;
             if (!nearCounter && !(clerkModel && store.Counter.DistanceTo(target.Position) < 25f)) return;
 
+            // Cửa hàng của chính người chơi (mod Business) -> không cướp
+            if (ModBus.IsOwnedBusinessAt(store.Counter))
+            {
+                ModUtil.HelpText("Day la cua hang cua ban. Thu ngan dang chao ong chu.");
+                return;
+            }
+
             if (Game.GameTime < store.CooldownUntil)
             {
                 ModUtil.HelpText("Cua hang nay vua bi cuop, ket sat dang trong.");

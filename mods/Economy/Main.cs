@@ -69,6 +69,7 @@ namespace Economy
             BuildAtmMenu();
             ModBus.RegisterBank(() => _bank);
             ModBus.RegisterWithdrawAll(WithdrawAllForUninstall);
+            ModBus.RegisterBankOps(PayFromBank, DepositFromMod);
 
             Tick += Perf.Wrap(this, "Economy", OnTick);
             Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };
@@ -146,6 +147,26 @@ namespace Economy
             Game.Player.Money += amount;
             Save();
             return amount;
+        }
+
+        /// <summary>Mod khác trả tiền bằng tài khoản ngân hàng (mua cơ sở kinh doanh...).</summary>
+        private bool PayFromBank(int amount)
+        {
+            if (CharacterKey() == "Other" || amount < 0) return false;
+            if (_character != CharacterKey()) LoadCharacter();
+            if (_bank < amount) return false;
+            _bank -= amount;
+            Save();
+            return true;
+        }
+
+        /// <summary>Mod khác nạp tiền vào tài khoản (chuyển khoản từ két cơ sở kinh doanh...).</summary>
+        private void DepositFromMod(int amount)
+        {
+            if (CharacterKey() == "Other" || amount <= 0) return;
+            if (_character != CharacterKey()) LoadCharacter();
+            _bank += amount;
+            Save();
         }
 
         private void Withdraw(int amount)

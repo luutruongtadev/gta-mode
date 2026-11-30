@@ -17,13 +17,13 @@
 | 7 | Body System | 0 | 0 | 5 | 5 |
 | 8 | Inventory | 5 | 0 | 3 | 8 |
 | 9 | Criminal System | 2 | 2 | 6 | 10 |
-| 10 | Economy | 3 | 1 | 6 | 10 |
+| 10 | Economy | 5 | 3 | 2 | 10 |
 | 11 | Living World | 1 | 1 | 10 | 12 |
 | 12 | Interaction | 0 | 0 | 7 | 7 |
 | 13 | Companion | 0 | 2 | 6 | 8 |
 | 14 | Phone | 0 | 2 | 3 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **34** | **23** | **95** | **152** |
+| | **Tổng** | **36** | **25** | **91** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -179,14 +179,14 @@
 |---|---|---|---|
 | Tài khoản ngân hàng | 🟢 | ✅ | Economy |
 | Tiền mặt riêng biệt | 🟢 | ✅ | Economy |
-| Giá hàng hóa theo chu kỳ | 🟢 | ⬜ | |
+| Giá hàng hóa theo chu kỳ | 🟢 | 🟨 | Business: giá sỉ theo tuần |
 | Hệ thống vay nợ | 🟢 | ⬜ | |
 | Thuê nhà và trả tiền định kỳ | 🟢 | ⬜ | |
-| Sở hữu bất động sản | 🟡 | ⬜ | |
-| Quản lý doanh nghiệp | 🟡 | ⬜ | |
+| Sở hữu bất động sản | 🟡 | 🟨 | Business: mua cơ sở kinh doanh, chung cư cho thuê (chưa có nhà ở cho bản thân) |
+| Quản lý doanh nghiệp | 🟡 | ✅ | Business: cửa hàng, nhà hàng, bar, cho thuê nhà (người thuê NPC), xưởng xe (thợ NPC) |
 | Công việc kiếm tiền | 🟡 | 🟨 | SmartPhone (giao hàng), HuntingFishing |
 | Chi phí sinh hoạt | 🟢 | ✅ | Economy |
-| Hàng hóa và tồn kho cửa hàng | 🟢 | ⬜ | |
+| Hàng hóa và tồn kho cửa hàng | 🟢 | ✅ | Business: tồn kho, nhập hàng, tự nhập |
 
 ## 11. Living World – Thế giới sống động
 
