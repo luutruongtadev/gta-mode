@@ -15,6 +15,7 @@ Directory.Build.user.props.example   mẫu cấu hình đường dẫn GTA V (c�
 mods/
   HelloWorld/                   mod mẫu: F5 spawn xe, F6 bất tử, F7 hồi máu + xoá truy nã
   RealisticWanted/              hệ thống truy nã kiểu "thực tế" (nhân chứng, nhận diện, đầu hàng)
+  Trainer/                      menu trainer (LemonUI), mở bằng F3
 templates/ModTemplate/          khung để tạo mod mới
 tools/new-mod.ps1 | new-mod.sh  script tạo mod mới
 .github/workflows/build.yml     CI build, xuất DLL thành artifact
@@ -38,7 +39,7 @@ git clone <repo-url> && cd gta-mode
 dotnet build -c Release
 ```
 
-DLL nằm ở `dist/Release/`. Copy `*.dll` + `*.ini` vào `GTA V\scripts`.
+DLL nằm ở `dist/Release/`. Copy tất cả `*.dll` + `*.ini` (gồm cả thư viện phụ thuộc như `LemonUI.SHVDN3.dll`) vào `GTA V\scripts`.
 
 ### Tự copy vào game sau mỗi lần build
 
@@ -67,6 +68,22 @@ Lệnh trên tạo `mods/TenMod/` (gồm `Main.cs`, `TenMod.csproj`, `TenMod.ini
 - Nhấn **Insert** để reload toàn bộ script sau khi build lại (không cần thoát game).
 - Lỗi được ghi vào `ScriptHookVDotNet.log` trong thư mục GTA V.
 - Có thể bật console của SHVDN bằng phím **F4** (chạy lệnh C# trực tiếp).
+
+## Mod: Trainer (menu LemonUI)
+
+Nhấn **F3** để mở/đóng menu (đổi phím trong `Trainer.ini`). Dùng phím mũi tên/Enter/Backspace hoặc tay cầm.
+
+| Menu | Chức năng |
+|---|---|
+| **Nhan vat** | Bất tử, không bao giờ bị truy nã, thể lực vô hạn, siêu nhảy, chạy nhanh, tàng hình, hồi máu, thêm tiền, đặt mức truy nã |
+| **Xe** | Spawn từ danh sách hoặc nhập tên model, ngồi luôn vào xe, nâng cấp tối đa, xe bất tử, tăng tốc bằng Shift, sửa/lật/đổi màu/xóa xe |
+| **Vu khi** | Nhận/xóa tất cả vũ khí, đạn vô hạn, đạn nổ, đạn lửa, đấm nổ |
+| **The gioi** | Đặt giờ, đóng băng thời gian, thời tiết, tắt xe và người đi đường, slow motion, dọn dẹp khu vực |
+| **Dich chuyen** | Tới waypoint trên bản đồ hoặc các địa điểm có sẵn |
+
+**Cài đặt:** copy `Trainer.dll`, `Trainer.ini` **và `LemonUI.SHVDN3.dll`** vào `GTA V\scripts`.
+
+> Nếu dùng chung với RealisticWanted thì đừng bật "Khong bao gio bi truy na" — hai mod sẽ giành nhau điều khiển mức truy nã.
 
 ## Mod: RealisticWanted
 

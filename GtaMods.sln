@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HelloWorld", "mods\HelloWor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RealisticWanted", "mods\RealisticWanted\RealisticWanted.csproj", "{6BEDBFCF-4035-4C0F-BDB7-15088E313C4F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Trainer", "mods\Trainer\Trainer.csproj", "{1234CCA1-88ED-474C-A4A1-BADADE50C9BB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,9 +28,14 @@ Global
 		{6BEDBFCF-4035-4C0F-BDB7-15088E313C4F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6BEDBFCF-4035-4C0F-BDB7-15088E313C4F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6BEDBFCF-4035-4C0F-BDB7-15088E313C4F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1234CCA1-88ED-474C-A4A1-BADADE50C9BB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1234CCA1-88ED-474C-A4A1-BADADE50C9BB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1234CCA1-88ED-474C-A4A1-BADADE50C9BB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1234CCA1-88ED-474C-A4A1-BADADE50C9BB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{740164B7-E5FD-47AC-A9CC-57EBDD05D987} = {463C0CF0-0751-47E5-8077-EFDB5384EFAD}
 		{6BEDBFCF-4035-4C0F-BDB7-15088E313C4F} = {463C0CF0-0751-47E5-8077-EFDB5384EFAD}
+		{1234CCA1-88ED-474C-A4A1-BADADE50C9BB} = {463C0CF0-0751-47E5-8077-EFDB5384EFAD}
 	EndGlobalSection
 EndGlobal

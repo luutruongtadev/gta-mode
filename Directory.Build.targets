@@ -5,6 +5,8 @@
       <ModFiles Include="$(TargetPath)" />
       <ModFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
       <ModFiles Include="$(MSBuildProjectDirectory)\*.ini" />
+      <!-- Thư viện phụ thuộc (vd. LemonUI.SHVDN3.dll), trừ ScriptHookVDotNet đã có sẵn trong game -->
+      <ModFiles Include="$(TargetDir)*.dll" Exclude="$(TargetPath);$(TargetDir)ScriptHookVDotNet*.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(GTA5Dir)\scripts"
