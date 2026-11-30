@@ -45,6 +45,17 @@ namespace GtaMods.Shared
         public static int MaxCrew { get; private set; } = 2;
         public static int MaxAmbientEvents { get; private set; } = 2;
         public static int MaxAdvancedNpcs { get; private set; } = 12;
+        public static int MaxSimpleNpcs { get; private set; } = 30;
+        public static float SimulationRadius { get; private set; } = 75f;
+        public static int MaxAdvancedVehicles { get; private set; } = 10;
+        /// <summary>Chu kỳ cập nhật AI thông thường của preset (ms).</summary>
+        public static int AiUpdateMs { get; private set; } = 500;
+
+        private static void Set(int adv, int simple, float radius, int vehicles, int events, int spawn, int aiMs, int crew)
+        {
+            MaxAdvancedNpcs = adv; MaxSimpleNpcs = simple; SimulationRadius = radius; MaxAdvancedVehicles = vehicles;
+            MaxAmbientEvents = events; _presetSpawnBudget = spawn; AiUpdateMs = aiMs; MaxCrew = crew;
+        }
 
         // Theo dõi tải
         private static float _avgFrameMs = 16.7f;
@@ -66,19 +77,33 @@ namespace GtaMods.Shared
             _targetFrameMs = 1000f / Math.Max(20, _cfg.GetValue("Performance", "TargetFps", 60));
             _scriptBudgetMs = _cfg.GetValue("Performance", "ScriptBudgetMs", 2.0f);
 
+            // Bảng cấu hình mặc định do chủ repo đề xuất (docs/CHECKLIST.md):
+            //            NPC AI nâng cao / đơn giản / bán kính / xe nâng cao / sự kiện / NPC spawn thêm / chu kỳ AI
+            //  Potato          4      /   8     /  30m   /    2      /   1    /      0         / 1500ms
+            //  Low             8      /  15     /  50m   /    5      /   1    /      2         / 1000ms
+            //  Balanced       12      /  30     /  75m   /   10      /   2    /      6         /  500ms
+            //  High           20      /  50     / 120m   /   15      /   3    /     10         /  250ms
             switch (Preset)
             {
-                case PerfPreset.Potato: _presetInterval = 2.0f; _presetRadius = 0.5f; _presetSpawnBudget = 3; MaxCrew = 1; MaxAmbientEvents = 1; MaxAdvancedNpcs = 4; break;
-                case PerfPreset.Low: _presetInterval = 1.5f; _presetRadius = 0.75f; _presetSpawnBudget = 4; MaxCrew = 1; MaxAmbientEvents = 1; MaxAdvancedNpcs = 8; break;
-                case PerfPreset.High: _presetInterval = 0.75f; _presetRadius = 1.25f; _presetSpawnBudget = 10; MaxCrew = 3; MaxAmbientEvents = 3; MaxAdvancedNpcs = 16; break;
-                default: _presetInterval = 1f; _presetRadius = 1f; _presetSpawnBudget = 6; MaxCrew = 2; MaxAmbientEvents = 2; MaxAdvancedNpcs = 12; break;
+                case PerfPreset.Potato: Set(4, 8, 30f, 2, 1, 0, 1500, 1); break;
+                case PerfPreset.Low: Set(8, 15, 50f, 5, 1, 2, 1000, 1); break;
+                case PerfPreset.High: Set(20, 50, 120f, 15, 3, 10, 250, 3); break;
+                default: Set(12, 30, 75f, 10, 2, 6, 500, 2); break;
             }
 
-            // Ghi đè từng giới hạn nếu người dùng chỉ định
-            _presetSpawnBudget = _cfg.GetValue("Limits", "ModSpawnedNpcs", _presetSpawnBudget);
-            MaxCrew = _cfg.GetValue("Limits", "MaxCrew", MaxCrew);
-            MaxAmbientEvents = _cfg.GetValue("Limits", "MaxAmbientEvents", MaxAmbientEvents);
+            // Ghi đè từng giới hạn nếu người dùng chỉ định trong GtaMods.ini [Limits]
             MaxAdvancedNpcs = _cfg.GetValue("Limits", "AdvancedAiNpcs", MaxAdvancedNpcs);
+            MaxSimpleNpcs = _cfg.GetValue("Limits", "SimpleAiNpcs", MaxSimpleNpcs);
+            SimulationRadius = _cfg.GetValue("Limits", "SimulationRadius", SimulationRadius);
+            MaxAdvancedVehicles = _cfg.GetValue("Limits", "AdvancedVehicles", MaxAdvancedVehicles);
+            MaxAmbientEvents = _cfg.GetValue("Limits", "MaxAmbientEvents", MaxAmbientEvents);
+            _presetSpawnBudget = _cfg.GetValue("Limits", "ModSpawnedNpcs", _presetSpawnBudget);
+            AiUpdateMs = _cfg.GetValue("Limits", "AiUpdateMs", AiUpdateMs);
+            MaxCrew = _cfg.GetValue("Limits", "MaxCrew", MaxCrew);
+
+            // Hệ số dùng cho Interval()/Radius(): mốc là Balanced (500ms, 75m)
+            _presetInterval = AiUpdateMs / 500f;
+            _presetRadius = SimulationRadius / 75f;
         }
 
         /// <summary>Module có được bật trong GtaMods.ini [Modules] không (mặc định bật).</summary>
@@ -164,7 +189,7 @@ namespace GtaMods.Shared
 
         public static int SpawnBudget
         {
-            get { EnsureLoaded(); return Level == LoadLevel.Critical ? Math.Max(1, _presetSpawnBudget / 2) : _presetSpawnBudget; }
+            get { EnsureLoaded(); return Level == LoadLevel.Critical ? _presetSpawnBudget / 2 : _presetSpawnBudget; } // Potato = 0: không spawn thêm
         }
 
         public static int TotalSpawned

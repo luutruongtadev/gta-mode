@@ -21,12 +21,19 @@
 | Stressed | × 1.75 | × 0.8 | bật; đám đông "trang trí" tắt (trừ preset High) | theo preset |
 | Critical | × 3 | × 0.6 | **tắt**; không lập chốt chặn mới | một nửa |
 
-| Preset | Hệ số chu kỳ | Hệ số bán kính | NPC mod tạo | Đồng đội | Sự kiện | NPC AI nâng cao |
-|---|---|---|---|---|---|---|
-| Potato | 2.0 | 0.5 | 3 | 1 | 1 | 4 |
-| Low | 1.5 | 0.75 | 4 | 1 | 1 | 8 |
-| **Balanced** | 1.0 | 1.0 | **6** | **2** | **2** | **12** |
-| High | 0.75 | 1.25 | 10 | 3 | 3 | 16 |
+| Thông số | Potato | Low | **Balanced** | High |
+|---|---|---|---|---|
+| NPC AI nâng cao | 4 | 8 | **12** | 20 |
+| NPC AI đơn giản | 8 | 15 | **30** | 50 |
+| Bán kính mô phỏng | 30m | 50m | **75m** | 120m |
+| Xe mô phỏng nâng cao | 2 | 5 | **10** | 15 |
+| Sự kiện đồng thời | 1 | 1 | **2** | 3 |
+| NPC spawn bổ sung | 0 | 2 | **6** | 10 |
+| Chu kỳ cập nhật AI | 1500ms | 1000ms | **500ms** | 250ms |
+| Đồng đội | 1 | 1 | **2** | 3 |
+
+Hệ số dùng trong code: chu kỳ = chu kỳ gốc × (AiUpdateMs / 500), bán kính = bán kính gốc × (SimulationRadius / 75).
+Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 
 ## Phân loại từng mod
 
