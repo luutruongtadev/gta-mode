@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      # Kiểm tra an toàn: mod không đụng file game, chỉ ghi file của chính nó trong scripts\
+      - run: ./tools/check-safety.sh
+      # Test tự động cho phần đọc / ghi file (GtaMods.ini, GtaMods.save.ini)
+      - run: dotnet run --project tests/GtaMods.Tests -c Release
       - run: dotnet build GtaMods.sln -c Release
       - run: ./tools/package.sh
       # Tất cả mod trong một gói

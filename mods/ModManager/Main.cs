@@ -73,6 +73,11 @@ namespace ModManager
             _main.AddSubMenu(_modules).Description = "Bat / tat tung mod. Tat co hieu luc ngay.";
             _main.AddSubMenu(_features).Description = "Bat / tat tung tinh nang ben trong mod (can Insert).";
             _main.AddSubMenu(_perf).Description = "Preset Potato / Low / Balanced / High, FPS muc tieu (can Insert).";
+            var uninstall = new NativeItem("Chuan bi go mod an toan",
+                "Tat WeaponSystem / TrunkInventory / Economy, rut het tien ngan hang, tra moi vu khi / dan / tien trong cop xe & tu do ve nhan vat. Sau do LUU GAME roi go mod.");
+            uninstall.Activated += (s, e) => PrepareUninstall();
+            _main.Add(uninstall);
+
             var help = new NativeItem("Ap dung thay doi: nhan Insert", "Insert = tai lai toan bo script cua ScriptHookVDotNet. Can de bat lai module da tat, doi preset va tinh nang.");
             _main.Add(help);
 
@@ -162,6 +167,47 @@ namespace ModManager
             else Notification.Show($"{name} chua duoc cai (khong co {name}.dll trong scripts).");
         }
 
+        private int _confirmUntil;
+
+        /// <summary>
+        /// Trả mọi thứ mod đang giữ (tiền ngân hàng, vũ khí / đạn / tiền trong cốp & tủ) về dữ liệu gốc của game,
+        /// để người chơi lưu game rồi gỡ mod mà không mất gì.
+        /// </summary>
+        private void PrepareUninstall()
+        {
+            if (Game.GameTime > _confirmUntil)
+            {
+                _confirmUntil = Game.GameTime + 6000;
+                Notification.Show("~o~Nhan lan nua trong 6 giay de xac nhan~s~ chuan bi go mod.");
+                return;
+            }
+            _confirmUntil = 0;
+
+            // 1) Dừng các mod giữ đồ để chúng không cất lại vũ khí / tiền
+            string[] holders = { "WeaponSystem", "TrunkInventory", "WeaponLimit" };
+            foreach (string m in holders)
+            {
+                Perf.SetRuntimeDisabled(m, true);
+                IniEditor.Set(_iniPath, "Modules", m, "false");
+            }
+            Wait(300); // cho các mod kịp dừng ở tick kế tiếp
+
+            // 2) Rút hết tiền ngân hàng về ví rồi dừng Economy
+            int? bank = ModBus.WithdrawAllBank();
+            Perf.SetRuntimeDisabled("Economy", true);
+            IniEditor.Set(_iniPath, "Modules", "Economy", "false");
+
+            // 3) Trả vũ khí, đạn, tiền trong mọi cốp xe / tủ ở nhà về nhân vật
+            GtaMods.Core.SafeUninstall.Result r = GtaMods.Core.SafeUninstall.ReturnAllToPlayer();
+
+            Notification.Show($"~g~Da tra ve nhan vat:~s~ {r.Weapons} vu khi, {r.Ammo} vien dan, ${r.Cash + (bank ?? 0):N0} tien" +
+                              (bank.HasValue ? $" (gom ${bank.Value:N0} tu ngan hang)" : ""));
+            if (r.LootLeft > 0)
+                Notification.Show($"~o~Con {r.LootLeft} mon (thit, da, ca...)~s~ khong co trong game goc - hay ban truoc khi go mod.");
+            Notification.Show("~b~Buoc tiep:~s~ LUU GAME, roi go cac DLL. Lap lai cho tung nhan vat (Michael / Franklin / Trevor).");
+            Rebuild();
+        }
+
         private void NeedReload()
         {
             if (_pendingReload) return;
@@ -178,36 +224,12 @@ namespace ModManager
             try
             {
                 var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
-                int sectionStart = -1, sectionEnd = lines.Count;
-                for (int i = 0; i < lines.Count; i++)
-                {
-                    string t = lines[i].Trim();
-                    if (!t.StartsWith("[") || !t.EndsWith("]")) continue;
-                    if (sectionStart >= 0) { sectionEnd = i; break; }
-                    if (t.Substring(1, t.Length - 2).Equals(section, StringComparison.OrdinalIgnoreCase)) sectionStart = i;
-                }
-
-                if (sectionStart < 0)
-                {
-                    if (lines.Count > 0 && lines[lines.Count - 1].Trim() != "") lines.Add("");
-                    lines.Add($"[{section}]");
-                    lines.Add($"{key}={value}");
-                }
-                else
-                {
-                    int found = -1, lastContent = sectionStart;
-                    for (int i = sectionStart + 1; i < sectionEnd; i++)
-                    {
-                        string t = lines[i].Trim();
-                        if (t != "") lastContent = i;
-                        if (t.StartsWith(";") || t.StartsWith("#")) continue;
-                        int eq = t.IndexOf('=');
-                        if (eq > 0 && t.Substring(0, eq).Trim().Equals(key, StringComparison.OrdinalIgnoreCase)) { found = i; break; }
-                    }
-                    if (found >= 0) lines[found] = $"{key}={value}";
-                    else lines.Insert(lastContent + 1, $"{key}={value}");
-                }
-                File.WriteAllLines(path, lines);
+                lines = IniText.SetValue(lines, section, key, value);
+                // Ghi an toàn: ghi file tạm rồi thay thế -> crash giữa chừng không làm hỏng GtaMods.ini
+                string tmp = path + ".tmp";
+                File.WriteAllLines(tmp, lines);
+                if (File.Exists(path)) File.Replace(tmp, path, null);
+                else File.Move(tmp, path);
             }
             catch (Exception ex)
             {

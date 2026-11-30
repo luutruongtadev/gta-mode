@@ -2,7 +2,10 @@
 
 ## Quy trình git
 - Chủ repo cho phép **push thẳng lên `main`** sau mỗi thay đổi đã build thành công, không cần hỏi lại.
-- Trước khi push: `dotnet build -c Release` phải thành công (không lỗi, không warning mới).
+- Trước khi push: `dotnet build -c Release` phải thành công (không lỗi, không warning mới),
+  `./tools/check-safety.sh` phải đạt và `dotnet run --project tests/GtaMods.Tests` phải đạt.
+- Mod KHÔNG được sửa / xóa file game. Chỉ ghi file của bộ mod trong `scripts\`. Code ghi file mới phải được duyệt và thêm vào danh sách trong `check-safety.sh`.
+- Không xóa entity của nhiệm vụ / xe cá nhân; module tự dừng khi `ModUtil.ShouldPause()`.
 
 ## Chỉ thị hiệu năng (BẮT BUỘC)
 - Đọc và tuân theo `docs/PERFORMANCE_GUIDELINES.md` cho mọi mod mới / sửa đổi.

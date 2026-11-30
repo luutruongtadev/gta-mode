@@ -68,6 +68,7 @@ namespace Economy
 
             BuildAtmMenu();
             ModBus.RegisterBank(() => _bank);
+            ModBus.RegisterWithdrawAll(WithdrawAllForUninstall);
 
             Tick += Perf.Wrap(this, "Economy", OnTick);
             Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };
@@ -133,6 +134,18 @@ namespace Economy
         private void RefreshBalance()
         {
             _balanceItem.AltTitle = $"${_bank:N0}";
+        }
+
+        /// <summary>Gỡ mod an toàn: trả toàn bộ tiền ngân hàng của nhân vật hiện tại về ví (không mất phí).</summary>
+        private int WithdrawAllForUninstall()
+        {
+            if (CharacterKey() == "Other") return 0;
+            if (_character == null || _character != CharacterKey()) LoadCharacter();
+            int amount = _bank;
+            _bank = 0;
+            Game.Player.Money += amount;
+            Save();
+            return amount;
         }
 
         private void Withdraw(int amount)

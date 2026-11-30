@@ -122,6 +122,29 @@ Mọi phím và thông số đều đổi được trong file `.ini` của từn
 
 Tự đóng gói trên máy: `dotnet build -c Release` rồi chạy `./tools/package.sh`. Các file zip nằm trong `dist/packages/`.
 
+## An toàn cho file game và save game
+
+- **Mod không bao giờ sửa, xóa hay ghi đè file của GTA V.** Mọi file mod ghi ra đều nằm trong `GTA V\scripts\` và là file riêng của bộ mod:
+  - `GtaMods.ini`: cấu hình.
+  - `GtaMods.save.ini`, `Economy.data.ini`, `QuickMask.data.ini`: dữ liệu kho đồ, ngân hàng, mặt nạ.
+  - `GtaMods.log`: nhật ký lỗi.
+  - `GtaMods-benchmark-*.txt`: báo cáo benchmark.
+- **Không đụng file save game.** Game tự lưu khi *bạn* lưu, kèm những gì mod đã thay đổi trong lúc chơi: tiền, vũ khí, trang phục.
+- **Không đụng nhiệm vụ.** Các mod tự dừng khi làm nhiệm vụ, xem cutscene hoặc đổi nhân vật. Không xóa xe cá nhân, xe hay thú của nhiệm vụ.
+- **Gỡ mod an toàn** (menu **F8 → "Chuan bi go mod an toan"**, bấm 2 lần để xác nhận):
+  - Rút hết tiền ngân hàng của Economy về ví.
+  - Trả mọi vũ khí, đạn, tiền trong cốp xe và tủ ở nhà về nhân vật.
+  - Tắt các mod giữ đồ.
+
+  Sau đó **lưu game** rồi xóa DLL, không mất gì. Làm lần lượt cho Michael, Franklin, Trevor. Thịt, da, cá không có trong game gốc, nên hãy bán trước khi gỡ.
+- **Kiểm tra tự động** chạy mỗi lần build trên GitHub:
+  - `tools/check-safety.sh`: chặn mọi code xóa hoặc di chuyển file, ghi file ngoài danh sách đã duyệt, dùng đường dẫn tuyệt đối, đụng registry.
+  - `tests/GtaMods.Tests`: test phần đọc/ghi `GtaMods.ini` và dữ liệu kho đồ, gồm giữ nguyên chú thích, ký tự đặc biệt, dữ liệu hỏng, số thập phân trên máy dùng dấu phẩy.
+- Ghi `GtaMods.ini` từ menu F8 dùng cách **ghi file tạm rồi thay thế**, nên game crash giữa chừng cũng không làm hỏng file.
+- **Nên sao lưu save game** trước khi cài mod lần đầu. Save game nằm ở `Documents\Rockstar Games\GTA V\Profiles\`.
+
+> Giới hạn: các kiểm tra trên chạy ngoài game. Hành vi trong game (Abort module, trả đồ khi gỡ mod...) **chưa test trên máy thật**.
+
 ## Hiệu năng
 
 Toàn bộ mod tuân theo [chỉ thị hiệu năng](docs/PERFORMANCE_GUIDELINES.md). Kết quả rà soát từng mod nằm ở [docs/PERFORMANCE_AUDIT.md](docs/PERFORMANCE_AUDIT.md).

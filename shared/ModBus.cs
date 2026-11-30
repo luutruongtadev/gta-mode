@@ -50,6 +50,14 @@ namespace GtaMods.Shared
 
         public static void RegisterBank(Func<int> getBalance) => AppDomain.CurrentDomain.SetData(BankKey, getBalance);
 
+        private const string WithdrawAllKey = "GtaMods.Economy.WithdrawAll";
+
+        /// <summary>Economy đăng ký: rút toàn bộ tiền ngân hàng của nhân vật hiện tại về ví, trả về số tiền đã rút.</summary>
+        public static void RegisterWithdrawAll(Func<int> withdrawAll) => AppDomain.CurrentDomain.SetData(WithdrawAllKey, withdrawAll);
+
+        /// <summary>Rút hết tiền ngân hàng về ví (null nếu chưa cài Economy).</summary>
+        public static int? WithdrawAllBank() => AppDomain.CurrentDomain.GetData(WithdrawAllKey) is Func<int> f ? f() : (int?)null;
+
         /// <summary>Số dư ngân hàng nếu đã cài mod Economy, ngược lại null.</summary>
         public static int? BankBalance => AppDomain.CurrentDomain.GetData(BankKey) is Func<int> f ? f() : (int?)null;
 

@@ -6,5 +6,7 @@
   <ItemGroup>
     <!-- LemonUI.SHVDN3.dll phải được copy vào GTA V\scripts cùng mod -->
     <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
+    <!-- Dùng cho "Chuẩn bị gỡ mod an toàn" (trả đồ trong kho chung về nhân vật) -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
   </ItemGroup>
 </Project>

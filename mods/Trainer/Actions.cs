@@ -66,7 +66,12 @@ namespace Trainer
 
             if (warpIn)
             {
-                if (old != null && old.Exists()) old.Delete();
+                // An toàn: chỉ xóa xe cũ nếu là xe bình thường (không phải xe cá nhân / xe nhiệm vụ)
+                if (old != null && old.Exists())
+                {
+                    if (IsSafeToDelete(old)) old.Delete();
+                    else Player.Task.WarpOutOfVehicle(old);
+                }
                 Player.SetIntoVehicle(v, VehicleSeat.Driver);
             }
             if (maxUpgrade) MaxUpgrade(v);
@@ -106,6 +111,12 @@ namespace Trainer
             v.CanTiresBurst = false;
         }
 
+        /// <summary>Xe có được phép xóa không: không phải xe nhiệm vụ / xe giữ lại, không phải xe cá nhân (có biểu tượng).</summary>
+        private static bool IsSafeToDelete(Vehicle v) =>
+            !Function.Call<bool>(Hash.IS_ENTITY_A_MISSION_ENTITY, v) &&
+            (v.AttachedBlip == null || !v.AttachedBlip.Exists()) &&
+            !Function.Call<bool>(Hash.GET_MISSION_FLAG);
+
         public static void FlipVehicle()
         {
             Vehicle v = CurrentVehicle();
@@ -128,6 +139,11 @@ namespace Trainer
             Vehicle v = CurrentVehicle();
             if (v == null) return;
             Player.Task.WarpOutOfVehicle(v);
+            if (!IsSafeToDelete(v))
+            {
+                Notification.Show("~o~Day la xe ca nhan / xe nhiem vu~s~ - khong xoa de tranh hong game.");
+                return;
+            }
             v.Delete();
         }
 

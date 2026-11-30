@@ -7,31 +7,6 @@ using GTA.Native;
 
 namespace GtaMods.Core
 {
-    public enum ItemCategory { Weapon, Ammo, Cash, Loot, Misc }
-
-    /// <summary>Định nghĩa vật phẩm (đăng ký một lần, dùng chung mọi module).</summary>
-    public sealed class ItemDef
-    {
-        public string Id;
-        public string Name;
-        public ItemCategory Category;
-        public float Weight;        // kg mỗi đơn vị
-        public bool Stackable;
-    }
-
-    /// <summary>Một chồng vật phẩm. Vật phẩm không xếp chồng (vũ khí) có Quantity = 1 và dữ liệu riêng (độ bền...).</summary>
-    public sealed class ItemStack
-    {
-        public string Id;
-        public int Quantity;
-        public readonly Dictionary<string, string> Data = new Dictionary<string, string>();
-
-        public float GetFloat(string key, float fallback) =>
-            Data.TryGetValue(key, out string v) && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : fallback;
-
-        public void SetFloat(string key, float value) => Data[key] = value.ToString("0.##", CultureInfo.InvariantCulture);
-    }
-
     /// <summary>Kho đồ: túi người chơi, cốp xe, tủ ở nhà... Giới hạn bằng trọng lượng.</summary>
     public sealed class Container
     {
@@ -234,29 +209,11 @@ namespace GtaMods.Core
         }
 
         // ---------------------------------------------------------------- lưu / nạp
-        // Định dạng: id*qty{k=v,k=v};id*qty;...
+        // Định dạng & mã hóa: xem InventoryCodec
 
         private static void Save(Container c)
         {
-            var sb = new StringBuilder();
-            foreach (ItemStack s in c.Items)
-            {
-                if (sb.Length > 0) sb.Append(';');
-                sb.Append(Escape(s.Id)).Append('*').Append(s.Quantity);
-                if (s.Data.Count > 0)
-                {
-                    sb.Append('{');
-                    bool first = true;
-                    foreach (var kv in s.Data)
-                    {
-                        if (!first) sb.Append(',');
-                        sb.Append(Escape(kv.Key)).Append('=').Append(Escape(kv.Value));
-                        first = false;
-                    }
-                    sb.Append('}');
-                }
-            }
-            SaveManager.Set(Section, c.Id, sb.ToString());
+            SaveManager.Set(Section, c.Id, InventoryCodec.Serialize(c.Items));
             EnforceTrunkCap();
         }
 
@@ -264,28 +221,7 @@ namespace GtaMods.Core
         {
             string raw = SaveManager.Get(Section, c.Id, "");
             if (string.IsNullOrEmpty(raw)) return;
-            foreach (string part in raw.Split(';'))
-            {
-                try
-                {
-                    string head = part, data = null;
-                    int brace = part.IndexOf('{');
-                    if (brace >= 0) { head = part.Substring(0, brace); data = part.Substring(brace + 1).TrimEnd('}'); }
-                    string[] hq = head.Split('*');
-                    var s = new ItemStack { Id = Unescape(hq[0]), Quantity = int.Parse(hq[1], CultureInfo.InvariantCulture) };
-                    if (data != null)
-                        foreach (string kv in data.Split(','))
-                        {
-                            int eq = kv.IndexOf('=');
-                            if (eq > 0) s.Data[Unescape(kv.Substring(0, eq))] = Unescape(kv.Substring(eq + 1));
-                        }
-                    if (s.Quantity > 0) c.Items.Add(s);
-                }
-                catch (Exception ex)
-                {
-                    CoreLog.Write("Inventory", $"Bo qua muc hong trong kho {c.Id}: {ex.Message}");
-                }
-            }
+            c.Items.AddRange(InventoryCodec.Parse(raw, err => CoreLog.Write("Inventory", $"Bo qua muc hong trong kho {c.Id}: {err}")));
         }
 
         /// <summary>Giữ tối đa N cốp xe bền vững trong RAM: bỏ bớt cốp lâu không dùng khỏi bộ nhớ (vẫn còn trong file).</summary>
@@ -300,12 +236,6 @@ namespace GtaMods.Core
                 if (kv.Key.StartsWith("trunk:") && kv.Value.LastUsed < oldestTime) { oldest = kv.Key; oldestTime = kv.Value.LastUsed; }
             if (oldest != null) Containers.Remove(oldest);
         }
-
-        private static string Escape(string s) => s.Replace("%", "%25").Replace(";", "%3B").Replace("*", "%2A").Replace("{", "%7B")
-            .Replace("}", "%7D").Replace(",", "%2C").Replace("=", "%3D");
-
-        private static string Unescape(string s) => s.Replace("%3D", "=").Replace("%2C", ",").Replace("%7D", "}").Replace("%7B", "{")
-            .Replace("%2A", "*").Replace("%3B", ";").Replace("%25", "%");
 
         // ---------------------------------------------------------------- vật phẩm chuẩn
 

@@ -1,0 +1,3 @@
+<Project>
+  <!-- Chặn cấu hình mod (net48, ScriptHookVDotNet) áp vào project test -->
+</Project>

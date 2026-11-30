@@ -99,6 +99,12 @@ namespace HuntingFishing
             _pool.Process();
 
             Ped player = ModUtil.PlayerPed;
+            // An toàn: không săn / câu / lột da khi đang làm nhiệm vụ hoặc cutscene (không xóa thú của nhiệm vụ)
+            if (ModUtil.ShouldPause())
+            {
+                if (_fishing.Active) _fishing.Stop(null);
+                return;
+            }
             _fishing.Update();
             if (!_fishing.Active && !_pool.AreAnyVisible) _hunting.Update();
 
@@ -117,7 +123,7 @@ namespace HuntingFishing
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
-            if (ModUtil.PlayerPed.IsDead) return;
+            if (ModUtil.PlayerPed.IsDead || ModUtil.ShouldPause()) return;
             if (e.KeyCode == _fishKey) _fishing.OnKey();
             else if (e.KeyCode == _callKey && !_fishing.Active) _hunting.UseCall();
             else if (e.KeyCode == _bagKey) ToggleBag();

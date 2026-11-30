@@ -248,7 +248,7 @@
 | Tự giảm tải khi frame time tăng | 🟡 | ✅ | `Perf` (Normal/Stressed/Critical, hysteresis) |
 | Giới hạn entity toàn bộ dự án | 🟢 | ✅ | Ngân sách NPC spawn chung |
 | Kiểm tra memory leak | 🟢 | 🟨 | PerfMonitor báo bộ nhớ managed – **chưa chạy thử trên máy thật** |
-| Kiểm tra xung đột nhiệm vụ | 🟡 | 🟨 | Mod tự dừng khi làm nhiệm vụ – **chưa kiểm thử thực tế** |
+| Kiểm tra xung đột nhiệm vụ | 🟡 | 🟨 | Mod tự dừng khi làm nhiệm vụ / cutscene; không xóa xe cá nhân / entity nhiệm vụ; `check-safety.sh` + test ghi file chạy trong CI – **chưa kiểm thử trong game** |
 | Benchmark FPS và 1% Low | 🟢 | ⬜ | Đã có công cụ (Shift+F11) nhưng **chưa có kết quả đo thật** |
 | Kiểm tra chơi dài hạn và reload | 🟢 | ⬜ | Cần chơi thử trên máy có GTA V |
 
