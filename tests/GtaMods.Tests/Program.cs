@@ -24,6 +24,7 @@ internal static class Program
         BankPetTests.Run(Check);
         XeOmTests.Run(Check);
         SocialJobsTests.Run(Check);
+        BusinessEconomyTests.Run(Check);
         WantedTests.Run(Check);
 
         Console.WriteLine();

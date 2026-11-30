@@ -119,8 +119,8 @@ namespace Business
                 Owned[d.Id] = st;
                 SaveAll();
                 RefreshBlip(d);
-                Notification.Show($"~g~Ban da mua {d.Name}!~s~ Nhan F9 de quan ly.");
-                OpenSite(d, true);
+                Menu.Visible = false;
+                QueueCutscene(() => PlayBuyCutscene(d));
             };
             Menu.Add(buy);
         }
@@ -155,7 +155,11 @@ namespace Business
                 default: BuildRetail(d, s, t, onSite); break;
             }
 
-            // Nâng cấp
+            BuildPerks(d, s, onSite);
+            BuildFinance(d, s, onSite);
+            Menu.Add(new NativeItem("Bao cao 7 ngay", ReportText(d, s)) { AltTitle = s.History.Count > 0 ? $"${s.History.Sum() / s.History.Count:N0}/ngay" : "" });
+
+            // Nâng cấp kho
             if (s.Level < 3)
             {
                 int cost = t.UpgradeCost[s.Level - 1];
@@ -172,12 +176,13 @@ namespace Business
                 Menu.Add(up);
             }
 
-            int back = Rules.SellBackPrice(d, s);
-            var sell = new NativeItem("Ban lai co so", "Nhan 70% gia mua + 50% tien nang cap. Tien trong ket cung duoc tra lai.") { AltTitle = $"${back:N0}" };
+            int back = Rules.SellBackPrice(d, s) - s.Loan;
+            var sell = new NativeItem("Ban lai co so", "Nhan 70% gia mua + 50% tien nang cap, tru no vay. Tien trong ket cung duoc tra lai.") { AltTitle = $"${back:N0}" };
             sell.Activated += (o, e) =>
             {
                 if (Game.GameTime > _sellConfirm) { _sellConfirm = Game.GameTime + 5000; Notification.Show("~o~Nhan lan nua de xac nhan ban."); return; }
                 int total = back + Math.Max(0, s.Safe);
+                if (total < 0) { Notification.Show("~r~No vay lon hon gia ban.~s~ Tra bot no truoc da."); return; }
                 if (!ModBus.DepositToBank(total)) Game.Player.Money += total;
                 Owned.Remove(d.Id);
                 SaveAll();
@@ -230,17 +235,20 @@ namespace Business
             auto.CheckboxChanged += (o, e) => { s.AutoRestock = auto.Checked; SaveAll(); };
             Menu.Add(auto);
 
-            float idx = Rules.PriceIndex(_lastDay);
-            var order = new NativeListItem<string>("Nhap hang (ve hom sau)", $"Gia si tuan nay x{idx:0.00} (${t.UnitCost * idx:0.0}/mon). Tra bang ngan hang / tien mat.",
+            Market m = MarketFor(d, Today);
+            float unit = Sim.UnitCost(d, s, Today, m);
+            var order = new NativeListItem<string>("Nhap hang (ve hom sau)", $"Gia si hom nay ${unit:0.0}/mon (chi so tuan x{Rules.PriceIndex(Today):0.00}" +
+                (m.Discount > 0 ? $", chiet khau chuoi -{m.Discount * 100:0}%" : "") + "). Ban o gan thi thay xe hang toi giao.",
                 "25% kho", "50% kho", "Day kho");
             order.Activated += (o, e) =>
             {
                 int cap = Rules.Capacity(d, s);
                 int want = order.SelectedIndex == 0 ? cap / 4 : order.SelectedIndex == 1 ? cap / 2 : cap;
-                int cost = Sim.Order(d, s, want, _lastDay, out int qty);
+                int cost = Sim.Order(d, s, want, Today, out int qty, m);
                 if (qty <= 0) { Notification.Show("Kho da day."); return; }
                 if (!Pay(cost, "nhap hang")) return;
                 s.Pending += qty;
+                s.DeliveryDue = true;
                 SaveAll();
                 Notification.Show($"Da dat {qty} mon (${cost:N0}), hang ve vao ngay mai.");
                 OpenSite(d, onSite);
@@ -248,6 +256,175 @@ namespace Business
             Menu.Add(order);
 
             if (d.Type == BizType.Restaurant && onSite) AddIngredientDelivery(d, s, onSite);
+            BuildStrategy(d, s, t, onSite, m);
+        }
+
+        // ------------------------------------------------------------------ chiến lược (cửa hàng / nhà hàng / bar)
+
+        private void BuildStrategy(SiteDef d, BizState s, TypeRules t, bool onSite, Market m)
+        {
+            Menu.Add(new NativeSeparatorItem("Chien luoc"));
+            int dow = (int)World.CurrentDate.DayOfWeek;
+            float demand = Sim.ExpectedDemand(d, s, s.PriceLevel, dow, m);
+            int cap = Sim.ServiceCapacity(d, s);
+            Menu.Add(new NativeItem("Thi truong hom nay", $"Kinh te {CityEconomy.CycleName(m.Cycle)}" +
+                (m.Event != WeekEvent.None ? $", {CityEconomy.EventName(m.Event)} ({CityEconomy.EventDesc(m.Event)})" : "") +
+                (m.SameTypeNearby > 0 ? $", {m.SameTypeNearby} co so cung nganh cua ban gan day chia khach" : "") +
+                (s.RivalDays > 0 ? $", DOI THU {Strategy.RivalNames[s.RivalId]} dang gianh khach" : "") + ".")
+            { AltTitle = $"~{(int)demand} khach / suc phuc vu {cap}" });
+
+            var tier = new NativeListItem<string>("Dinh vi", "Binh dan: gia x0.8, dong khach, hop khu ngheo. Cao cap: gia x1.5, hang nhap dat, it khach, can danh tieng >= 60, " +
+                "de bi cuop hon - hop khu giau va co so luon qua tai.", Strategy.TierNames) { SelectedIndex = s.Tier };
+            tier.ItemChanged += (o, e) => { s.Tier = tier.SelectedIndex; SaveAll(); };
+            Menu.Add(tier);
+
+            var wage = new NativeListItem<string>("Muc luong nhan vien", $"Tinh than hien tai {s.Morale}/100. Luong thap: tinh than giam, phuc vu cham, co the DINH CONG. " +
+                "Luong cao: x1.3 chi phi, tinh than len 100.", Strategy.WageNames) { SelectedIndex = s.Wage };
+            wage.ItemChanged += (o, e) => { s.Wage = wage.SelectedIndex; SaveAll(); };
+            Menu.Add(wage);
+
+            var mgr = new NativeCheckboxItem("Thue quan ly", $"${Strategy.ManagerWage}/ngay. Tu chon muc gia co lai nhat moi ngay, tu nhap hang, tu goi tho sua thiet bi.", s.Manager);
+            mgr.CheckboxChanged += (o, e) => { s.Manager = mgr.Checked; if (s.Manager) s.AutoRestock = true; SaveAll(); };
+            Menu.Add(mgr);
+
+            var ad = new NativeListItem<string>("Chay quang cao", s.AdDays > 0 ? $"Dang chay {Strategy.AdNames[s.AdKind]}: +{s.AdBoost}% khach, con {s.AdDays} ngay."
+                : "To roi $500 (+10%, 5 ngay) - Bien quang cao $3k (+25%, 7 ngay) - MXH $5k (+40%, 7 ngay, hien tren app MXH).", Strategy.AdNames);
+            ad.Activated += (o, e) =>
+            {
+                int k = ad.SelectedIndex;
+                if (!Pay(Strategy.AdCost[k], "quang cao")) return;
+                s.AdKind = k; s.AdBoost = Strategy.AdBoost[k]; s.AdDays = Strategy.AdDays[k];
+                SaveAll();
+                if (k == 2) ModBus.SocialEvent("business", $"{d.Name} dang khuyen mai lon, ghe ngay!", 2, Pos(d), true);
+                Notification.Show($"~g~Da chay {Strategy.AdNames[k]}~s~: +{s.AdBoost}% khach trong {s.AdDays} ngay.");
+                OpenSite(d, onSite);
+            };
+            Menu.Add(ad);
+
+            int repair = Finance.RepairCost(d, s);
+            var fix = new NativeItem("Thiet bi", $"Tinh trang {s.Condition}%{(s.Broken ? " - DANG HONG, chi phuc vu duoc mot nua" : "")}. Duoi 40% de hong. " +
+                (onSite ? "Goi tho sua: tho se toi tan noi." : "Goi tho sua tu xa.")) { AltTitle = repair > 0 ? $"Sua ${repair:N0}" : "Tot", Enabled = repair > 0 };
+            fix.Activated += (o, e) =>
+            {
+                if (!Pay(repair, "sua thiet bi")) return;
+                RequestRepair(d, s);
+                OpenSite(d, onSite);
+            };
+            Menu.Add(fix);
+
+            if (s.RivalDays > 0)
+            {
+                int buy = Strategy.RivalBuyout(d);
+                var rival = new NativeItem($"Doi thu: {Strategy.RivalNames[s.RivalId]}", $"Gianh khach con {s.RivalDays} ngay. Mua lai de dong cua ho ngay (hoac toi quay hang cua ho gan co so)." )
+                { AltTitle = $"Mua lai ${buy:N0}" };
+                rival.Activated += (o, e) =>
+                {
+                    if (!Pay(buy, "mua lai doi thu")) return;
+                    s.RivalDays = 0;
+                    SaveAll();
+                    Notification.Show($"~g~Da mua lai {Strategy.RivalNames[s.RivalId]}.~s~ Khach quay ve voi ban.");
+                    OpenSite(d, onSite);
+                };
+                Menu.Add(rival);
+            }
+            if (s.StrikeDays > 0)
+            {
+                var strike = new NativeItem("Nhan vien dang dinh cong", "Dong y tang luong len muc Cao de ho quay lai lam ngay. Hoac toi tan noi noi chuyen voi ho.") { AltTitle = "Tang luong" };
+                strike.Activated += (o, e) => { ResolveStrike(s, raise: true); OpenSite(d, onSite); };
+                Menu.Add(strike);
+            }
+        }
+
+        // ------------------------------------------------------------------ nâng cấp theo ngành
+
+        private void BuildPerks(SiteDef d, BizState s, bool onSite)
+        {
+            Menu.Add(new NativeSeparatorItem("Nang cap"));
+            foreach (PerkDef p in Perks.For(d.Type))
+            {
+                bool has = Perks.Has(s, p.Bit);
+                var item = new NativeItem(p.Name, p.Desc) { AltTitle = has ? "Da co" : $"${p.Cost:N0}", Enabled = !has };
+                PerkDef perk = p;
+                item.Activated += (o, e) =>
+                {
+                    if (!Pay(perk.Cost, perk.Name)) return;
+                    s.Perks |= (int)perk.Bit;
+                    s.Upgrades += perk.Cost;
+                    SaveAll();
+                    Notification.Show($"~g~Da lap: {perk.Name}.");
+                    RefreshDressing();
+                    OpenSite(d, onSite);
+                };
+                Menu.Add(item);
+            }
+        }
+
+        // ------------------------------------------------------------------ tài chính
+
+        private void BuildFinance(SiteDef d, BizState s, bool onSite)
+        {
+            Menu.Add(new NativeSeparatorItem("Tai chinh"));
+            var ins = new NativeCheckboxItem("Bao hiem", $"${Finance.InsurancePremium(d):N0}/ngay. Boi thuong {Finance.InsuranceCover * 100:0}% thiet hai khi bi cuop / au da / dot kich.", s.Insured);
+            ins.CheckboxChanged += (o, e) => { s.Insured = ins.Checked; SaveAll(); };
+            Menu.Add(ins);
+
+            var tax = new NativeCheckboxItem("Khai gian thue", $"Thue moi tuan {Finance.TaxRate * 100:0}% loi nhuan. Khai gian chi nop {Finance.EvadeRate * 100:0}%, " +
+                $"nhung {Finance.AuditChance * 100:0}% bi thanh tra: phat gap 3 phan tron thue va mat danh tieng.", s.TaxEvade);
+            tax.CheckboxChanged += (o, e) => { s.TaxEvade = tax.Checked; SaveAll(); };
+            Menu.Add(tax);
+
+            if (s.AuditFine > 0)
+            {
+                var fine = new NativeItem("Nop phat thanh tra", $"Qua 3 ngay khong nop se bi cuong che gap doi. Toi tan noi de gap thanh tra (co the hoi lo).") { AltTitle = $"${s.AuditFine:N0}" };
+                fine.Activated += (o, e) =>
+                {
+                    if (!Pay(s.AuditFine, "nop phat")) return;
+                    s.AuditFine = 0; s.AuditDays = 0;
+                    SaveAll();
+                    Notification.Show("Da nop phat thanh tra thue.");
+                    OpenSite(d, onSite);
+                };
+                Menu.Add(fine);
+            }
+
+            int max = Finance.MaxLoan(d);
+            var borrow = new NativeItem("Vay ngan hang $25,000", $"Lai {Finance.LoanDailyInterest * 100:0.0}%/ngay tru tu ket. Vay toi da ${max:N0}. Ket am nhieu ngay thi nguoi cua ngan hang toi doi no.")
+            { AltTitle = $"No ${s.Loan:N0}", Enabled = s.Loan + 25000 <= max };
+            borrow.Activated += (o, e) =>
+            {
+                s.Loan += 25000;
+                if (!ModBus.DepositToBank(25000)) Game.Player.Money += 25000;
+                SaveAll();
+                Notification.Show($"~g~Da vay $25,000.~s~ Tong no: ${s.Loan:N0}.");
+                OpenSite(d, onSite);
+            };
+            Menu.Add(borrow);
+            if (s.Loan > 0)
+            {
+                var repay = new NativeListItem<string>("Tra no", "Tra bang tien trong ket truoc, thieu thi ngan hang / tien mat.", "$10,000", "Tat ca");
+                repay.Activated += (o, e) =>
+                {
+                    int amount = repay.SelectedIndex == 0 ? Math.Min(10000, s.Loan) : s.Loan;
+                    int fromSafe = Math.Min(Math.Max(0, s.Safe), amount);
+                    if (!Pay(amount - fromSafe, "tra no")) return;
+                    s.Safe -= fromSafe;
+                    s.Loan -= amount;
+                    SaveAll();
+                    Notification.Show($"Da tra ${amount:N0}. Con no ${s.Loan:N0}.");
+                    OpenSite(d, onSite);
+                };
+                Menu.Add(repay);
+            }
+        }
+
+        private static string ReportText(SiteDef d, BizState s)
+        {
+            if (s.History.Count == 0) return "Chua co so lieu - doi het ngay dau tien.";
+            var sb = new System.Text.StringBuilder("Lai tung ngay: ");
+            for (int i = 0; i < s.History.Count; i++) sb.Append(i > 0 ? ", " : "").Append(s.History[i] >= 0 ? "+" : "-").Append('$').Append(Math.Abs(s.History[i]).ToString("N0"));
+            sb.Append($". Tinh than {s.Morale}, thiet bi {s.Condition}%, danh tieng {s.Reputation}");
+            if (s.Loan > 0) sb.Append($", no ${s.Loan:N0}");
+            return sb.Append('.').ToString();
         }
 
         /// <summary>Nhà hàng: giao thịt / cá săn - câu được (kho đồ chung) làm nguyên liệu. 1 kg = 4 suất.</summary>

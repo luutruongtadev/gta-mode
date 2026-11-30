@@ -48,13 +48,32 @@ namespace Business
         public string Contracts = "";     // xưởng xe: model được đặt hàng hôm nay (cách nhau bởi |)
         public int Delivered;             // xưởng xe: số xe đã nhận hôm nay
         public readonly List<Tenant> Tenants = new List<Tenant>();
+
+        // ---- Chiến lược & kinh tế (Economy.cs)
+        public int Tier = 1;              // 0 bình dân, 1 tiêu chuẩn, 2 cao cấp
+        public int Wage = 1;              // 0 thấp, 1 vừa, 2 cao
+        public int Morale = 70;           // tinh thần nhân viên 0-100
+        public int Condition = 100;       // tình trạng thiết bị 0-100
+        public bool Broken;               // thiết bị hỏng: chỉ phục vụ được một nửa
+        public bool Insured, TaxEvade, Manager;
+        public int Loan, LoanLate;        // nợ vay; số ngày két âm khi đang nợ
+        public int WeekProfit;            // lãi tuần này (tính thuế)
+        public int Perks;                 // bitmask Perk
+        public int RivalDays, RivalId;    // đối thủ đang mở gần đây
+        public int AdDays, AdBoost, AdKind;
+        public int StrikeDays;            // nhân viên đình công
+        public int AuditFine, AuditDays;  // tiền phạt thanh tra đang chờ xử lý
+        public int Claim;                 // tiền bảo hiểm đang chờ chi trả
+        public bool DeliveryDue;          // có xe hàng sắp giao (để hiện cảnh trong game)
+        public int RobberyDue;            // đêm qua bị cướp / ẩu đả (cảnh hiện trường + giám định)
+        public readonly List<int> History = new List<int>(); // lãi 7 ngày gần nhất
     }
 
     public sealed class DayReport
     {
         public int Revenue, Costs, Sold;
-        public bool Stockout, Robbed, Incident, Raid;
-        public int Loss;
+        public bool Stockout, Robbed, Incident, Raid, Strike, Broke, RivalOpened, Audited;
+        public int Loss, Tax, Spoiled, Demand;
         public readonly List<string> Notes = new List<string>();
         public int Profit => Revenue - Costs;
     }
@@ -108,63 +127,237 @@ namespace Business
     {
         // ------------------------------------------------------------------ bán lẻ: cửa hàng / nhà hàng / bar
 
-        /// <summary>Mô phỏng một ngày. dayOfWeek: 0 = Chủ nhật ... 6 = Thứ bảy.</summary>
-        public static DayReport SimulateDay(SiteDef d, BizState s, int dayNumber, int dayOfWeek, Random rng)
+        /// <summary>
+        /// Mô phỏng một ngày. dayOfWeek: 0 = Chủ nhật ... 6 = Thứ bảy.
+        /// m = bối cảnh thị trường (chu kỳ, sự kiện, đối thủ, thuế); null = thị trường trung tính (dùng trong test cân bằng).
+        /// </summary>
+        public static DayReport SimulateDay(SiteDef d, BizState s, int dayNumber, int dayOfWeek, Random rng, Market m = null)
         {
             var r = new DayReport();
 
-            // Hàng đặt hôm trước về kho
-            if (s.Pending > 0) { s.Stock = Math.Min(Rules.Capacity(d, s), s.Stock + s.Pending); s.Pending = 0; }
+            // Bảo hiểm trả tiền vụ hôm trước (nếu chưa được giám định tận nơi)
+            if (s.Claim > 0) { s.Safe += s.Claim; r.Notes.Add($"Bao hiem boi thuong ${s.Claim:N0}"); s.Claim = 0; }
+
+            // Hàng đặt hôm trước về kho (khủng hoảng nguồn cung: xe hàng hay trễ)
+            if (s.Pending > 0)
+            {
+                bool late = m != null && m.Event == WeekEvent.SupplyCrisis && rng.NextDouble() < 0.5;
+                if (late) r.Notes.Add("Xe hang giao tre");
+                else { s.Stock = Math.Min(Rules.Capacity(d, s), s.Stock + s.Pending); s.Pending = 0; }
+            }
 
             switch (d.Type)
             {
                 case BizType.Rental: SimRental(d, s, rng, r); break;
                 case BizType.ChopShop: SimChopShop(d, s, rng, r); break;
-                default: SimRetail(d, s, dayNumber, dayOfWeek, rng, r); break;
+                default: SimRetail(d, s, dayNumber, dayOfWeek, rng, r, m); break;
             }
+
+            // Chi phí tài chính chung
+            if (s.Insured) r.Costs += Finance.InsurancePremium(d);
+            if (s.Loan > 0) r.Costs += Finance.LoanInterest(s.Loan);
+            if (s.Insured && r.Loss > 0) { s.Claim += (int)(r.Loss * Finance.InsuranceCover); s.RobberyDue = 1; }
 
             s.Reputation = Clamp(s.Reputation, 0, 100);
             s.Safe += r.Revenue - r.Costs - r.Loss;
+            s.WeekProfit += r.Profit - r.Loss;
+
+            // Thuế cuối tuần
+            if (m != null && m.TaxDay) PayTax(d, s, rng, r);
+
+            // Thanh tra chờ quá 3 ngày -> tự trừ gấp đôi
+            if (s.AuditFine > 0 && ++s.AuditDays > 3)
+            {
+                int fine = s.AuditFine * 2;
+                s.Safe -= fine;
+                r.Loss += fine;
+                r.Notes.Add($"Khong gap thanh tra - bi cuong che ${fine:N0}");
+                s.AuditFine = 0; s.AuditDays = 0;
+            }
+
+            s.Reputation = Clamp(s.Reputation, 0, 100);
             if (s.Safe < 0)
             {
                 s.Reputation = Clamp(s.Reputation - 5, 0, 100);
                 r.Notes.Add("Ket am - cham tra luong");
+                if (s.Loan > 0 && ++s.LoanLate == 3) r.Notes.Add("No vay qua han - ngan hang se cho nguoi toi doi");
             }
+            else s.LoanLate = 0;
+
             s.TotalProfit += r.Profit - r.Loss;
+            s.History.Add(r.Profit - r.Loss);
+            while (s.History.Count > 7) s.History.RemoveAt(0);
             return r;
         }
 
-        private static void SimRetail(SiteDef d, BizState s, int dayNumber, int dayOfWeek, Random rng, DayReport r)
+        private static void PayTax(SiteDef d, BizState s, Random rng, DayReport r)
+        {
+            int taxable = Math.Max(0, s.WeekProfit);
+            s.WeekProfit = 0;
+            if (taxable <= 0) return;
+            r.Tax = (int)(taxable * (s.TaxEvade ? Finance.EvadeRate : Finance.TaxRate));
+            s.Safe -= r.Tax;
+            r.Notes.Add($"Nop thue ${r.Tax:N0}" + (s.TaxEvade ? " (khai gian)" : ""));
+            if (s.TaxEvade && rng.NextDouble() < Finance.AuditChance)
+            {
+                r.Audited = true;
+                s.AuditFine += Finance.AuditFine(taxable);
+                s.AuditDays = 0;
+                s.Reputation -= 5;
+                r.Notes.Add($"THANH TRA THUE phat hien khai gian: phat ${s.AuditFine:N0} - toi co so de giai quyet");
+            }
+        }
+
+        /// <summary>Giá sỉ một món hôm nay (chỉ số tuần, định vị, sự kiện, chiết khấu chuỗi).</summary>
+        public static float UnitCost(SiteDef d, BizState s, int dayNumber, Market m)
         {
             TypeRules t = Rules.ByType[d.Type];
+            float c = t.UnitCost * Rules.PriceIndex(dayNumber) * Strategy.TierUnitCost(s.Tier);
+            if (m != null) c *= CityEconomy.EventCost(m.Event, d.Type) * (1f - Math.Max(0f, Math.Min(0.3f, m.Discount)));
+            return c;
+        }
+
+        /// <summary>Số khách dự kiến (không ngẫu nhiên) ở mức giá priceLevel - dùng cho quản lý tự chọn giá và hiển thị.</summary>
+        public static float ExpectedDemand(SiteDef d, BizState s, int priceLevel, int dayOfWeek, Market m)
+        {
+            TypeRules t = Rules.ByType[d.Type];
+            float f = t.PriceDemand[Clamp(priceLevel, 0, 2)] * (0.5f + s.Reputation / 100f);
+            if (d.Type == BizType.Bar && (dayOfWeek == 5 || dayOfWeek == 6)) f *= Perks.Has(s, Perk.Special) ? 2f : 1.5f;
+            else if (d.Type == BizType.Bar && dayOfWeek == 0) f *= 1.2f;
+            f *= Strategy.TierDemand(s.Tier, d.PoorArea, s.Reputation);
+            if (Perks.Has(s, Perk.Decor)) f *= 1.1f;
+            if (d.Type == BizType.Restaurant && Perks.Has(s, Perk.Special)) f *= 1.15f;
+            if (s.AdDays > 0) f *= 1f + s.AdBoost / 100f;
+            if (m != null)
+            {
+                f *= CityEconomy.CycleDemand(m.Cycle) * CityEconomy.EventDemand(m.Event, d.Type);
+                f /= 1f + 0.2f * Math.Max(0, m.SameTypeNearby);
+            }
+            if (s.RivalDays > 0) f *= priceLevel == 0 ? 0.9f : 0.75f;
+            return d.BaseDemand * t.DemandScale * f;
+        }
+
+        public static int ServiceCapacity(SiteDef d, BizState s)
+        {
+            TypeRules t = Rules.ByType[d.Type];
+            float c = Clamp(s.Staff, 0, 3) * t.StaffCapacity * Strategy.MoraleCapacity(s.Morale);
+            if (s.Broken) c *= 0.5f;
+            if (Perks.Has(s, Perk.Expand)) c *= 1.3f;
+            return (int)c;
+        }
+
+        /// <summary>Quản lý chọn mức giá cho lãi cao nhất (tránh giá cao khi danh tiếng thấp).</summary>
+        public static int ManagerPrice(SiteDef d, BizState s, int dayOfWeek, Market m)
+        {
+            TypeRules t = Rules.ByType[d.Type];
+            int best = 1; float bestValue = float.MinValue;
+            int cap = ServiceCapacity(d, s);
+            int stock = Math.Max(s.Stock, Rules.Capacity(d, s) / 3); // quản lý biết hàng sắp về
+            for (int p = 0; p <= 2; p++)
+            {
+                if (p == 2 && s.Reputation < 50) continue;
+                float sold = Math.Min(ExpectedDemand(d, s, p, dayOfWeek, m), Math.Min(cap, stock));
+                float value = sold * (t.Prices[p] * Strategy.TierPrice(s.Tier) - t.UnitCost);
+                if (p == 2) value *= 0.95f; // giá cao làm mất danh tiếng
+                if (value > bestValue) { bestValue = value; best = p; }
+            }
+            return best;
+        }
+
+        private static void SimRetail(SiteDef d, BizState s, int dayNumber, int dayOfWeek, Random rng, DayReport r, Market m)
+        {
+            TypeRules t = Rules.ByType[d.Type];
+            int upkeep = (int)(t.Upkeep * Strategy.TierUpkeep(s.Tier));
+            int managerCost = s.Manager ? Strategy.ManagerWage : 0;
+
+            // Quản lý: tự sửa thiết bị, tự chọn giá, luôn tự nhập hàng
+            if (s.Manager)
+            {
+                s.AutoRestock = true;
+                if ((s.Broken || s.Condition < 50) && s.Safe > Finance.RepairCost(d, s))
+                {
+                    r.Costs += Finance.RepairCost(d, s);
+                    s.Condition = 100; s.Broken = false;
+                    r.Notes.Add("Quan ly da goi tho sua thiet bi");
+                }
+                s.PriceLevel = ManagerPrice(d, s, dayOfWeek, m);
+            }
             int priceLevel = Clamp(s.PriceLevel, 0, 2);
 
-            if (s.ClosedDays > 0 || s.Staff <= 0)
+            // Tinh thần nhân viên theo mức lương
+            if (s.Staff > 0)
+            {
+                if (s.Wage <= 0) s.Morale -= 3;
+                else if (s.Wage >= 2) s.Morale += 3;
+                else s.Morale += s.Morale < 70 ? 2 : s.Morale > 70 ? -1 : 0;
+                s.Morale = Clamp(s.Morale, 0, 100);
+                if (s.StrikeDays == 0 && s.Morale < 25 && rng.NextDouble() < 0.3)
+                {
+                    s.StrikeDays = 2;
+                    r.Strike = true;
+                    r.Notes.Add("Nhan vien DINH CONG doi tang luong");
+                }
+            }
+
+            // Quảng cáo / đối thủ đếm ngày
+            if (s.AdDays > 0) s.AdDays--;
+            if (s.RivalDays > 0) { s.RivalDays--; if (s.RivalDays == 0) r.Notes.Add("Doi thu gan day da dong cua"); }
+            else if (m != null && m.RivalsAllowed && rng.NextDouble() < (priceLevel == 2 ? 0.025 : 0.012))
+            {
+                s.RivalDays = 10 + rng.Next(11);
+                s.RivalId = rng.Next(Strategy.RivalNames.Length);
+                r.RivalOpened = true;
+                r.Notes.Add($"Doi thu {Strategy.RivalNames[s.RivalId]} mo quay ngay gan day!");
+            }
+
+            if (s.ClosedDays > 0 || s.Staff <= 0 || s.StrikeDays > 0)
             {
                 if (s.ClosedDays > 0) s.ClosedDays--;
-                r.Costs = t.Upkeep;
-                r.Notes.Add("Dong cua");
+                if (s.StrikeDays > 0) { s.StrikeDays--; s.Reputation -= 2; r.Notes.Add("Dong cua vi dinh cong"); }
+                else r.Notes.Add("Dong cua");
+                r.Costs = upkeep + managerCost;
                 return;
             }
 
-            float demandFactor = t.PriceDemand[priceLevel] * (0.5f + s.Reputation / 100f) * (0.85f + (float)rng.NextDouble() * 0.30f);
-            if (d.Type == BizType.Bar) demandFactor *= dayOfWeek == 5 || dayOfWeek == 6 ? 1.5f : dayOfWeek == 0 ? 1.2f : 1f;
-            int demand = (int)(d.BaseDemand * t.DemandScale * demandFactor);
-            int capacity = Clamp(s.Staff, 0, 3) * t.StaffCapacity;
+            float noise = 0.85f + (float)rng.NextDouble() * 0.30f;
+            int demand = (int)(ExpectedDemand(d, s, priceLevel, dayOfWeek, m) * noise);
+            int capacity = ServiceCapacity(d, s);
+            r.Demand = demand;
 
             r.Sold = Math.Max(0, Math.Min(s.Stock, Math.Min(demand, capacity)));
             s.Stock -= r.Sold;
             r.Stockout = r.Sold < demand && s.Stock == 0;
-            r.Revenue = (int)(r.Sold * t.Prices[priceLevel] * Rules.IncomeMultiplier);
-            r.Costs = s.Staff * t.Wage + (s.Guard ? t.GuardWage : 0) + t.Upkeep;
+            r.Revenue = (int)(r.Sold * t.Prices[priceLevel] * Strategy.TierPrice(s.Tier) * Rules.IncomeMultiplier);
+            if (d.Type == BizType.Store && Perks.Has(s, Perk.Special)) r.Revenue += 200;
+            r.Costs = (int)(s.Staff * t.Wage * Strategy.WageCost(s.Wage)) + (s.Guard ? t.GuardWage : 0) + upkeep + managerCost;
+
+            // Hàng hư (nhà hàng / bar không có kho lạnh)
+            if ((d.Type == BizType.Restaurant || d.Type == BizType.Bar) && !Perks.Has(s, Perk.Cold) && s.Stock > 0)
+            {
+                r.Spoiled = s.Stock * 5 / 100;
+                s.Stock -= r.Spoiled;
+            }
+
+            // Thiết bị xuống cấp; dưới 40% dễ hỏng
+            if (r.Sold > capacity * 0.8f || dayNumber % 2 == 0) s.Condition = Math.Max(0, s.Condition - 1);
+            if (!s.Broken && s.Condition < 40 && rng.NextDouble() < 0.08)
+            {
+                s.Broken = true;
+                r.Broke = true;
+                r.Notes.Add("Thiet bi HONG - chi phuc vu duoc mot nua, can goi tho");
+            }
 
             // Danh tiếng
             if (r.Stockout) { s.Reputation -= 5; r.Notes.Add("Het hang"); }
             else if (priceLevel <= 1) s.Reputation += 2;
             if (priceLevel == 2) s.Reputation -= 3;
+            if (s.Tier == 2 && s.Reputation >= 60 && !r.Stockout) s.Reputation += 1;
+            if (Perks.Has(s, Perk.Decor) && dayNumber % 3 == 0) s.Reputation += 1;
+            if (s.Morale < 40) s.Reputation -= 1;
 
             // Rủi ro: cướp (cửa hàng, nhà hàng) hoặc ẩu đả (bar)
-            float risk = (d.PoorArea ? t.PoorRiskChance : t.RiskChance) * (s.Guard ? Rules.GuardRiskFactor : 1f);
+            float risk = (d.PoorArea ? t.PoorRiskChance : t.RiskChance) * (s.Guard ? Rules.GuardRiskFactor : 1f)
+                         * (Perks.Has(s, Perk.Camera) ? 0.6f : 1f) * (s.Tier == 2 ? 1.3f : 1f);
             if (rng.NextDouble() < risk)
             {
                 if (d.Type == BizType.Bar)
@@ -182,6 +375,7 @@ namespace Business
                     s.Reputation -= 5;
                     r.Notes.Add("Bi cuop");
                 }
+                s.RobberyDue = 1;
             }
 
             // Tự nhập hàng khi dưới 30% kho: trả bằng tiền trong két
@@ -190,13 +384,14 @@ namespace Business
                 int cap = Rules.Capacity(d, s);
                 if (s.Stock + s.Pending < cap * 0.3f)
                 {
-                    int unit = (int)Math.Ceiling(t.UnitCost * Rules.PriceIndex(dayNumber));
-                    int afford = Math.Max(0, (s.Safe + r.Revenue - r.Costs - r.Loss) / Math.Max(1, unit));
+                    float unit = UnitCost(d, s, dayNumber, m);
+                    int afford = Math.Max(0, (int)((s.Safe + r.Revenue - r.Costs - r.Loss) / Math.Max(1f, unit)));
                     int qty = Math.Min(cap - s.Stock - s.Pending, afford);
                     if (qty > 0)
                     {
                         s.Pending += qty;
-                        r.Costs += qty * unit;
+                        s.DeliveryDue = true;
+                        r.Costs += (int)Math.Ceiling(qty * unit);
                         r.Notes.Add($"Tu nhap {qty} mon");
                     }
                     else r.Notes.Add("Khong du tien tu nhap hang");
@@ -205,12 +400,11 @@ namespace Business
         }
 
         /// <summary>Đặt hàng thủ công: trả về số tiền phải trả (0 nếu kho đã đầy).</summary>
-        public static int Order(SiteDef d, BizState s, int qty, int dayNumber, out int ordered)
+        public static int Order(SiteDef d, BizState s, int qty, int dayNumber, out int ordered, Market m = null)
         {
-            TypeRules t = Rules.ByType[d.Type];
             int room = Math.Max(0, Rules.Capacity(d, s) - s.Stock - s.Pending);
             ordered = Math.Max(0, Math.Min(qty, room));
-            return (int)Math.Ceiling(ordered * t.UnitCost * Rules.PriceIndex(dayNumber));
+            return (int)Math.Ceiling(ordered * UnitCost(d, s, dayNumber, m));
         }
 
         // ------------------------------------------------------------------ cho thuê nhà
@@ -234,11 +428,12 @@ namespace Business
                 // Tiền thuê mỗi 7 ngày
                 if (tn.Days % 7 == 0)
                 {
-                    double payChance = tn.Reliability / 100.0 * (0.6 + tn.Mood / 250.0);
+                    double payChance = tn.Reliability / 100.0 * (0.6 + tn.Mood / 250.0) + (Perks.Has(s, Perk.Camera) ? 0.1 : 0);
                     if (rng.NextDouble() < payChance) { r.Revenue += (int)(tn.Rent * Rules.IncomeMultiplier); tn.Mood += 1; }
                     else { tn.Debt += tn.Rent; r.Notes.Add($"{tn.Name} khat tien thue"); }
                 }
 
+                if (Perks.Has(s, Perk.Decor) && tn.Days % 5 == 0) tn.Mood += 1;
                 tn.Mood = Clamp(tn.Mood, 0, 100);
                 // Nợ quá 3 tuần hoặc quá bực -> bỏ đi
                 if (tn.Debt >= tn.Rent * 3 || tn.Mood <= 5)
@@ -254,7 +449,7 @@ namespace Business
             int occupied = 0, applicants = 0;
             foreach (Tenant tn in s.Tenants) { if (tn.Applicant) applicants++; else occupied++; }
             int priceLevel = Clamp(s.PriceLevel, 0, 2);
-            double applyChance = 0.25 * new[] { 1.5, 1.0, 0.6 }[priceLevel] * (0.5 + s.Reputation / 100.0);
+            double applyChance = 0.25 * new[] { 1.5, 1.0, 0.6 }[priceLevel] * (0.5 + s.Reputation / 100.0) * (Perks.Has(s, Perk.Decor) ? 1.3 : 1.0);
             if (occupied + applicants < units && applicants < 2 && rng.NextDouble() < applyChance)
             {
                 Tenant a = NewTenant(rng, t.Prices[priceLevel]);
@@ -317,7 +512,7 @@ namespace Business
             if (s.ClosedDays > 0) s.ClosedDays--;
 
             // Đột kích khi quá nóng
-            double raid = Math.Max(0, (s.Heat - 50) / 100.0);
+            double raid = Math.Max(0, (s.Heat - 50) / 100.0) * (Perks.Has(s, Perk.Camera) ? 0.5 : 1.0);
             if (raid > 0 && rng.NextDouble() < raid)
             {
                 r.Raid = true;
@@ -340,10 +535,10 @@ namespace Business
         }
 
         /// <summary>Giá xưởng trả cho một chiếc xe.</summary>
-        public static int QuoteCar(int classValue, float bodyHealth, float engineHealth, bool contract, bool owned)
+        public static int QuoteCar(int classValue, float bodyHealth, float engineHealth, bool contract, bool owned, bool paintShop = false)
         {
             float condition = Math.Max(0.2f, Math.Min(1f, (Math.Max(0f, bodyHealth) + Math.Max(0f, engineHealth)) / 2000f));
-            float price = classValue * condition * (contract ? 1.5f : 1f) * (owned ? 1f : 0.6f) * Rules.IncomeMultiplier;
+            float price = classValue * condition * (contract ? 1.5f : 1f) * (owned ? 1f : 0.6f) * (paintShop ? 1.2f : 1f) * Rules.IncomeMultiplier;
             return (int)price / 10 * 10;
         }
 
@@ -372,6 +567,13 @@ namespace Business
             Put("rep", I(s.Reputation)); Put("safe", I(s.Safe)); Put("closed", I(s.ClosedDays)); Put("heat", I(s.Heat));
             Put("upg", I(s.Upgrades)); Put("total", s.TotalProfit.ToString(CultureInfo.InvariantCulture));
             Put("contracts", Esc(s.Contracts)); Put("deliv", I(s.Delivered));
+            Put("tier", I(s.Tier)); Put("wage", I(s.Wage)); Put("mor", I(s.Morale)); Put("cond", I(s.Condition));
+            Put("brk", s.Broken ? "1" : "0"); Put("ins", s.Insured ? "1" : "0"); Put("evade", s.TaxEvade ? "1" : "0"); Put("mgr", s.Manager ? "1" : "0");
+            Put("loan", I(s.Loan)); Put("late", I(s.LoanLate)); Put("wk", I(s.WeekProfit)); Put("perks", I(s.Perks));
+            Put("rival", I(s.RivalDays)); Put("rid", I(s.RivalId)); Put("ad", I(s.AdDays)); Put("adb", I(s.AdBoost)); Put("adk", I(s.AdKind));
+            Put("strike", I(s.StrikeDays)); Put("audit", I(s.AuditFine)); Put("auditd", I(s.AuditDays)); Put("claim", I(s.Claim));
+            Put("due", s.DeliveryDue ? "1" : "0"); Put("rob", I(s.RobberyDue));
+            Put("hist", string.Join(",", s.History.ConvertAll(I)));
             var t = new StringBuilder();
             foreach (Tenant tn in s.Tenants)
             {
@@ -411,6 +613,32 @@ namespace Business
                     case "total": long.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out s.TotalProfit); break;
                     case "contracts": s.Contracts = Unesc(v); break;
                     case "deliv": s.Delivered = P(v); break;
+                    case "tier": s.Tier = Sim.Clamp(P(v), 0, 2); break;
+                    case "wage": s.Wage = Sim.Clamp(P(v), 0, 2); break;
+                    case "mor": s.Morale = Sim.Clamp(P(v), 0, 100); break;
+                    case "cond": s.Condition = Sim.Clamp(P(v), 0, 100); break;
+                    case "brk": s.Broken = v == "1"; break;
+                    case "ins": s.Insured = v == "1"; break;
+                    case "evade": s.TaxEvade = v == "1"; break;
+                    case "mgr": s.Manager = v == "1"; break;
+                    case "loan": s.Loan = Math.Max(0, P(v)); break;
+                    case "late": s.LoanLate = Math.Max(0, P(v)); break;
+                    case "wk": s.WeekProfit = P(v); break;
+                    case "perks": s.Perks = P(v) & 31; break;
+                    case "rival": s.RivalDays = Math.Max(0, P(v)); break;
+                    case "rid": s.RivalId = Sim.Clamp(P(v), 0, Strategy.RivalNames.Length - 1); break;
+                    case "ad": s.AdDays = Math.Max(0, P(v)); break;
+                    case "adb": s.AdBoost = Sim.Clamp(P(v), 0, 100); break;
+                    case "adk": s.AdKind = Sim.Clamp(P(v), 0, 2); break;
+                    case "strike": s.StrikeDays = Math.Max(0, P(v)); break;
+                    case "audit": s.AuditFine = Math.Max(0, P(v)); break;
+                    case "auditd": s.AuditDays = Math.Max(0, P(v)); break;
+                    case "claim": s.Claim = Math.Max(0, P(v)); break;
+                    case "due": s.DeliveryDue = v == "1"; break;
+                    case "rob": s.RobberyDue = Math.Max(0, P(v)); break;
+                    case "hist":
+                        foreach (string h in v.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) if (s.History.Count < 7) s.History.Add(P(h));
+                        break;
                     case "T":
                         foreach (string tr in v.Split(new[] { '^' }, StringSplitOptions.RemoveEmptyEntries))
                         {

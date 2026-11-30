@@ -253,6 +253,42 @@ Gồm 5 ngành, toàn bộ tính theo **từng ngày trong game** (không tạo 
 - **Vị trí nhà hàng, bar, chung cư, xưởng là ước lượng.** Nếu sai, đứng tại chỗ đúng rồi vào **F9 → "Dat lai vi tri co so"**.
 - **Gỡ mod an toàn** (F8): tiền trong két được gom về ví. Bản thân cơ sở kinh doanh sẽ mất khi gỡ mod.
 
+### Kinh tế có chiều sâu
+
+**Thị trường thành phố** (bạn không điều khiển được, tin tức gửi về điện thoại F2 từ "Weazel News"):
+- **Chu kỳ kinh tế**, đổi 2 tuần một lần: *Tăng trưởng* (khách +15%), *Bình thường*, *Suy thoái* (khách −15%).
+- **Sự kiện tuần**: lễ hội ẩm thực, mùa giải thể thao, giá thực phẩm tăng, khủng hoảng nguồn cung (xe hàng hay trễ), du lịch bùng nổ, mùa mưa.
+- **Đối thủ** thỉnh thoảng mở quầy gần cơ sở của bạn và giành 25% khách (hạ giá xuống "Thấp" thì chỉ mất 10%). Mua lại đối thủ để chấm dứt ngay.
+- Hai cơ sở **cùng ngành** của bạn ở gần nhau (dưới 800m) thì **chia khách** của nhau. Có từ 3 cơ sở cùng ngành thì hàng sỉ −10%. Có cửa hàng tiện lợi thì nhà hàng và bar nhập hàng −10%.
+
+**Chiến lược** (F9, chọn từng cơ sở):
+
+| Quyết định | Đánh đổi |
+|---|---|
+| Định vị Bình dân / Tiêu chuẩn / **Cao cấp** | Cao cấp: giá ×1,5 nhưng hàng nhập đắt hơn, ít khách hơn, cần danh tiếng ≥60, dễ bị cướp hơn. Hợp với khu giàu và cơ sở lúc nào cũng quá tải. Bình dân hợp với khu nghèo. |
+| Mức lương nhân viên | Lương thấp: tinh thần giảm, phục vụ chậm, có thể **đình công**. Lương cao: phục vụ nhanh hơn. |
+| Quảng cáo | Tờ rơi $500 (+10%, 5 ngày) · Biển quảng cáo $3k (+25%, 7 ngày) · Quảng cáo MXH $5k (+40%, 7 ngày, hiện trên app MXH) |
+| Thuê quản lý ($800/ngày) | Tự chọn mức giá có lãi nhất, tự nhập hàng, tự gọi thợ sửa thiết bị. |
+
+**Chi phí & rủi ro:**
+- Thiết bị xuống cấp dần; dưới 40% thì dễ hỏng, khi hỏng chỉ phục vụ được một nửa.
+- Nguyên liệu nhà hàng và bar hư 5% mỗi ngày nếu không có kho lạnh.
+- **Thuế** 10% lợi nhuận mỗi tuần. Khai gian chỉ nộp 3% nhưng 35% bị thanh tra: phạt gấp 3 phần trốn thuế.
+- **Bảo hiểm**: bồi thường 80% thiệt hại.
+- **Vay ngân hàng**: tối đa 60% giá trị cơ sở, lãi 0,2%/ngày.
+
+**Nâng cấp theo ngành**: camera, trang trí, mở rộng quầy/bếp, kho lạnh, quầy vé số, giao đồ ăn, sân khấu DJ, sửa sang căn hộ, bảo vệ tòa nhà, xưởng sơn, giấy tờ giả.
+
+**Báo cáo 7 ngày** cho từng cơ sở: lãi theo ngày, tinh thần nhân viên, tình trạng thiết bị, nợ vay.
+
+### Kinh tế hiện ra trong thành phố
+
+Khi bạn ở gần cơ sở của mình (dưới khoảng 150m), các con số hiện ra thành cảnh thật. Ở xa thì chỉ có tin nhắn.
+- **Khách ra vào** nhiều hay ít theo lượng khách tính được. Ngày đông thì khách xếp hàng trước cửa. Khách ở cửa hàng tiện lợi đi ra cầm túi đồ. Cơ sở cao cấp có khách ăn mặc sang và xe sang đỗ trước cửa. Mod ưu tiên mượn người đi đường có sẵn.
+- **Xe hàng tới giao**: xe tải chạy tới, công nhân bê thùng vào. Hàng vào kho ngay khi xe giao xong, không cần chờ hôm sau.
+- **Thợ sửa thiết bị**: khi bạn gọi sửa ở gần cơ sở, xe thợ tới và thợ hàn sửa trước cửa.
+- **Cutscene** khi mua cơ sở: máy quay lia quanh tòa nhà, chủ cũ trao chìa khóa. Bấm SPACE để bỏ qua. Tắt được trong `Business.ini` mục `[Scenes]`.
+
 ## Mod: StoreRobbery (cướp cửa hàng)
 
 - Chĩa súng vào thu ngân ở 24/7, LTD, Rob's Liquor để bắt đầu. Phải **giữ súng chĩa vào họ** khoảng 20 giây trong lúc họ bỏ tiền vào túi.

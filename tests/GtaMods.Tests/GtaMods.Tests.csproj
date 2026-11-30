@@ -13,6 +13,7 @@
     <Compile Include="..\..\shared\IniText.cs" Link="Linked\IniText.cs" />
     <Compile Include="..\..\mods\Business\Sim.cs" Link="Linked\BusinessSim.cs" />
     <Compile Include="..\..\mods\Business\Sites.cs" Link="Linked\BusinessSites.cs" />
+    <Compile Include="..\..\mods\Business\Economy.cs" Link="Linked\BusinessEconomy.cs" />
     <Compile Include="..\..\mods\BankRobbery\Rules.cs" Link="Linked\BankRules.cs" />
     <Compile Include="..\..\mods\Pets\PetSim.cs" Link="Linked\PetSim.cs" />
     <Compile Include="..\..\mods\XeOm\Rules.cs" Link="Linked\XeOmRules.cs" />

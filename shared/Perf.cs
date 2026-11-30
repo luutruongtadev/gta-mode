@@ -299,6 +299,7 @@ namespace GtaMods.Shared
                 Update();
                 if (Suspended && name != "PerfMonitor") { times[name] = times[name] * 0.95; return; }
                 long t0 = Stopwatch.GetTimestamp();
+                int frame0 = Game.FrameCount;
                 try
                 {
                     handler(s, e);
@@ -319,6 +320,8 @@ namespace GtaMods.Shared
                         catch (Exception nex) { Log(name, "Khong hien duoc thong bao: " + nex.Message); }
                     }
                 }
+                // Handler đã chờ qua nhiều frame (cutscene, màn hình mờ đen...) -> không phải thời gian xử lý, bỏ qua mẫu đo
+                if (Game.FrameCount != frame0) return;
                 double ms = (Stopwatch.GetTimestamp() - t0) * tickToMs;
                 times[name] = times[name] * 0.95 + ms * 0.05;
             };

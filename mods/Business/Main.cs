@@ -28,6 +28,7 @@ namespace Business
         private readonly Keys _menuKey;
         private readonly bool _showForSale;
         private readonly float _priceMult;
+        private readonly bool _rivals;
         internal readonly bool TenantNpcs, ChopNpcs;
 
         internal List<SiteDef> SitesList;
@@ -52,6 +53,8 @@ namespace Business
             _priceMult = Settings.GetValue("Economy", "PriceMultiplier", 1f);
             Rules.IncomeMultiplier = Settings.GetValue("Economy", "IncomeMultiplier", 1f);
             TenantNpcs = Settings.GetValue("NPC", "TenantNpcs", true);
+            _rivals = Settings.GetValue("Economy", "Rivals", true);
+            InitScenes();
             ChopNpcs = Settings.GetValue("NPC", "ChopShopNpcs", true);
 
             _sitesPath = Path.Combine(BaseDirectory, "Business.data.ini");
@@ -74,6 +77,7 @@ namespace Business
                 SaveManager.Flush();
                 DespawnTenants();
                 DespawnChopCrew();
+                CleanupScenes();
                 foreach (Blip b in _blips.Values) if (b.Exists()) b.Delete();
                 ModBus.UnregisterPhoneApp("business");
                 Perf.SetSpawned(ModName, 0);
@@ -157,6 +161,8 @@ namespace Business
             var l = new List<Tuple<string, string, Action>>();
             int total = Owned.Values.Sum(s => Math.Max(0, s.Safe));
             l.Add(Tuple.Create($"{Owned.Count} co so - ket ${total:N0}", "F9 de quan ly chi tiet", (Action)null));
+            WeekEvent ev = CityEconomy.EventOf(Today);
+            l.Add(Tuple.Create($"Kinh te: {CityEconomy.CycleName(CityEconomy.Cycle(Today))}", ev == WeekEvent.None ? "Tuan nay khong co su kien" : $"{CityEconomy.EventName(ev)}: {CityEconomy.EventDesc(ev)}", (Action)null));
             if (total > 0)
                 l.Add(Tuple.Create($"Chuyen khoan tat ca ve ngan hang", $"Phi {Rules.TransferFee * 100:0}% (can Economy)", (Action)(() =>
                 {
@@ -215,11 +221,13 @@ namespace Business
             if (!paused && ModUtil.Every(ref _nextDayCheck, 2000)) CheckNewDay();
             if (ModUtil.Every(ref _nextSave, 1000)) SaveManager.Tick();
 
-            if (paused) { DespawnTenants(); DespawnChopCrew(); return; }
+            if (paused) { DespawnTenants(); DespawnChopCrew(); if (!Cutscene.IsPlaying) CleanupScenes(); return; }
 
             UpdateTenants(player);
             UpdateChopShop(player);
+            UpdateScenes(player);
             if (_pool.AreAnyVisible) return;
+            if (RunQueuedCutscene()) return;
 
             if (ModUtil.Every(ref _nextNearCheck, 300))
             {
@@ -229,7 +237,7 @@ namespace Business
                         if (Pos(d).DistanceTo(player.Position) < 3f) { _near = d; break; }
             }
 
-            if (TenantInteraction(player) || ChopInteraction(player)) return;
+            if (SceneInteraction(player) || TenantInteraction(player) || ChopInteraction(player)) return;
 
             if (_near != null)
             {
@@ -269,14 +277,15 @@ namespace Business
                 foreach (var kv in Owned)
                 {
                     SiteDef d = Def(kv.Key);
-                    DayReport r = Sim.SimulateDay(d, kv.Value, dayNo, dow, Rng);
-                    revenue += r.Revenue; costs += r.Costs; loss += r.Loss;
+                    DayReport r = Sim.SimulateDay(d, kv.Value, dayNo, dow, Rng, MarketFor(d, dayNo));
+                    revenue += r.Revenue; costs += r.Costs + r.Tax; loss += r.Loss;
                     foreach (string n in r.Notes)
                         if (n != "Dong cua" && !n.StartsWith("Tu nhap")) notes.Add($"{d.Name}: {n}");
                 }
             }
             _lastDay = today;
             SaveAll();
+            AnnounceMarket(today);
 
             if (Owned.Count == 0) return;
             int profit = revenue - costs - loss;
@@ -285,6 +294,43 @@ namespace Business
                               $"~n~{(profit >= 0 ? "~g~Lai" : "~r~Lo")} ${Math.Abs(profit):N0}~s~. Tien nam trong ket tung co so.");
             foreach (string n in notes.Take(4)) Notification.Show("~o~" + n);
             if (notes.Count > 4) Notification.Show($"... va {notes.Count - 4} su kien khac (xem F9).");
+        }
+
+        // ------------------------------------------------------------------ thị trường
+
+        /// <summary>Bối cảnh thị trường của một cơ sở: chu kỳ, sự kiện tuần, cơ sở cùng ngành gần đó, chiết khấu chuỗi.</summary>
+        internal Market MarketFor(SiteDef d, int dayNo)
+        {
+            var m = new Market { Cycle = CityEconomy.Cycle(dayNo), Event = CityEconomy.EventOf(dayNo), TaxDay = dayNo % 7 == 0, RivalsAllowed = _rivals };
+            int sameType = 0, nearby = 0;
+            bool ownStore = false;
+            foreach (string id in Owned.Keys)
+            {
+                SiteDef o = Def(id);
+                if (o.Type == BizType.Store) ownStore = true;
+                if (o.Type != d.Type) continue;
+                sameType++;
+                if (o != d && Pos(o).DistanceTo(Pos(d)) < 800f) nearby++;
+            }
+            m.SameTypeNearby = nearby;
+            m.Discount = (sameType >= 3 ? 0.1f : 0f) + ((d.Type == BizType.Restaurant || d.Type == BizType.Bar) && ownStore ? 0.1f : 0f);
+            return m;
+        }
+
+        internal int Today => _lastDay < 0 ? DayNumber(World.CurrentDate) : _lastDay;
+
+        private void AnnounceMarket(int today)
+        {
+            int key = (int)CityEconomy.Cycle(today) * 100 + (int)CityEconomy.EventOf(today);
+            int.TryParse(SaveManager.Get(Section, "_market", "-1"), out int last);
+            if (key == last) return;
+            SaveManager.Set(Section, "_market", key.ToString());
+            if (last < 0) return;
+            CycleKind c = CityEconomy.Cycle(today);
+            WeekEvent ev = CityEconomy.EventOf(today);
+            string text = $"Kinh te thanh pho: {CityEconomy.CycleName(c)}" + (c == CycleKind.Boom ? " (khach +15%)" : c == CycleKind.Recession ? " (khach -15%)" : "") +
+                          (ev != WeekEvent.None ? $". Tuan nay: {CityEconomy.EventName(ev)} - {CityEconomy.EventDesc(ev)}." : ".");
+            ModBus.PhoneMessage("Weazel News", text);
         }
 
         // ------------------------------------------------------------------ bản đồ

@@ -30,11 +30,12 @@ namespace GtaMods.Shared
 
         public static bool IsOnMission() => Function.Call<bool>(Hash.GET_MISSION_FLAG);
 
-        /// <summary>Tạm dừng module có nguy cơ xung đột: đang làm nhiệm vụ, xem cutscene, hoặc đang đổi nhân vật.</summary>
+        /// <summary>Tạm dừng module có nguy cơ xung đột: đang làm nhiệm vụ, xem cutscene (của game hoặc của bộ mod), hoặc đang đổi nhân vật.</summary>
         public static bool ShouldPause() =>
             Function.Call<bool>(Hash.GET_MISSION_FLAG) ||
             Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE) ||
-            Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS);
+            Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS) ||
+            Cutscene.IsPlaying;
 
         /// <summary>Hẹn giờ không cấp phát: trả true (và đặt lại hạn) khi đã tới lúc chạy, theo chu kỳ Perf.Interval.</summary>
         public static bool Every(ref int next, int baseMs)

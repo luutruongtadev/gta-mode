@@ -359,7 +359,7 @@ namespace Business
             foreach (string m in contracts.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
                 if (Game.GenerateHash(m) == v.Model.Hash) contract = true;
 
-            int price = Sim.QuoteCar(ClassValue(v), v.BodyHealth, v.EngineHealth, contract, owned);
+            int price = Sim.QuoteCar(ClassValue(v), v.BodyHealth, v.EngineHealth, contract, owned, owned && Perks.Has(s, Perk.Special));
             int condition = (int)(Math.Max(0f, Math.Min(1f, (Math.Max(0f, v.BodyHealth) + Math.Max(0f, v.EngineHealth)) / 2000f)) * 100);
 
             Menu.Clear();
@@ -412,6 +412,7 @@ namespace Business
             foreach (TenantNpc t in _tenantNpcs) if (t.Ped != null && t.Ped.Exists()) n++;
             if (_boss != null && _boss.Exists()) n++;
             if (_worker != null && _worker.Exists()) n++;
+            n += SceneSpawnedCount();
             Perf.SetSpawned(ModName, n);
         }
     }
