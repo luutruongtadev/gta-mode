@@ -21,6 +21,7 @@ internal static class Program
         CodecTests();
         SectionKeyTests();
         BusinessTests.Run(Check);
+        BankPetTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

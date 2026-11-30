@@ -58,6 +58,14 @@ namespace GtaMods.Core
                         r.Cash += s.Quantity;
                         Inventory.RemoveStack(c, s);
                     }
+                    else if (s.Id == "loot:cashbag")
+                    {
+                        // Túi tiền cướp ngân hàng chưa đếm -> đổi thành tiền mặt
+                        int v = Inventory.ValueOf(s);
+                        Game.Player.Money += v;
+                        r.Cash += v;
+                        Inventory.RemoveStack(c, s);
+                    }
                     else r.LootLeft += s.Quantity;
                 }
             }

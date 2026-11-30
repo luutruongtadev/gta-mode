@@ -16,14 +16,14 @@
 | 6 | Life Simulation | 0 | 0 | 10 | 10 |
 | 7 | Body System | 0 | 0 | 5 | 5 |
 | 8 | Inventory | 5 | 0 | 3 | 8 |
-| 9 | Criminal System | 2 | 2 | 6 | 10 |
+| 9 | Criminal System | 2 | 3 | 5 | 10 |
 | 10 | Economy | 5 | 3 | 2 | 10 |
 | 11 | Living World | 1 | 1 | 10 | 12 |
 | 12 | Interaction | 0 | 0 | 7 | 7 |
 | 13 | Companion | 0 | 2 | 6 | 8 |
 | 14 | Phone | 0 | 2 | 3 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **36** | **25** | **91** | **152** |
+| | **Tổng** | **36** | **26** | **90** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -163,7 +163,7 @@
 | Hạng mục | Mức | TT | Ở đâu / ghi chú |
 |---|---|---|---|
 | Cướp cửa hàng tự do | 🟡 | ✅ | StoreRobbery |
-| Phi vụ ngẫu nhiên | 🔴 | ⬜ | |
+| Phi vụ ngẫu nhiên | 🔴 | 🟨 | BankRobbery: cướp ngân hàng Fleeca (phi vụ cố định, chưa ngẫu nhiên) |
 | Thu thập chiến lợi phẩm | 🟢 | ✅ | Thịt, da, cá (HuntingFishing) nằm trong Inventory chung, cất được vào cốp; tiền cướp ví vào ví |
 | Bán vật phẩm tại cửa hàng | 🟢 | 🟨 | HuntingFishing (thịt, da, cá – bán cả hàng trong cốp xe / khoang thuyền đậu gần); chưa có cửa hàng cho vật phẩm khác |
 | Thị trường ngầm giả lập | 🟢 | ⬜ | |
@@ -202,7 +202,7 @@
 | Cửa hàng đóng mở theo giờ | 🟢 | ⬜ | |
 | Cuộc sống về đêm | 🟡 | ⬜ | |
 | Công trường và đường bị chặn | 🟡 | ⬜ | |
-| Hành vi động vật | 🟡 | ✅ | WildAnimals |
+| Hành vi động vật | 🟡 | ✅ | WildAnimals; thú cưng nuôi được (Pets) |
 | Lưu trạng thái sự kiện quan trọng | 🟡 | ⬜ | |
 
 ## 12. Interaction – Tương tác môi trường

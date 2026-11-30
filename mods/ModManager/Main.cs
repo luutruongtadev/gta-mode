@@ -36,6 +36,8 @@ namespace ModManager
             ("TrunkInventory", "Kho do cop xe"),
             ("Economy", "Vi tien & ngan hang"),
             ("Business", "Kinh doanh (cua hang, nha hang, bar, cho thue, xuong xe)"),
+            ("BankRobbery", "Cuop ngan hang Fleeca"),
+            ("Pets", "Thu cung cho / meo"),
             ("SmartPhone", "Dien thoai"),
             ("Trainer", "Menu trainer"),
             ("PerfMonitor", "Do hieu nang"),

@@ -33,6 +33,8 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
   Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
+  BankRobbery/                  cướp ngân hàng Fleeca
+  Pets/                         thú cưng chó / mèo (F5)
 shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
 config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
 docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
@@ -112,6 +114,8 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
+| BankRobbery | `BankRobbery.dll`, `BankRobbery.ini`, `GtaMods.Core.dll` | chĩa súng trong Fleeca · giữ E ở quầy / két · PageUp đặt vị trí |
+| Pets | `Pets.dll`, `Pets.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F5 ra lệnh · E vuốt ve |
 | Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
 | *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
@@ -171,6 +175,35 @@ Toàn bộ mod tuân theo [chỉ thị hiệu năng](docs/PERFORMANCE_GUIDELINES
   - **Shift+F11**: benchmark đối chứng, đo 30 giây khi tắt mọi mod rồi 30 giây khi bật lại, và tính ra **% FPS giảm do mod**. Báo cáo ghi vào `scripts\GtaMods-benchmark-*.txt`.
 
 > Các con số hiệu năng trong tài liệu là ước lượng từ code, **chưa đo trên máy thật**. Hãy chạy Shift+F11 trên máy bạn để có số liệu thật.
+
+## Mod: BankRobbery (cướp ngân hàng Fleeca)
+
+6 chi nhánh: Legion Square, Hawick/Alta, Burton, Del Perro, Great Ocean Hwy, Route 68.
+1. **Khống chế**: vào ngân hàng chĩa súng, con tin giơ tay hoặc nằm xuống. Thanh **kiểm soát** giảm khi bạn không chĩa súng, xuống dưới 30% thì có con tin chạy ra bấm báo động. Có 40% khả năng ngân hàng đã bấm **báo động im lặng** từ đầu.
+2. **Tiền quầy**: đứng ở quầy **giữ E 4 giây**, được $8k–15k.
+3. **Két**: đứng ở cửa két **giữ E để khoan** (60 giây, tiến độ được giữ nếu bị gián đoạn). **Khoan quá 15 giây chắc chắn hú báo động** (4 sao). Khoan xong cửa két mở, mỗi lần **giữ E 5 giây** lấy được 1 túi $15k–30k (4–6 túi).
+4. **Túi tiền nặng 4kg mỗi túi**, nằm trong kho đồ chung. Mang nặng thì không chạy nước rút được, có thể cất cốp xe.
+5. **Đếm tiền**: túi tiền **chỉ thành tiền mặt khi đã thoát truy nã và ra xa mọi ngân hàng 150m** trong 10 giây. **Chết hoặc bị bắt khi đang mang túi thì mất hết.**
+6. Mỗi chi nhánh **3 ngày trong game** mới cướp lại được.
+- Đeo **mặt nạ** (QuickMask) trước khi vào để RealisticWanted không có mô tả về bạn.
+- **Vị trí quầy và két là ước lượng.** Nếu đứng đúng chỗ mà không hiện gợi ý, đứng ở quầy bấm **PageUp**, đứng ở cửa két bấm **Shift+PageUp** để đặt lại.
+- Cửa két được xoay mở rồi trả về chỗ cũ. Mod không xóa vật thể nào của game.
+
+## Mod: Pets (thú cưng)
+
+- **Nhận nuôi**: gặp chó hoặc mèo ngoài đường (khu dân cư, công viên), bấm **E** để vuốt ve, hoặc bấm **F5** để cho ăn (thịt, cá trong túi). Thân thiết đạt 50 thì chọn **F5 → Nhan nuoi**. Không nhận nuôi được Chop, vì Chop là chó cốt truyện của Franklin.
+- **F5 – ra lệnh**:
+  - Đi theo (tự **lao vào kẻ đang đánh bạn**).
+  - Ngồi chờ.
+  - Tấn công mục tiêu đang ngắm.
+  - Gọi tới.
+  - Về nhà.
+  - Cho ăn.
+  - Thả đi.
+- **Đói theo ngày**. Đói lâu thì bớt thân thiết. Thân thiết thấp hoặc đang đói thì **có lúc không nghe lời**.
+- **Lên xe**: thú cưng tạm ẩn, xuống xe thì xuất hiện bên cạnh. Game không có animation cho thú ngồi trong xe.
+- **Bị thương nặng**: hôm sau bác sĩ thú y cứu về, tốn $500.
+- Mỗi nhân vật nuôi 1 con, hồ sơ lưu qua các lần chơi.
 
 ## Mod: Business (bạn là ông chủ)
 
