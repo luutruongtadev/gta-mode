@@ -190,6 +190,7 @@ namespace Business
         {
             Ped p = c.Ped;
             if (p == null || !p.Exists()) return;
+            if (bought && _custSite != null && !LiveSale(_custSite)) bought = false; // hết hàng: khách về tay không
             if (bought && _custSite != null && _custSite.Type == BizType.Store && Perf.CosmeticAllowed && ModUtil.Rng.NextDouble() < 0.7 && _bags.Count < 8)
             {
                 Prop bag = ModUtil.SpawnProp("prop_shopping_bags02", p.Position);
@@ -206,6 +207,31 @@ namespace Business
             }
             NpcControl.Release(p, Owner);
             if (c.Spawned) p.MarkAsNoLongerNeeded();
+        }
+
+        /// <summary>
+        /// Khách bạn thấy mua thật: trừ 1-3 món trong kho, tiền vào két ngay. Cuối ngày mô phỏng coi đây là một phần
+        /// nhu cầu của ngày (không tính hai lần). Hết hàng thì khách về tay không và than phiền.
+        /// </summary>
+        private bool LiveSale(SiteDef d)
+        {
+            BizState s = StateOf(d);
+            if (s == null || !IsOpen(s)) return false;
+            if (s.Stock <= 0)
+            {
+                if (ModUtil.Rng.NextDouble() < 0.3) GTA.UI.Notification.Show($"~o~Khach o {d.Name} ve tay khong:~s~ \"Het hang roi a?\"");
+                return false;
+            }
+            int qty = Math.Min(s.Stock, d.Type == BizType.Store ? 1 + ModUtil.Rng.Next(3) : 1 + ModUtil.Rng.Next(2));
+            TypeRules t = Rules.ByType[d.Type];
+            int money = (int)(qty * t.Prices[Math.Max(0, Math.Min(2, s.PriceLevel))] * Strategy.TierPrice(s.Tier) * Rules.IncomeMultiplier);
+            s.Stock -= qty;
+            s.LiveSold += qty;
+            s.LiveRevenue += money;
+            s.Safe += money;
+            if (Pos(d).DistanceTo(ModUtil.PlayerPed.Position) < 40f) GTA.UI.Screen.ShowSubtitle($"~g~+${money:N0}~s~ khach mua {qty} mon - {d.Name}", 1500);
+            SaveAll();
+            return true;
         }
 
         private void CleanupCustomers()

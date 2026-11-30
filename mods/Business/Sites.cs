@@ -57,10 +57,35 @@ namespace Business
 
             // ---- Xưởng xe ăn cắp (tọa độ ước lượng)
             S("chop_lamesa", "Xuong xe La Mesa", BizType.ChopShop, 725.0f, -1088.0f, 22.2f, 250000, 0, true),
+
+            // ---- Chuỗi cung ứng (tọa độ ước lượng - đặt lại tại chỗ bằng F9 > Cong cu)
+            S("farm_grapeseed", "Trang trai rau Grapeseed", BizType.Farm, 2130.0f, 4790.0f, 41.0f, 300000, 0),
+            S("farm_sandy", "Trang trai Sandy Shores", BizType.Farm, 1580.0f, 3700.0f, 34.5f, 220000, 0, true),
+            S("ranch_grapeseed", "Trai chan nuoi Grapeseed", BizType.Ranch, 1900.0f, 4920.0f, 48.0f, 350000, 0),
+            S("ranch_paleto", "Trai ga Paleto", BizType.Ranch, -50.0f, 6330.0f, 31.4f, 300000, 0),
+            S("factory_paleto", "Nha may che bien thit Paleto", BizType.Factory, -70.0f, 6250.0f, 31.1f, 500000, 0),
+            S("plant_cypress", "Xuong banh & nuoc ep Cypress Flats", BizType.FoodPlant, 950.0f, -2120.0f, 30.5f, 420000, 0, true),
+            S("warehouse_port", "Kho phan phoi cang Los Santos", BizType.Warehouse, 1010.0f, -3100.0f, 5.9f, 380000, 0),
         };
 
-        public static string TypeName(BizType t) =>
-            t == BizType.Store ? "Cua hang tien loi" : t == BizType.Restaurant ? "Nha hang" : t == BizType.Bar ? "Bar / club"
-            : t == BizType.Rental ? "Cho thue nha" : "Xuong xe an cap";
+        public static string TypeName(BizType t)
+        {
+            switch (t)
+            {
+                case BizType.Store: return "Cua hang tien loi";
+                case BizType.Restaurant: return "Nha hang";
+                case BizType.Bar: return "Bar / club";
+                case BizType.Rental: return "Cho thue nha";
+                case BizType.ChopShop: return "Xuong xe an cap";
+                case BizType.Farm: return "Trang trai";
+                case BizType.Ranch: return "Trai chan nuoi";
+                case BizType.Factory: return "Nha may che bien thit";
+                case BizType.FoodPlant: return "Xuong banh & nuoc ep";
+                default: return "Kho phan phoi";
+            }
+        }
+
+        /// <summary>Chợ đầu mối: tự lái xe chở hàng tới đây bán thì được giá +10%.</summary>
+        public static readonly float[] WholesaleMarket = { 1185.0f, -3240.0f, 6.0f };
     }
 }

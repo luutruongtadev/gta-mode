@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -7,6 +8,7 @@ using GTA;
 using GTA.UI;
 using GtaMods.Shared;
 using LemonUI;
+using LemonUI.Elements;
 using LemonUI.Menus;
 
 namespace ModManager
@@ -47,6 +49,38 @@ namespace ModManager
             ("WeaponLimit", "(cu) Gioi han vu khi"),
         };
 
+        /// <summary>Nhóm module theo chủ đề để menu gọn, dễ tìm.</summary>
+        private static readonly (string Group, string[] Modules)[] Groups =
+        {
+            ("Canh sat & toi pham", new[] { "RealisticWanted", "SmartPolice", "StoreRobbery", "BankRobbery", "VehicleTheft", "QuickMask", "Jobs" }),
+            ("Kinh te & kinh doanh", new[] { "Economy", "Business", "XeOm", "HuntingFishing" }),
+            ("The gioi song dong", new[] { "LivelyNPC", "WildAnimals", "Pets", "Social" }),
+            ("Nhan vat & do dac", new[] { "WeaponSystem", "TrunkInventory", "CarryInteract", "WeaponLimit" }),
+            ("Tien ich", new[] { "SmartPhone", "Trainer", "PerfMonitor" }),
+        };
+
+        /// <summary>Phím tắt của từng mod (bảng tra nhanh trong menu).</summary>
+        private static readonly (string Mod, string Keys)[] KeyHelp =
+        {
+            ("Bo mod (menu nay)", "F8"),
+            ("Dien thoai", "F2 mo - mui ten - Enter - Backspace"),
+            ("Doanh nghiep", "F9 trung tam dieu khien - E tai co so"),
+            ("Trainer", "F3"),
+            ("Truy na", "H giu de dau hang"),
+            ("Mat na", "O deo/thao - Shift+O doi mat na"),
+            ("Trom xe", "N dap kinh - M cay khoa"),
+            ("Vac / tuong tac", "J vac - K cuop - L bat quy - Ctrl ngoi thup"),
+            ("San ban & cau ca", "E lot da - U cau ca - B coi goi thu - I tui do"),
+            ("Kho do", "E sau duoi xe / o nha - T bao duong vu khi"),
+            ("Ngan hang", "E o ATM - app Ngan hang (F2)"),
+            ("Xe om", "F6 bat app - Y nhan / N bo cuoc"),
+            ("Thu cung", "F5 ra lenh - E vuot ve"),
+            ("NPC", "Y noi chuyen"),
+            ("Phi vu", "app Phi vu (hoac End)"),
+            ("Cuop ngan hang", "chia sung trong Fleeca - giu E o quay / ket"),
+            ("Hieu nang", "F10 bang do - F11 benchmark"),
+        };
+
         private static readonly (string Key, string Desc)[] KnownFeatures =
         {
             ("WeaponSystem.Durability", "Do ben vu khi"),
@@ -62,7 +96,7 @@ namespace ModManager
         private readonly string _iniPath;
         private readonly Keys _menuKey;
         private readonly ObjectPool _pool = new ObjectPool();
-        private readonly NativeMenu _main, _modules, _features, _perf;
+        private readonly NativeMenu _main, _modules, _features, _perf, _keys;
         private bool _pendingReload;
 
         public Main()
@@ -70,39 +104,38 @@ namespace ModManager
             _iniPath = Path.Combine(BaseDirectory, "GtaMods.ini");
             _menuKey = Settings.GetValue("Keys", "Menu", Keys.F8);
 
-            _main = new NativeMenu("Bo mod", "Bat / tat trong game");
-            _modules = new NativeMenu("Bo mod", "Module");
-            _features = new NativeMenu("Bo mod", "Tinh nang");
-            _perf = new NativeMenu("Bo mod", "Hieu nang");
-            foreach (NativeMenu m in new[] { _main, _modules, _features, _perf }) _pool.Add(m);
-
-            _main.AddSubMenu(_modules).Description = "Bat / tat tung mod. Tat co hieu luc ngay.";
-            _main.AddSubMenu(_features).Description = "Bat / tat tung tinh nang ben trong mod (can Insert).";
-            _main.AddSubMenu(_perf).Description = "Preset Potato / Low / Balanced / High, FPS muc tieu (can Insert).";
-            var selfTest = new NativeItem("Tu kiem tra bo mod",
-                "Kiem tra mod nao dang chay, thu vien nap dung chua, cac mod co ket noi voi nhau khong. Ghi bao cao ra scripts\\GtaMods-selftest.txt de gui cho nguoi lam mod.");
-            selfTest.Activated += (s, e) => SelfTest.Run(BaseDirectory);
-            _main.Add(selfTest);
-
-            var uninstall = new NativeItem("Chuan bi go mod an toan",
-                "Tat WeaponSystem / TrunkInventory / Economy, rut het tien ngan hang, tra moi vu khi / dan / tien trong cop xe & tu do ve nhan vat. Sau do LUU GAME roi go mod.");
-            uninstall.Activated += (s, e) => PrepareUninstall();
-            _main.Add(uninstall);
-
-            var help = new NativeItem("Ap dung thay doi: nhan Insert", "Insert = tai lai toan bo script cua ScriptHookVDotNet. Can de bat lai module da tat, doi preset va tinh nang.");
-            _main.Add(help);
-
+            _main = Styled("Trung tam bo mod");
+            _modules = Styled("Mod dang cai");
+            _features = Styled("Cach choi");
+            _perf = Styled("Hieu nang");
+            _keys = Styled("Phim tat");
+            foreach (NativeMenu m in new[] { _main, _modules, _features, _perf, _keys }) _pool.Add(m);
+            foreach (NativeMenu m in new[] { _modules, _features, _perf, _keys }) { m.Parent = _main; m.Shown += (s, e) => Rebuild(); }
             _main.Shown += (s, e) => Rebuild();
 
             Tick += OnTick;
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
         }
 
+        private static readonly Color Brand = Color.FromArgb(255, 92, 40, 140);
+
+        private static NativeMenu Styled(string subtitle) => new NativeMenu("GTA Mods", subtitle)
+        {
+            Banner = new ScaledRectangle(PointF.Empty, SizeF.Empty) { Color = Brand },
+            MaxItems = 12,
+        };
+
+        private void Go(NativeMenu target)
+        {
+            _pool.HideAll();
+            target.Visible = true;
+        }
+
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode != _menuKey) return;
             if (_pool.AreAnyVisible) _pool.HideAll();
-            else _main.Visible = true;
+            else Go(_main);
         }
 
         private void OnTick(object sender, EventArgs e) => _pool.Process();
@@ -113,23 +146,63 @@ namespace ModManager
         {
             ScriptSettings cfg = ScriptSettings.Load(_iniPath);
             Dictionary<string, bool> installed = Perf.Installed;
+            int running = 0, total = 0;
+            foreach (var kv in installed) { total++; if (kv.Value && !Perf.IsRuntimeDisabled(kv.Key)) running++; }
 
-            _modules.Clear();
-            foreach (var (name, desc) in KnownModules)
+            // ---- trang chủ
+            int mi = _main.SelectedIndex;
+            _main.Clear();
+            _main.Name = $"{running}/{total} mod dang chay - Preset {Perf.Preset}";
+            if (_pendingReload)
             {
-                bool enabledInFile = cfg.GetValue("Modules", name, true);
-                bool loaded = installed.TryGetValue(name, out bool running);
-                string status = !loaded ? "~c~chua cai~s~" : running && !Perf.IsRuntimeDisabled(name) ? "~g~dang chay~s~" : "~o~da tat~s~";
-                var item = new NativeCheckboxItem($"{name}", $"{desc}. Trang thai: {status}", enabledInFile)
-                {
-                    AltTitle = !loaded ? "chua cai" : running && !Perf.IsRuntimeDisabled(name) ? "dang chay" : "da tat"
-                };
-                string module = name;
-                item.CheckboxChanged += (s, e) => ToggleModule(module, item.Checked, loaded);
-                _modules.Add(item);
+                var pending = new NativeItem("~o~Co thay doi chua ap dung~s~", "Nhan Insert de tai lai toan bo script va ap dung.") { AltTitle = "Insert" };
+                _main.Add(pending);
             }
+            AddLink(_main, "Mod dang cai", "Bat / tat tung mod theo nhom. Tat co hieu luc ngay.", _modules, $"{running}/{total}");
+            AddLink(_main, "Cach choi", "Do kho truy na va cac tinh nang ben trong mod.", _features, cfg.GetValue("Gameplay", "WantedDifficulty", "Normal"));
+            AddLink(_main, "Hieu nang", "Preset, tu giam tai, FPS muc tieu.", _perf, $"{Perf.Preset}");
+            AddLink(_main, "Phim tat", "Bang tra nhanh phim cua tung mod.", _keys);
+            _main.Add(new NativeSeparatorItem("He thong"));
+            var selfTest = new NativeItem("Tu kiem tra bo mod",
+                "Kiem tra mod nao dang chay, thu vien nap dung chua, cac mod co ket noi voi nhau khong. Ghi bao cao ra scripts\\GtaMods-selftest.txt de gui cho nguoi lam mod.");
+            selfTest.Activated += (s, e) => SelfTest.Run(BaseDirectory);
+            _main.Add(selfTest);
+            var uninstall = new NativeItem("Chuan bi go mod an toan",
+                "Tat WeaponSystem / TrunkInventory / Economy, rut het tien ngan hang, tra moi vu khi / dan / tien trong cop xe & tu do ve nhan vat. Sau do LUU GAME roi go mod. Nhan 2 lan de xac nhan.");
+            uninstall.Activated += (s, e) => PrepareUninstall();
+            _main.Add(uninstall);
+            if (_main.Items.Count > 0) _main.SelectedIndex = Math.Max(0, Math.Min(_main.Items.Count - 1, mi));
+
+            // ---- module theo nhóm
+            int mo = _modules.SelectedIndex;
+            _modules.Clear();
+            foreach (var (group, mods) in Groups)
+            {
+                _modules.Add(new NativeSeparatorItem(group));
+                foreach (string name in mods)
+                {
+                    string desc = Array.Find(KnownModules, k => k.Name == name).Desc ?? name;
+                    bool enabledInFile = cfg.GetValue("Modules", name, true);
+                    bool loaded = installed.TryGetValue(name, out bool on);
+                    bool live = loaded && on && !Perf.IsRuntimeDisabled(name);
+                    var item = new NativeCheckboxItem(loaded ? name : $"~c~{name}~s~", $"{desc}. " + (!loaded ? $"Chua cai ({name}.dll khong co trong scripts)." : live ? "Dang chay." : "Da tat."), enabledInFile)
+                    {
+                        AltTitle = !loaded ? "~c~chua cai~s~" : live ? "~g~dang chay~s~" : "~o~da tat~s~",
+                        Enabled = loaded,
+                    };
+                    string module = name;
+                    item.CheckboxChanged += (s, e) => { ToggleModule(module, item.Checked, loaded); Rebuild(); };
+                    _modules.Add(item);
+                }
+            }
+            if (_modules.Items.Count > 0) _modules.SelectedIndex = Math.Max(0, Math.Min(_modules.Items.Count - 1, mo));
+
+            // ---- phím tắt
+            _keys.Clear();
+            foreach (var (mod, keys) in KeyHelp) _keys.Add(new NativeItem(mod, keys) { AltTitle = keys.Length > 26 ? keys.Substring(0, 26) + "..." : keys });
 
             _features.Clear();
+            _features.Add(new NativeSeparatorItem("Tinh nang vu khi & do dac"));
             foreach (var (key, desc) in KnownFeatures)
             {
                 var item = new NativeCheckboxItem(desc, $"{key} (nhan Insert de ap dung)", cfg.GetValue("Features", key, true));
@@ -145,6 +218,7 @@ namespace ModManager
                 SelectedIndex = Math.Max(0, Array.FindIndex(diffs, x => x.Equals(diff, StringComparison.OrdinalIgnoreCase)))
             };
             diffItem.ItemChanged += (s, e) => { IniEditor.Set(_iniPath, "Gameplay", "WantedDifficulty", diffItem.SelectedItem); NeedReload(); };
+            _features.Add(new NativeSeparatorItem("Canh sat"));
             _features.Add(diffItem);
 
             _perf.Clear();
@@ -169,6 +243,13 @@ namespace ModManager
             _perf.Add(fpsItem);
 
             _perf.Add(new NativeItem("Dang ap dung", $"Preset {Perf.Preset}, muc tai {Perf.Level}") { AltTitle = $"{Perf.Preset} / {Perf.Level}" });
+        }
+
+        private void AddLink(NativeMenu m, string title, string desc, NativeMenu target, string alt = "")
+        {
+            var item = new NativeItem(title, desc) { AltTitle = alt + "  >" };
+            item.Activated += (s, e) => Go(target);
+            m.Add(item);
         }
 
         private void ToggleModule(string name, bool on, bool loaded)

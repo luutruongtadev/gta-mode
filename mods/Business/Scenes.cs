@@ -245,7 +245,7 @@ namespace Business
         {
             int hour = World.CurrentTimeOfDay.Hours;
             WeekEvent ev = CityEconomy.EventOf(Today);
-            if (IsRetail(d) && (s.DeliveryDue || s.Pending > 0) && hour >= 7 && hour <= 20 && ev != WeekEvent.SupplyCrisis && Perf.AmbientAllowed)
+            if ((IsRetail(d) || Supply.HasGoods(d.Type)) && (s.DeliveryDue || s.Pending > 0) && hour >= 7 && hour <= 20 && ev != WeekEvent.SupplyCrisis && Perf.AmbientAllowed)
                 return new DeliveryScene();
             return PickEventScene(d, s, player, hour, ev);
         }
@@ -299,7 +299,7 @@ namespace Business
                 if (far == Vector3.Zero || !ModUtil.TryGetRoadNode(far, out Vector3 start, out float heading)) return false;
                 if (!Perf.TryReserveSpawn(2)) return false;
 
-                _truck = AddVehicle(Site.Type == BizType.Store ? "mule" : "pony", start, heading);
+                _truck = AddVehicle(Site.Type == BizType.Restaurant || Site.Type == BizType.Bar ? "pony" : "mule", start, heading);
                 if (_truck == null) return false;
                 _driver = AddPed("s_m_m_trucker_01", start + new Vector3(0, 0, 3f), heading);
                 _worker = AddPed("s_m_y_dockwork_01", start + new Vector3(0, 0, 3f), heading);
@@ -384,7 +384,7 @@ namespace Business
                     int got = Math.Min(s.Pending, Math.Max(0, cap - s.Stock));
                     s.Stock += got;
                     s.Pending = 0;
-                    Notification.Show($"~g~Hang da ve {Site.Name}:~s~ +{got} mon vao kho.");
+                    if (got > 0) Notification.Show($"~g~Hang da ve {Site.Name}:~s~ +{got} mon vao kho.");
                 }
                 s.DeliveryDue = false;
                 M.SaveAll();

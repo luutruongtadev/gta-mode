@@ -24,6 +24,7 @@ namespace Business
         public float Discount;         // giảm giá sỉ: chuỗi cửa hàng, cung ứng nội bộ
         public bool TaxDay;            // cuối tuần: nộp thuế
         public bool RivalsAllowed = true;
+        public MarketState Prices;     // giá hàng hóa (chuỗi cung ứng); null = không bán ra thị trường
     }
 
     [Flags]
@@ -197,6 +198,31 @@ namespace Business
                 {
                     P(Perk.Camera, "Bao ve toa nha", "Nguoi thue tra tien deu hon (+10%).", 20000),
                     P(Perk.Decor, "Sua sang can ho", "Nguoi thue vui hon, nhieu nguoi xin thue hon.", 40000),
+                };
+                case BizType.Farm: return new[]
+                {
+                    P(Perk.Camera, "Bao ve & hang rao", "Xe hang tu day it bi cuop hon (x0.6).", 15000),
+                    P(Perk.Special, "Tuoi tieu tu dong", "San luong thu hoach +20%.", 35000),
+                    P(Perk.Cold, "Kho lanh tai trai", "Rau, trai cay hu cham hon (con 1/5).", 25000),
+                };
+                case BizType.Ranch: return new[]
+                {
+                    P(Perk.Camera, "Bao ve & hang rao", "Xe hang tu day it bi cuop hon (x0.6).", 15000),
+                    P(Perk.Special, "Bac si thu y thuong truc", "Dich benh hiem gap 3 lan.", 30000),
+                    P(Perk.Cold, "Kho lanh tai trai", "Thit, sua hu cham hon (con 1/5).", 30000),
+                };
+                case BizType.Factory:
+                case BizType.FoodPlant: return new[]
+                {
+                    P(Perk.Expand, "Day chuyen moi", "Cong suat che bien +30%.", 60000),
+                    P(Perk.Cold, "Kho lanh", "Nguyen lieu va thanh pham hu cham hon (con 1/5).", 30000),
+                    P(Perk.Camera, "Bao ve & hang rao", "Xe hang tu day it bi cuop hon (x0.6).", 15000),
+                };
+                case BizType.Warehouse: return new[]
+                {
+                    P(Perk.Cold, "Kho lanh", "Hang tuoi hu cham hon (con 1/5). Gan nhu bat buoc cho kho phan phoi.", 40000),
+                    P(Perk.Camera, "Bao ve & camera", "Xe hang tu day it bi cuop hon (x0.6).", 20000),
+                    P(Perk.Special, "Doi xe dong lanh", "Hang tuoi khong hu tren duong, chi phi cho hang -30%.", 50000),
                 };
                 default: return new[]
                 {

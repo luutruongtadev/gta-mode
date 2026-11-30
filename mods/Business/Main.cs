@@ -40,7 +40,6 @@ namespace Business
 
         private readonly ObjectPool _pool = new ObjectPool();
         internal readonly NativeMenu Menu;
-        private readonly NativeMenu _manager;
 
         private SiteDef _near;
         private int _nextNearCheck, _nextDayCheck, _nextSave;
@@ -60,10 +59,9 @@ namespace Business
             _sitesPath = Path.Combine(BaseDirectory, "Business.data.ini");
             SitesList = LoadSites();
 
-            Menu = new NativeMenu("Kinh doanh", "");
-            _manager = new NativeMenu("Kinh doanh", "Quan ly");
+            Menu = new NativeMenu("Doanh nghiep", "");
             _pool.Add(Menu);
-            _pool.Add(_manager);
+            InitMenus();
 
             ModBus.RegisterOwnedCheck(IsOwnedAt);
             ModBus.RegisterBusinessCollectAll(CollectAllSafes);
@@ -79,6 +77,7 @@ namespace Business
                 DespawnChopCrew();
                 CleanupScenes();
                 foreach (Blip b in _blips.Values) if (b.Exists()) b.Delete();
+                if (_marketBlip != null && _marketBlip.Exists()) _marketBlip.Delete();
                 ModBus.UnregisterPhoneApp("business");
                 Perf.SetSpawned(ModName, 0);
             };
@@ -130,6 +129,7 @@ namespace Business
                 if (raw != "") Owned[d.Id] = BizCodec.Parse(d.Id, raw);
             }
             foreach (SiteDef d in SitesList) RefreshBlip(d);
+            LoadChain();
         }
 
         internal void SaveAll()
@@ -138,6 +138,7 @@ namespace Business
             foreach (SiteDef d in SitesList)
                 SaveManager.Set(Section, d.Id, Owned.TryGetValue(d.Id, out BizState s) ? BizCodec.Serialize(s) : "");
             SaveManager.Set(Section, "_day", _lastDay.ToString());
+            SaveChain();
         }
 
         internal SiteDef Def(string id) => SitesList.First(d => d.Id == id);
@@ -172,10 +173,14 @@ namespace Business
                     SaveAll();
                     Notification.Show($"~g~Da chuyen ${total - fee:N0}~s~ ve ngan hang (phi ${fee:N0}).");
                 })));
+            int offers = 0;
+            foreach (Contract c in Contracts) if (!c.Accepted) offers++;
+            if (offers > 0) l.Add(Tuple.Create($"{offers} loi moi hop dong si", "Nhan trong F9 > Hop dong si", (Action)null));
             foreach (SiteDef d in SitesList)
             {
                 if (!Owned.TryGetValue(d.Id, out BizState s)) continue;
-                l.Add(Tuple.Create(d.Name, $"Ket ${s.Safe:N0} - danh tieng {s.Reputation} - lai tong ${s.TotalProfit:N0}", (Action)null));
+                List<string> al = Alerts(d, s);
+                l.Add(Tuple.Create((al.Count > 0 ? "! " : "") + d.Name, al.Count > 0 ? al[0] : $"Ket ${s.Safe:N0} - {StatusLine(d, s)}", (Action)null));
             }
             return l;
         }
@@ -237,7 +242,7 @@ namespace Business
                         if (Pos(d).DistanceTo(player.Position) < 3f) { _near = d; break; }
             }
 
-            if (SceneInteraction(player) || TenantInteraction(player) || ChopInteraction(player)) return;
+            if (SceneInteraction(player) || TenantInteraction(player) || ChopInteraction(player) || MarketInteraction(player)) return;
 
             if (_near != null)
             {
@@ -253,7 +258,7 @@ namespace Business
         {
             if (e.KeyCode != _menuKey) return;
             if (_pool.AreAnyVisible) { _pool.HideAll(); return; }
-            OpenManager();
+            OpenHub();
         }
 
         // ------------------------------------------------------------------ ngày mới
@@ -280,8 +285,11 @@ namespace Business
                     DayReport r = Sim.SimulateDay(d, kv.Value, dayNo, dow, Rng, MarketFor(d, dayNo));
                     revenue += r.Revenue; costs += r.Costs + r.Tax; loss += r.Loss;
                     foreach (string n in r.Notes)
-                        if (n != "Dong cua" && !n.StartsWith("Tu nhap")) notes.Add($"{d.Name}: {n}");
+                        if (n != "Dong cua" && !n.StartsWith("Tu nhap") && !n.StartsWith("Thu hoach")) notes.Add($"{d.Name}: {n}");
                 }
+                ChainReport cr = ChainDay(dayNo);
+                revenue += cr.ContractRevenue; costs += cr.TransportCost + cr.Penalty;
+                notes.AddRange(cr.Notes);
             }
             _lastDay = today;
             SaveAll();
@@ -302,7 +310,7 @@ namespace Business
         /// <summary>Bối cảnh thị trường của một cơ sở: chu kỳ, sự kiện tuần, cơ sở cùng ngành gần đó, chiết khấu chuỗi.</summary>
         internal Market MarketFor(SiteDef d, int dayNo)
         {
-            var m = new Market { Cycle = CityEconomy.Cycle(dayNo), Event = CityEconomy.EventOf(dayNo), TaxDay = dayNo % 7 == 0, RivalsAllowed = _rivals };
+            var m = new Market { Cycle = CityEconomy.Cycle(dayNo), Event = CityEconomy.EventOf(dayNo), TaxDay = dayNo % 7 == 0, RivalsAllowed = _rivals, Prices = Prices };
             int sameType = 0, nearby = 0;
             bool ownStore = false;
             foreach (string id in Owned.Keys)

@@ -37,7 +37,8 @@ namespace Business
             bool retail = IsRetail(d);
             if (s.AuditFine > 0) return new InspectorScene();
             if (s.Loan > 0 && s.LoanLate >= 3) return new CollectorScene();
-            if (retail && s.StrikeDays > 0) return StrikeScene(d);
+            bool producer = Supply.IsProducer(d.Type);
+            if ((retail || producer) && s.StrikeDays > 0) return StrikeScene(d);
             if (retail && s.RivalDays > 0 && _rivals) return new RivalScene();
 
             if (Perf.AmbientAllowed && Pos(d).DistanceTo(player.Position) < 120f)
@@ -49,7 +50,8 @@ namespace Business
                 if (d.Type == BizType.Bar && night && IsOpen(s) && HourlyRoll(d, "brawl", risk)) return new BrawlScene();
             }
             if (s.RobberyDue > 0) return new AftermathScene();
-            if (retail && s.Broken) return BrokenScene(d);
+            if ((retail || producer) && s.Broken) return BrokenScene(d);
+            if (producer) return ProducerScene(d, s);
 
             if (retail && IsOpen(s))
             {
@@ -122,6 +124,7 @@ namespace Business
                     Ped p = AddPed(a.Model, at, (Door - at).ToHeading());
                     if (p == null) continue;
                     if (a.Scenario != null) p.Task.StartScenario(a.Scenario, p.Heading);
+                    else p.Task.WanderAround(at, 5f); // vật nuôi đi lại quanh chỗ
                     Peds.Add(p);
                 }
                 OnStarted(player);
@@ -213,6 +216,38 @@ namespace Business
         {
             var c = new CrowdScene { Active = s => CityEconomy.Cycle(Today_()) == CycleKind.Recession };
             c.A("a_m_m_tramp_01", "WORLD_HUMAN_BUM_SLUMPED", 3.5f, 5f).A("a_m_o_tramp_01", "WORLD_HUMAN_BUM_FREEWAY", 5f, -5f);
+            return c;
+        }
+
+        /// <summary>Cảnh làm việc ở cơ sở sản xuất: công nhân, máy móc, vật nuôi (khi bạn tới gần).</summary>
+        private LiveScene ProducerScene(SiteDef d, BizState s)
+        {
+            if (s.Staff <= 0) return null;
+            var c = new CrowdScene { CutsceneId = "producer_" + d.Type, CutsceneText = $"{d.Name}: {Describe(d)}" };
+            switch (d.Type)
+            {
+                case BizType.Farm:
+                    c.VehicleModel = "tractor2"; c.VehicleAlong = 6f;
+                    c.P("prop_haybale_01", 6f, -4f).P("prop_haybale_01", 7f, -5.5f);
+                    c.A("a_m_m_farmer_01", "WORLD_HUMAN_GARDENER_PLANT", 7f, 3f).A("a_m_m_farmer_01", "WORLD_HUMAN_GARDENER_PLANT", 9f, -1f);
+                    if (s.Staff >= 3) c.A("a_m_m_hillbilly_01", "WORLD_HUMAN_CLIPBOARD", 4f, 0f);
+                    break;
+                case BizType.Ranch:
+                    c.A("a_m_m_farmer_01", "WORLD_HUMAN_CLIPBOARD", 3f, 1f).A("a_c_cow", null, 9f, 2f).A("a_c_cow", null, 11f, -3f).A("a_c_hen", null, 5f, -3f).A("a_c_hen", null, 5.5f, -4f);
+                    break;
+                case BizType.Factory:
+                case BizType.FoodPlant:
+                    c.VehicleModel = "forklift"; c.VehicleAlong = 4f;
+                    c.P("prop_boxpile_07d", 5f, -4f).P("prop_boxpile_06a", 6f, 4f);
+                    c.A("s_m_y_factory_01", "WORLD_HUMAN_CLIPBOARD", 3f, 1f).A("s_m_y_factory_01", "WORLD_HUMAN_WELDING", 5f, -2.5f);
+                    if (s.Staff >= 3) c.A("s_m_y_construct_01", "WORLD_HUMAN_HAMMERING", 6f, 2.5f);
+                    break;
+                default:
+                    c.VehicleModel = "forklift"; c.VehicleAlong = 5f;
+                    c.P("prop_boxpile_06a", 5f, -4f).P("prop_boxpile_07d", 5f, 4f).P("prop_boxpile_06a", 7f, 0f);
+                    c.A("s_m_y_dockwork_01", "WORLD_HUMAN_CLIPBOARD", 3f, 1f).A("s_m_y_dockwork_01", "WORLD_HUMAN_STAND_MOBILE", 6f, -3f);
+                    break;
+            }
             return c;
         }
 

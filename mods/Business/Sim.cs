@@ -10,7 +10,7 @@ namespace Business
     // Mọi ngành chỉ tính MỘT LẦN MỖI NGÀY TRONG GAME.
     // =====================================================================================
 
-    public enum BizType { Store, Restaurant, Bar, Rental, ChopShop }
+    public enum BizType { Store, Restaurant, Bar, Rental, ChopShop, Farm, Ranch, Factory, FoodPlant, Warehouse }
 
     /// <summary>Định nghĩa một cơ sở (cố định, đặt lại vị trí được trong game).</summary>
     public sealed class SiteDef
@@ -67,13 +67,23 @@ namespace Business
         public bool DeliveryDue;          // có xe hàng sắp giao (để hiện cảnh trong game)
         public int RobberyDue;            // đêm qua bị cướp / ẩu đả (cảnh hiện trường + giám định)
         public readonly List<int> History = new List<int>(); // lãi 7 ngày gần nhất
+
+        // ---- Chuỗi cung ứng (Supply.cs)
+        public GoodsStore Goods = new GoodsStore();
+        public string CropPlan = "VW";    // nông trại: loại cây từng ruộng (V rau, F trái cây, W lúa mì)
+        public readonly List<int> FieldDays = new List<int>();
+        public int Disease;               // số ngày còn sâu bệnh / dịch bệnh
+        public int RecipeOff;             // nhà máy: bitmask công thức đang tắt
+        public bool AutoSell;             // tự bán phần dư ra thị trường
+        public int Reserve = 200;         // mức giữ lại khi tự bán
+        public int LiveSold, LiveRevenue; // bán trực tiếp cho khách bạn thấy trong game (cộng vào ngày)
     }
 
     public sealed class DayReport
     {
         public int Revenue, Costs, Sold;
         public bool Stockout, Robbed, Incident, Raid, Strike, Broke, RivalOpened, Audited;
-        public int Loss, Tax, Spoiled, Demand;
+        public int Loss, Tax, Spoiled, Demand, Produced;
         public readonly List<string> Notes = new List<string>();
         public int Profit => Revenue - Costs;
     }
@@ -106,6 +116,12 @@ namespace Business
             [BizType.Bar] = new TypeRules { UnitCost = 3, Prices = new[] { 8, 12, 18 }, StaffCapacity = 300, Wage = 280, GuardWage = 450, Upkeep = 350, RiskChance = 0.12f, PoorRiskChance = 0.20f, DemandScale = 2f, Capacity = new[] { 1000, 2000, 3500 } },
             [BizType.Rental] = new TypeRules { Prices = new[] { 2200, 3000, 4000 }, Upkeep = 20, UpgradeCost = new[] { 30000, 70000 } },
             [BizType.ChopShop] = new TypeRules { Wage = 250, Upkeep = 250, UpgradeCost = new[] { 40000, 90000 } },
+            // Chuỗi cung ứng: Capacity không dùng (kho tính theo hàng hóa); nâng cấp = thêm ruộng / đàn / dây chuyền / sức chứa
+            [BizType.Farm] = new TypeRules { Wage = 250, GuardWage = 300, Upkeep = 200, UpgradeCost = new[] { 60000, 120000 } },
+            [BizType.Ranch] = new TypeRules { Wage = 260, GuardWage = 300, Upkeep = 250, UpgradeCost = new[] { 80000, 150000 } },
+            [BizType.Factory] = new TypeRules { Wage = 300, GuardWage = 350, Upkeep = 400, UpgradeCost = new[] { 90000, 180000 } },
+            [BizType.FoodPlant] = new TypeRules { Wage = 280, GuardWage = 350, Upkeep = 350, UpgradeCost = new[] { 80000, 160000 } },
+            [BizType.Warehouse] = new TypeRules { Wage = 220, GuardWage = 350, Upkeep = 300, UpgradeCost = new[] { 70000, 140000 } },
         };
 
         /// <summary>Chỉ số giá sỉ theo tuần (0.85 - 1.20), xác định theo số tuần -> mọi lần chơi giống nhau.</summary>
@@ -120,7 +136,9 @@ namespace Business
         public static int SellBackPrice(SiteDef d, BizState s) => (int)(d.Price * 0.7f + s.Upgrades * 0.5f);
 
         public static int Capacity(SiteDef d, BizState s) =>
-            d.Type == BizType.Rental ? d.BaseDemand + (s.Level - 1) * 2 : ByType[d.Type].Capacity[Math.Max(0, Math.Min(2, s.Level - 1))];
+            d.Type == BizType.Rental ? d.BaseDemand + (s.Level - 1) * 2
+            : Supply.IsProducer(d.Type) ? (int)Supply.WarehouseCapacity(s)
+            : ByType[d.Type].Capacity[Math.Max(0, Math.Min(2, s.Level - 1))];
     }
 
     public static class Sim
@@ -146,12 +164,16 @@ namespace Business
                 else { s.Stock = Math.Min(Rules.Capacity(d, s), s.Stock + s.Pending); s.Pending = 0; }
             }
 
+            int live = s.LiveRevenue; // tiền khách mua trực tiếp đã vào két trong ngày
             switch (d.Type)
             {
                 case BizType.Rental: SimRental(d, s, rng, r); break;
                 case BizType.ChopShop: SimChopShop(d, s, rng, r); break;
+                case BizType.Farm: case BizType.Ranch: case BizType.Factory: case BizType.FoodPlant: case BizType.Warehouse:
+                    Supply.SimProducer(d, s, rng, r, m); break;
                 default: SimRetail(d, s, dayNumber, dayOfWeek, rng, r, m); break;
             }
+            s.LiveSold = 0; s.LiveRevenue = 0;
 
             // Chi phí tài chính chung
             if (s.Insured) r.Costs += Finance.InsurancePremium(d);
@@ -159,7 +181,7 @@ namespace Business
             if (s.Insured && r.Loss > 0) { s.Claim += (int)(r.Loss * Finance.InsuranceCover); s.RobberyDue = 1; }
 
             s.Reputation = Clamp(s.Reputation, 0, 100);
-            s.Safe += r.Revenue - r.Costs - r.Loss;
+            s.Safe += r.Revenue - live - r.Costs - r.Loss;
             s.WeekProfit += r.Profit - r.Loss;
 
             // Thuế cuối tuần
@@ -332,10 +354,13 @@ namespace Business
             int capacity = ServiceCapacity(d, s);
             r.Demand = demand;
 
-            r.Sold = Math.Max(0, Math.Min(s.Stock, Math.Min(demand, capacity)));
-            s.Stock -= r.Sold;
+            // Khách bạn đã thấy mua trực tiếp trong ngày là một phần nhu cầu (không tính hai lần)
+            int remaining = Math.Max(0, demand - s.LiveSold);
+            int simSold = Math.Max(0, Math.Min(s.Stock, Math.Min(remaining, Math.Max(0, capacity - s.LiveSold))));
+            s.Stock -= simSold;
+            r.Sold = simSold + s.LiveSold;
             r.Stockout = r.Sold < demand && s.Stock == 0;
-            r.Revenue = (int)(r.Sold * t.Prices[priceLevel] * Strategy.TierPrice(s.Tier) * Rules.IncomeMultiplier);
+            r.Revenue = (int)(simSold * t.Prices[priceLevel] * Strategy.TierPrice(s.Tier) * Rules.IncomeMultiplier) + s.LiveRevenue;
             if (d.Type == BizType.Store && Perks.Has(s, Perk.Special)) r.Revenue += 200;
             r.Costs = (int)(s.Staff * t.Wage * Strategy.WageCost(s.Wage)) + (s.Guard ? t.GuardWage : 0) + upkeep + managerCost;
 
@@ -582,6 +607,9 @@ namespace Business
             Put("strike", I(s.StrikeDays)); Put("audit", I(s.AuditFine)); Put("auditd", I(s.AuditDays)); Put("claim", I(s.Claim));
             Put("due", s.DeliveryDue ? "1" : "0"); Put("rob", I(s.RobberyDue));
             Put("hist", string.Join(",", s.History.ConvertAll(I)));
+            Put("goods", s.Goods.Serialize()); Put("crop", Esc(s.CropPlan)); Put("fdays", string.Join(",", s.FieldDays.ConvertAll(I)));
+            Put("dis", I(s.Disease)); Put("roff", I(s.RecipeOff)); Put("asell", s.AutoSell ? "1" : "0"); Put("resv", I(s.Reserve));
+            Put("lsold", I(s.LiveSold)); Put("lrev", I(s.LiveRevenue));
             var t = new StringBuilder();
             foreach (Tenant tn in s.Tenants)
             {
@@ -644,6 +672,17 @@ namespace Business
                     case "claim": s.Claim = Math.Max(0, P(v)); break;
                     case "due": s.DeliveryDue = v == "1"; break;
                     case "rob": s.RobberyDue = Math.Max(0, P(v)); break;
+                    case "goods": s.Goods = GoodsStore.Parse(v); break;
+                    case "crop": s.CropPlan = Unesc(v).Length > 0 ? Unesc(v) : "VW"; break;
+                    case "fdays":
+                        foreach (string h in v.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) if (s.FieldDays.Count < 8) s.FieldDays.Add(Sim.Clamp(P(h), 0, 10));
+                        break;
+                    case "dis": s.Disease = Sim.Clamp(P(v), 0, 10); break;
+                    case "roff": s.RecipeOff = P(v) & 63; break;
+                    case "asell": s.AutoSell = v == "1"; break;
+                    case "resv": s.Reserve = Math.Max(0, P(v)); break;
+                    case "lsold": s.LiveSold = Math.Max(0, P(v)); break;
+                    case "lrev": s.LiveRevenue = Math.Max(0, P(v)); break;
                     case "hist":
                         foreach (string h in v.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) if (s.History.Count < 7) s.History.Add(P(h));
                         break;

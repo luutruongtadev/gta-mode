@@ -168,6 +168,8 @@ Toàn bộ mod tuân theo [chỉ thị hiệu năng](docs/PERFORMANCE_GUIDELINES
   - Tắt bất kỳ mod nào mà không cần xóa DLL.
   - Không có file này thì các mod dùng mặc định Balanced.
 - **Menu trong game – ModManager (F8)**:
+  - Trang chủ hiện số mod đang chạy, preset đang dùng, và nhắc bấm Insert khi có thay đổi chưa áp dụng.
+  - Các mục: **Mod đang cài** (chia nhóm: cảnh sát & tội phạm, kinh tế & kinh doanh, thế giới sống động, nhân vật & đồ đạc, tiện ích; mod chưa cài hiện màu xám), **Cách chơi** (độ khó truy nã, tính năng), **Hiệu năng**, **Phím tắt** (bảng tra phím của mọi mod), **Hệ thống** (tự kiểm tra, gỡ mod an toàn).
   - Bật/tắt từng mod, từng tính năng. Đổi preset hiệu năng và FPS mục tiêu.
   - Lựa chọn được ghi thẳng vào `GtaMods.ini`, giữ nguyên các dòng chú thích.
   - **Tắt mod** có hiệu lực ngay: mod tự dừng và dọn dẹp như khi gỡ.
@@ -247,11 +249,46 @@ Gồm 5 ngành, toàn bộ tính theo **từng ngày trong game** (không tạo 
 | **Xưởng xe ăn cắp** | Đỗ xe trộm vào xưởng rồi xuống xe: **thợ cả (NPC) đi tới kiểm tra và báo giá** theo loại xe và tình trạng. Mua xưởng thì được giá 100% (chưa mua chỉ 60%), có **3 mẫu xe đặt hàng mỗi ngày (+50%)**, nhưng có **độ nóng**. Nóng quá thì cảnh sát đột kích, mất tiền và đóng cửa 3 ngày. Hối lộ để giảm nhiệt. Không nhận xe đang bị truy nã, xe cá nhân, xe nhiệm vụ. |
 
 - **Mua tận nơi** (bấm E): biểu tượng $ xanh lá trên bản đồ là cơ sở đang rao bán, xanh dương là của bạn. Giá $150k–$700k.
-- **F9**: quản lý mọi cơ sở từ xa, chuyển tiền trong két về ngân hàng (phí 3%). Tới tận nơi lấy tiền mặt thì miễn phí.
+- **F9 – Trung tâm điều khiển "Doanh nghiep"**. Mỗi menu tự cập nhật số liệu khi mở; Backspace để quay lại.
+
+  | Mục | Nội dung |
+  |---|---|
+  | Tổng quan | Kinh tế thành phố, lãi hôm qua / 7 ngày, **danh sách việc cần xử lý** (đình công, thiết bị hỏng, đối thủ, thanh tra, nợ quá hạn, sắp hết hàng, két đầy…). Chọn một việc để mở thẳng cơ sở đó. |
+  | Cơ sở của tôi | Chia nhóm theo ngành; cơ sở có việc cần xử lý được đánh dấu **!**. Mỗi cơ sở có các mục **Vận hành / Chiến lược / Kho hàng / Nâng cấp / Tài chính / Xe chở hàng / Báo cáo**. |
+  | Chuỗi cung ứng | Kho các cơ sở sản xuất, **tuyến xe tự động**, chỉ đường tới chợ đầu mối |
+  | Hợp đồng sỉ | Lời mời và hợp đồng đang thực hiện |
+  | Thị trường | Giá từng mặt hàng hôm nay, có mũi tên lên / xuống |
+  | Mua cơ sở mới | Mọi cơ sở đang rao bán, kèm giá và khoảng cách; chọn để chỉ đường |
+  | Thu tiền | Chuyển tất cả két về ngân hàng (phí 3%), chỉ đường tới két đầy nhất. Tới tận nơi lấy tiền mặt thì miễn phí. |
+  | Công cụ | Hướng dẫn nhanh, đặt lại vị trí cơ sở |
 - **Báo cáo cuối ngày**: doanh thu, chi phí, lãi/lỗ, sự kiện (hết hàng, bị cướp, người thuê bỏ đi…). Ngủ hoặc tua nhiều ngày thì được tính bù tối đa 7 ngày.
 - Mục tiêu: cơ sở vận hành tốt lãi khoảng **$2k–6k/ngày trong game**. Đã kiểm bằng test tự động: cửa hàng ~$2,4k, nhà hàng ~$5,2k, bar ~$3k. Chỉnh được bằng `IncomeMultiplier` và `PriceMultiplier` trong `Business.ini`.
 - **Vị trí nhà hàng, bar, chung cư, xưởng là ước lượng.** Nếu sai, đứng tại chỗ đúng rồi vào **F9 → "Dat lai vi tri co so"**.
 - **Gỡ mod an toàn** (F8): tiền trong két được gom về ví. Bản thân cơ sở kinh doanh sẽ mất khi gỡ mod.
+
+### Chuỗi cung ứng: từ nông trại tới quầy hàng
+
+```
+Trang trai / trai chan nuoi --xe--> Nha may che bien --xe--> Kho phan phoi --> Cua hang / nha hang / bar --> NPC mua
+```
+
+| Cơ sở mới | Sản xuất |
+|---|---|
+| **Trang trại** (Grapeseed, Sandy Shores) | Mỗi ruộng chọn **rau (3 ngày) / trái cây (5 ngày) / lúa mì (4 ngày)**. Mùa mưa được mùa; có thể bị sâu bệnh. Thiếu công nhân thì cây lớn chậm. |
+| **Trại chăn nuôi** (Grapeseed, Paleto) | Bò cho thịt bò và sữa; gà cho thịt gà và trứng. Tốn thức ăn; có thể có dịch bệnh (gọi thú y). |
+| **Nhà máy chế biến thịt** (Paleto) | Thịt bò → xúc xích, thịt gà → gà đóng gói, sữa → phô mai. Bật/tắt từng công thức. |
+| **Xưởng bánh & nước ép** (Cypress Flats) | Lúa mì → bánh mì, trái cây → nước ép, rau → rau sạch đóng gói |
+| **Kho phân phối** (cảng Los Santos) | Chứa hàng, cấp hàng cho hợp đồng sỉ. Nên có kho lạnh. |
+
+- **Giá thị trường theo cung cầu**: bán ồ ạt một mặt hàng thì giá rớt (tối đa −40%) và hồi lại sau vài tuần. Thêm chu kỳ kinh tế và sự kiện tuần (giá thực phẩm tăng, khủng hoảng nguồn cung). **Chế biến làm tăng giá trị** (rau → rau đóng gói ×2,3; thịt bò → xúc xích ×1,5).
+- **Hàng tươi hư dần** (rau 10%/ngày, thịt 8%…), kho lạnh giữ lại được. Lúa mì không hư.
+- **Vận chuyển**:
+  - **Tuyến xe tự động** (F9 → Chuỗi cung ứng): chọn nơi lấy, nơi giao, mặt hàng, số lượng mỗi ngày. Xe tốn phí theo quãng đường. Khu nghèo dễ bị cướp xe hàng; bảo vệ và camera giúp giảm rủi ro. Bạn ở gần thì thấy xe tải tới giao thật.
+  - **Tự chở**: đậu xe van / xe tải cạnh cơ sở → E → "Xe cho hang cua ban" để chất hàng lên hoặc dỡ xuống. Sức chở: xe tải công nghiệp 5 tấn, xe tải 3 tấn, xe van 800 kg, SUV 300 kg, xe con 80 kg. Lái tới **chợ đầu mối ở cảng** rồi bấm E để bán cả xe với **giá +10%**.
+- **Giao hàng cho cửa hàng của bạn**: hàng tự chuyển thành món bán được, ví dụ 1 gói xúc xích = 1 món ở cửa hàng; 1 kg thịt = 4 suất ở nhà hàng; 1 chai nước ép = 4 ly ở bar. Rẻ hơn mua sỉ.
+- **Hợp đồng sỉ**: Burger Shot, Cluckin' Bell, khách sạn… nhắn tin đặt hàng hằng ngày với giá cao hơn thị trường 15–30%. Giao thiếu thì bị phạt; thiếu 3 lần thì bị hủy hợp đồng.
+- **NPC mua hàng thật**: khi bạn ở gần, mỗi khách bạn thấy đi ra là một lần bán thật. Kho giảm, tiền vào két ngay, màn hình hiện `+$...`. Hết hàng thì khách về tay không. Cuối ngày phần này được tính vào doanh thu, không tính trùng.
+- **Ở cơ sở sản xuất bạn thấy**: máy cày, công nhân trồng cây, bò, gà đi lại, xe nâng, công nhân hàn, đóng hàng.
 
 ### Kinh tế có chiều sâu
 
