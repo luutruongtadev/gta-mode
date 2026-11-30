@@ -184,7 +184,7 @@
 | Thuê nhà và trả tiền định kỳ | 🟢 | ⬜ | |
 | Sở hữu bất động sản | 🟡 | 🟨 | Business: mua cơ sở kinh doanh, chung cư cho thuê (chưa có nhà ở cho bản thân) |
 | Quản lý doanh nghiệp | 🟡 | ✅ | Business: cửa hàng, nhà hàng, bar, cho thuê nhà (người thuê NPC), xưởng xe (thợ NPC) |
-| Công việc kiếm tiền | 🟡 | 🟨 | SmartPhone (giao hàng), HuntingFishing |
+| Công việc kiếm tiền | 🟡 | 🟨 | XeOm (xe ôm công nghệ: chở khách, giao đồ ăn, chấm sao), SmartPhone (giao hàng), HuntingFishing |
 | Chi phí sinh hoạt | 🟢 | ✅ | Economy |
 | Hàng hóa và tồn kho cửa hàng | 🟢 | ✅ | Business: tồn kho, nhập hàng, tự nhập |
 

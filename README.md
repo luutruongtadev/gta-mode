@@ -35,6 +35,7 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
   BankRobbery/                  cướp ngân hàng Fleeca
   Pets/                         thú cưng chó / mèo (F5)
+  XeOm/                         chạy xe ôm công nghệ: chở khách, giao đồ ăn (F6)
 shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
 config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
 docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
@@ -115,6 +116,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
 | BankRobbery | `BankRobbery.dll`, `BankRobbery.ini`, `GtaMods.Core.dll` | chĩa súng trong Fleeca · giữ E ở quầy / két · PageUp đặt vị trí |
+| XeOm | `XeOm.dll`, `XeOm.ini`, `GtaMods.Core.dll` | F6 bật app · Y nhận / N bỏ cuốc · E giao đồ ăn |
 | Pets | `Pets.dll`, `Pets.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F5 ra lệnh · E vuốt ve |
 | Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
@@ -175,6 +177,29 @@ Toàn bộ mod tuân theo [chỉ thị hiệu năng](docs/PERFORMANCE_GUIDELINES
   - **Shift+F11**: benchmark đối chứng, đo 30 giây khi tắt mọi mod rồi 30 giây khi bật lại, và tính ra **% FPS giảm do mod**. Báo cáo ghi vào `scripts\GtaMods-benchmark-*.txt`.
 
 > Các con số hiệu năng trong tài liệu là ước lượng từ code, **chưa đo trên máy thật**. Hãy chạy Shift+F11 trên máy bạn để có số liệu thật.
+
+## Mod: XeOm (xe ôm công nghệ) 🇻🇳
+
+- Ngồi trên **xe máy**, bấm **F6** để **bật app**. Không có xe thì app cho thuê một chiếc **Faggio** ($30). Bấm F6 lần nữa để tắt.
+- **Cuốc mới** hiện thông báo kèm khoảng cách và giá. Bấm **Y** để nhận, **N** để bỏ qua (cuốc tự hết hạn sau 12 giây).
+  - **Chở khách** (70%): tới điểm đón (đường chỉ dẫn màu vàng), dừng xe thì khách tự leo lên ngồi sau. Chở tới nơi rồi dừng xe, khách xuống và trả **tiền mặt**.
+  - **Giao đồ ăn** (30%): tới quán lấy đồ, chở tới địa chỉ, **xuống xe và giữ E** để giao tận tay. Tiền được app chuyển **vào ngân hàng** (nếu cài Economy).
+- **Cước**: chở khách $15 + $12/km, giao đồ ăn $10 + $10/km. Giá tăng theo giờ:
+
+  | Khung giờ | Giá |
+  |---|---|
+  | Cao điểm 7–9h, 17–19h | ×1,5 |
+  | Trưa 11–13h | ×1,3 |
+  | Khuya | ×1,2 |
+
+- **Đánh giá sao**:
+  - Mỗi lần va chạm trừ 1 sao. Chạy quá ~120 km/h bị trừ sao.
+  - Trễ giờ có 30 giây ân hạn, sau đó mỗi phút trừ 1 sao.
+  - 5 sao được boa 20%, 4 sao được boa 5%.
+  - Sao trung bình dưới 3,5 thì ít cuốc hơn.
+- **Khách hủy cuốc** khi bạn bị truy nã. **Khách bỏ đi, không trả tiền** khi té khỏi xe.
+- Số chuyến, sao trung bình và tổng thu nhập được lưu theo từng nhân vật.
+- Phím F6 trùng với mod mẫu HelloWorld. Nên xóa `HelloWorld.dll`, hoặc đổi phím trong `XeOm.ini`.
 
 ## Mod: BankRobbery (cướp ngân hàng Fleeca)
 

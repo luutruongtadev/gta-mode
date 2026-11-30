@@ -49,6 +49,7 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | Business | LOW | Tính toán 1 lần / ngày trong game; tìm cơ sở gần mỗi 300ms (33 điểm) | NPC chỉ khi ở gần chung cư / xưởng (tối đa 4, trong ngân sách chung) | Spawn NPC khi tới gần có thể khựng 1 frame |
 | BankRobbery | LOW | Chỉ hoạt động trong 40m quanh ngân hàng (kiểm tra 1s); khi cướp: HUD + phím mỗi frame | Không tạo NPC; dùng người có sẵn trong ngân hàng (giữ quyền qua NpcControl) | — |
 | Pets | LOW | 1 thú cưng; kiểm tra 500ms, bảo vệ chủ 1s | Thú cưng được tính vào ngân sách NPC chung | — |
+| XeOm | LOW | Chỉ chạy khi bật app; cập nhật cuốc 250ms; theo dõi va chạm mỗi frame khi đang chở (2 native) | Tối đa 1 NPC (khách / người nhận đồ) | — |
 | GtaMods.Core | LOW | Ghi file lưu | Debounce 15s, chỉ ghi khi có thay đổi | — |
 | HuntingFishing | LOW | Tìm xác thú | 250ms qua SharedScan, cache hash model; tối thiểu khi câu cá | Minigame câu cá vẽ UI mỗi frame (chỉ khi đang kéo cá) |
 | StoreRobbery | LOW | Xác định thu ngân khi ngắm | Chỉ chạy khi ở trong 40m quanh cửa hàng (kiểm tra 500ms); bỏ LINQ | — |

@@ -38,6 +38,7 @@ namespace ModManager
             ("Business", "Kinh doanh (cua hang, nha hang, bar, cho thue, xuong xe)"),
             ("BankRobbery", "Cuop ngan hang Fleeca"),
             ("Pets", "Thu cung cho / meo"),
+            ("XeOm", "Xe om cong nghe"),
             ("SmartPhone", "Dien thoai"),
             ("Trainer", "Menu trainer"),
             ("PerfMonitor", "Do hieu nang"),
