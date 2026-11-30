@@ -6,6 +6,7 @@
 
 ## Chỉ thị hiệu năng (BẮT BUỘC)
 - Đọc và tuân theo `docs/PERFORMANCE_GUIDELINES.md` cho mọi mod mới / sửa đổi.
+- Đặc tả bộ mod tổng hợp: `docs/SPEC_NEXTGEN.md`. Không tự ý thêm tính năng ngoài phạm vi đặc tả.
 - Dùng Core dùng chung trong `shared/`: `Perf` (preset, adaptive, đo thời gian tick, ngân sách spawn), `SharedScan` (quét NPC/xe dùng chung), `ModUtil.ShouldPause()` (nhiệm vụ/cutscene).
 - Không LINQ / cấp phát trong đường chạy thường xuyên; không quét NPC/xe mỗi frame; không ghi đè task NPC liên tục.
 - Mỗi mod mới: bọc tick bằng `Perf.Wrap("TenMod", OnTick)`, xin ngân sách spawn qua `Perf.TryReserveSpawn`, cập nhật `docs/PERFORMANCE_AUDIT.md` (mức LOW/MEDIUM/HIGH/EXTREME).
