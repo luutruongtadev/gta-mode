@@ -23,6 +23,8 @@ mods/
   Economy/                      ví tiền mặt + ngân hàng + ATM
   SmartPolice/                  cảnh sát thông minh: chốt chặn, dải đinh, bộ đàm
   SmartPhone/                   điện thoại: taxi, đồng bọn, xe cá nhân, việc làm
+  WeaponLimit/                  giới hạn vũ khí mang theo, cất vào cốp xe / tủ ở nhà
+  HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
 shared/                         code dùng chung, biên dịch vào từng mod (không cần copy)
 templates/ModTemplate/          khung để tạo mod mới
 tools/new-mod.ps1 | new-mod.sh  script tạo mod mới
@@ -92,6 +94,8 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM |
 | SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini`, `LemonUI.SHVDN3.dll` | F2 |
+| WeaponLimit | `WeaponLimit.dll`, `WeaponLimit.ini`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
+| HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 
 Mọi phím và thông số đều đổi được trong file `.ini` của từng mod.
 
@@ -163,6 +167,41 @@ Bấm **F2** để mở điện thoại:
 - **Việc làm: giao hàng**: địa chỉ ngẫu nhiên cách 0,8–2,5 km, có giới hạn thời gian, giao nhanh thì có thưởng thêm.
 - **Bản đồ cửa hàng**: hiện các cửa hàng cướp được trên bản đồ.
 - Xem **số dư ngân hàng** (cần mod Economy), giờ và thời tiết.
+
+## Mod: WeaponLimit (giới hạn vũ khí & cốp xe)
+
+- Trên người chỉ mang được **1 súng dài** (tiểu liên, súng trường, shotgun, bắn tỉa, súng máy, vũ khí hạng nặng), **2 súng ngắn**, **1 vũ khí cận chiến** và **1 loại vũ khí ném**. Các con số này đổi được trong `.ini`.
+- Đứng **sau đuôi xe** bấm **E** để mở cốp: cất hoặc lấy vũ khí, có giữ lại số đạn. Cốp xe lưu theo **biển số**, nên xe cá nhân giữ đồ qua các lần chơi.
+- **Tủ vũ khí ở nhà** của Michael, Franklin và Trevor (bấm E tại nhà).
+- Nhặt hoặc mua quá giới hạn thì vũ khí thừa **tự được cất vào cốp chiếc xe bạn vừa đi** (nếu xe ở trong vòng 50m), không thì **gửi về tủ ở nhà**. Không mất vũ khí nào.
+- Mod tự tạm dừng khi đang làm nhiệm vụ cốt truyện, để không lấy mất vũ khí nhiệm vụ phát cho bạn.
+- Hạn chế: chưa lưu phụ kiện gắn súng (ống ngắm, giảm thanh…). Các súng dùng chung loại đạn có thể bị tính trùng số đạn.
+
+## Mod: HuntingFishing (săn bắn & câu cá)
+
+**Săn bắn**
+- Hạ thú rồi lại gần bấm **E** để **lột da và lấy thịt**. Thú săn được gồm hươu, lợn rừng, báo sư tử, báo đen, sói, thỏ, chim và cá mập. Giết bò, lợn hay gà nhà thì bị tính là **phạm tội**.
+- **Chất lượng da** phụ thuộc cách hạ thú:
+
+  | Cách hạ thú | Chất lượng |
+  |---|---|
+  | Súng trường / bắn tỉa, bắn vào đầu | Hoàn hảo |
+  | Súng trường không trúng đầu, súng ngắn trúng đầu, dao | Tốt |
+  | Shotgun, tiểu liên, súng ngắn không trúng đầu | Kém |
+  | Nổ, xe cán, lửa | Hỏng (không có da, chỉ được nửa giá thịt) |
+
+  Ví dụ: da báo đen hoàn hảo giá $2000, da báo sư tử $1200.
+- **Còi gọi thú (B)**: dùng ở núi, rừng, sa mạc hoặc đầm lầy để dụ một con thú tới gần, có đánh dấu vàng trên bản đồ 20 giây.
+
+**Câu cá**
+- Đứng ở **bờ, cầu tàu hoặc trên boong thuyền**, quay mặt ra nước rồi bấm **U** để thả câu.
+- Khi có thông báo **"CA CAN CAU!"** thì bấm **U** thật nhanh.
+- Sau đó **giữ U để kéo, nhả để chùng dây**, giữ kim trong **vùng xanh** cho tới khi thanh tiến độ đầy. Kéo căng quá thì **đứt dây**, để dây chùng quá lâu thì **cá thoát**.
+- Loài cá tùy chỗ câu: **nước ngọt** (hồ Alamo, Zancudo…: chép, rô, trê, hồi), **biển gần bờ** (thu, hồng, bơn, vược), **biển sâu** (thêm cá ngừ và cá kiếm nặng tới 150kg). Ban đêm dễ gặp cá trê và cá vược hơn. Thỉnh thoảng câu phải ủng cũ.
+
+**Bán hàng**: các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua ở Sandy Shores và Paleto Bay mua thịt và da. Chợ cá ở Del Perro, Paleto Cove và Galilee mua cá (Galilee mua cả thịt và da). Bấm **I** để xem túi đồ, chứa tối đa 25 món.
+
+**Kết hợp với WildAnimals**: mọi thú do WildAnimals sinh ra đều săn được. Còi gọi thú nhờ WildAnimals sinh thú, nên thú dữ được gọi tới sẽ **tấn công thật** (báo sư tử có thể vồ ngược lại thợ săn). Xác thú được giữ tới 300m để bạn bắn tỉa từ xa rồi vẫn kịp tới lột da. Chạy riêng HuntingFishing thì còi vẫn dụ được thú, nhưng thú dữ sẽ không tấn công.
 
 ## Mod: Trainer (menu LemonUI)
 

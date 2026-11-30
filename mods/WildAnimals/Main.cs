@@ -65,8 +65,11 @@ namespace WildAnimals
             _wildGroup = World.AddRelationshipGroup("GTAMODS_WILD");
             _wildGroup.SetRelationshipBetweenGroups(Game.Player.Character.RelationshipGroup, Relationship.Hate, true);
 
+            // Cho mod khác (HuntingFishing - còi gọi thú) nhờ sinh thú
+            ModBus.RegisterAnimalSpawner(SpawnRequested);
+
             Tick += OnTick;
-            Aborted += (s, e) => DespawnAll();
+            Aborted += (s, e) => { ModBus.Unregister("animal"); DespawnAll(); };
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -93,7 +96,7 @@ namespace WildAnimals
 
         private void TrySpawnLand(Ped player)
         {
-            if (_animals.Count >= _maxAnimals || player.IsInVehicle() && player.CurrentVehicle.Speed > 15f) return;
+            if (AliveCount >= _maxAnimals || player.IsInVehicle() && player.CurrentVehicle.Speed > 15f) return;
             if (ModUtil.Rng.Next(100) >= _spawnChance) return;
 
             Biome biome = Zones.TryGetValue(ModUtil.ZoneAt(player.Position), out Biome b) ? b : Biome.None;
@@ -143,7 +146,7 @@ namespace WildAnimals
                 if (GameplayCamera.Position.DistanceTo(pos) < 50f) return;
 
                 int count = o.pack > 1 ? ModUtil.Rng.Next(2, o.pack + 1) : 1;
-                for (int i = 0; i < count && _animals.Count < _maxAnimals + 2; i++)
+                for (int i = 0; i < count && AliveCount < _maxAnimals + 2; i++)
                     Spawn(o.model, pos + new Vector3(i * 1.5f, i, 0), o.aggro, o.hostile);
 
                 if (o.hostile && o.model == "a_c_mtlion")
@@ -152,10 +155,23 @@ namespace WildAnimals
             }
         }
 
-        private void Spawn(string model, Vector3 pos, float aggro, bool hostile)
+        private static readonly Dictionary<string, (float aggro, bool hostile)> Behaviour = new Dictionary<string, (float, bool)>
+        {
+            ["a_c_mtlion"] = (35f, true), ["a_c_panther"] = (35f, true), ["a_c_coyote"] = (25f, true),
+            ["a_c_boar"] = (10f, true), ["a_c_rottweiler"] = (15f, true), ["a_c_shepherd"] = (15f, true),
+            ["a_c_sharktiger"] = (60f, true), ["a_c_sharkhammer"] = (60f, true),
+        };
+
+        private Ped SpawnRequested(string model, Vector3 pos)
+        {
+            var b = Behaviour.TryGetValue(model, out var v) ? v : (0f, false);
+            return Spawn(model, pos, b.Item1, b.Item2);
+        }
+
+        private Ped Spawn(string model, Vector3 pos, float aggro, bool hostile)
         {
             Ped ped = ModUtil.SpawnPed(model, pos, (float)ModUtil.Rng.NextDouble() * 360f);
-            if (ped == null) return;
+            if (ped == null) return null;
             ped.IsPersistent = true;
             if (hostile)
             {
@@ -164,6 +180,7 @@ namespace WildAnimals
             }
             else ped.Task.WanderAround();
             _animals.Add(new Animal { Ped = ped, Kind = model, AggroRange = aggro, Hostile = hostile });
+            return ped;
         }
 
         private void TrySpawnShark(Ped player)
@@ -193,7 +210,8 @@ namespace WildAnimals
                 if (a.Ped == null || !a.Ped.Exists()) { Remove(i, false); continue; }
 
                 float dist = a.Ped.Position.DistanceTo(player.Position);
-                if (dist > 180f || (a.Ped.IsDead && dist > 60f)) { Remove(i, true); continue; }
+                // Xác thú giữ lại lâu hơn để kịp tới lột da (HuntingFishing), kể cả khi bắn tỉa từ xa
+                if ((!a.Ped.IsDead && dist > 180f) || (a.Ped.IsDead && dist > 300f)) { Remove(i, true); continue; }
                 if (a.Ped.IsDead) { if (a.Blip != null && a.Blip.Exists()) a.Blip.Delete(); continue; }
 
                 if (!a.Hostile)
@@ -223,6 +241,8 @@ namespace WildAnimals
                 }
             }
         }
+
+        private int AliveCount => _animals.Count(a => a.Ped != null && a.Ped.Exists() && !a.Ped.IsDead);
 
         private void Remove(int i, bool delete)
         {

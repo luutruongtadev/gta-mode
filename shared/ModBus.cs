@@ -15,6 +15,7 @@ namespace GtaMods.Shared
     {
         private const string CrimeKey = "GtaMods.RealisticWanted.Crime";
         private const string BankKey = "GtaMods.Economy.Bank";
+        private const string AnimalKey = "GtaMods.WildAnimals.Spawn";
 
         // ---------------------------------------------------------------- tội phạm
 
@@ -52,9 +53,21 @@ namespace GtaMods.Shared
         /// <summary>Số dư ngân hàng nếu đã cài mod Economy, ngược lại null.</summary>
         public static int? BankBalance => AppDomain.CurrentDomain.GetData(BankKey) is Func<int> f ? f() : (int?)null;
 
+        // ---------------------------------------------------------------- thú hoang (mod WildAnimals)
+
+        /// <summary>(model, vị trí) -> con thú do WildAnimals sinh ra và quản lý (hành vi, dọn dẹp).</summary>
+        public static void RegisterAnimalSpawner(Func<string, Vector3, Ped> spawner) => AppDomain.CurrentDomain.SetData(AnimalKey, spawner);
+
+        public static bool WildAnimalsInstalled => AppDomain.CurrentDomain.GetData(AnimalKey) is Func<string, Vector3, Ped>;
+
+        /// <summary>Nhờ WildAnimals sinh thú. Trả về null nếu chưa cài WildAnimals hoặc sinh thất bại.</summary>
+        public static Ped RequestAnimal(string model, Vector3 position) =>
+            AppDomain.CurrentDomain.GetData(AnimalKey) is Func<string, Vector3, Ped> f ? f(model, position) : null;
+
         public static void Unregister(string which)
         {
-            AppDomain.CurrentDomain.SetData(which == "crime" ? CrimeKey : BankKey, null);
+            string key = which == "crime" ? CrimeKey : which == "animal" ? AnimalKey : BankKey;
+            AppDomain.CurrentDomain.SetData(key, null);
         }
     }
 }

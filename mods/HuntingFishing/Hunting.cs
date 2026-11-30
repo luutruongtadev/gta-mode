@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using GTA;
+using GTA.Math;
+using GTA.Native;
+using GTA.UI;
+using GtaMods.Shared;
+
+namespace HuntingFishing
+{
+    /// <summary>
+    /// Săn bắn: hạ thú -> lại gần nhấn E để lột da, lấy thịt.
+    /// Chất lượng da phụ thuộc vũ khí và phát bắn: súng trường/bắn tỉa + headshot = hoàn hảo; nổ/xe cán = hỏng.
+    /// Còi gọi thú: dụ thú tới gần (nếu cài WildAnimals thì WildAnimals sinh thú, ngược lại mod tự sinh).
+    /// </summary>
+    internal sealed class Hunting
+    {
+        private sealed class Species
+        {
+            public string Name;
+            public int Meat;       // giá thịt
+            public int Pelt;       // giá da hoàn hảo (0 = không có da)
+            public bool Livestock; // gia súc của người ta -> giết là phạm tội
+        }
+
+        private static readonly Dictionary<string, Species> Table = new Dictionary<string, Species>
+        {
+            ["a_c_deer"] = new Species { Name = "Huou", Meat = 120, Pelt = 300 },
+            ["a_c_boar"] = new Species { Name = "Lon rung", Meat = 100, Pelt = 250 },
+            ["a_c_mtlion"] = new Species { Name = "Bao su tu", Meat = 60, Pelt = 1200 },
+            ["a_c_panther"] = new Species { Name = "Bao den", Meat = 60, Pelt = 2000 },
+            ["a_c_coyote"] = new Species { Name = "Soi dong co", Meat = 40, Pelt = 250 },
+            ["a_c_rabbit_01"] = new Species { Name = "Tho", Meat = 20, Pelt = 90 },
+            ["a_c_rabbit_02"] = new Species { Name = "Tho", Meat = 20, Pelt = 90 },
+            ["a_c_chickenhawk"] = new Species { Name = "Dieu hau", Meat = 15, Pelt = 120 },
+            ["a_c_cormorant"] = new Species { Name = "Chim coc", Meat = 15, Pelt = 80 },
+            ["a_c_crow"] = new Species { Name = "Qua", Meat = 5, Pelt = 20 },
+            ["a_c_pigeon"] = new Species { Name = "Bo cau", Meat = 8, Pelt = 0 },
+            ["a_c_seagull"] = new Species { Name = "Mong bien", Meat = 5, Pelt = 15 },
+            ["a_c_sharktiger"] = new Species { Name = "Ca map ho", Meat = 400, Pelt = 0 },
+            ["a_c_sharkhammer"] = new Species { Name = "Ca map dau bua", Meat = 350, Pelt = 0 },
+            ["a_c_cow"] = new Species { Name = "Bo", Meat = 200, Pelt = 150, Livestock = true },
+            ["a_c_pig"] = new Species { Name = "Lon nha", Meat = 150, Pelt = 0, Livestock = true },
+            ["a_c_hen"] = new Species { Name = "Ga", Meat = 30, Pelt = 0, Livestock = true },
+        };
+
+        private static readonly string[] QualityNames = { "~r~Hong", "~o~Kem", "~y~Tot", "~g~Hoan hao" };
+        private static readonly float[] QualityMult = { 0f, 0.35f, 0.65f, 1f };
+
+        private static readonly Dictionary<string, string> WildZones = new Dictionary<string, string>
+        {
+            ["MTCHIL"] = "forest", ["MTGORDO"] = "forest", ["MTJOSE"] = "forest", ["CMSW"] = "forest", ["PALFOR"] = "forest",
+            ["CANNY"] = "forest", ["TONGVAH"] = "forest", ["TONGVAV"] = "forest", ["TATAMO"] = "forest", ["PALHIGH"] = "forest",
+            ["SANCHIA"] = "forest", ["CHIL"] = "forest", ["NCHU"] = "forest", ["GREATC"] = "forest", ["BRADP"] = "forest", ["CCREAK"] = "forest",
+            ["DESRT"] = "desert", ["GRAPES"] = "desert", ["HARMO"] = "desert", ["RTRAK"] = "desert", ["ZQ_UAR"] = "desert",
+            ["LAGO"] = "swamp", ["ZANCUDO"] = "swamp", ["ALAMO"] = "swamp", ["ISHEIST"] = "island",
+        };
+
+        private readonly Inventory _inv;
+        private readonly bool _requireKnife;
+        private readonly int _callCooldownMs;
+        private readonly HashSet<int> _skinned = new HashSet<int>();
+        private readonly List<(Ped ped, Blip blip, int blipUntil, bool own)> _called = new List<(Ped, Blip, int, bool)>();
+        private int _nextCall;
+
+        public Hunting(Inventory inv, bool requireKnife, int callCooldownMs)
+        {
+            _inv = inv;
+            _requireKnife = requireKnife;
+            _callCooldownMs = callCooldownMs;
+        }
+
+        // ------------------------------------------------------------------ lột da
+
+        public void Update()
+        {
+            UpdateCalled();
+
+            Ped player = ModUtil.PlayerPed;
+            if (player.IsInVehicle() || player.IsDead) return;
+
+            Ped carcass = World.GetNearbyPeds(player, 2.5f)
+                .FirstOrDefault(p => p.Exists() && p.IsDead && !p.IsHuman && !_skinned.Contains(p.Handle) && Table.ContainsKey(ModelName(p)));
+            if (carcass == null) return;
+
+            Species sp = Table[ModelName(carcass)];
+            bool byPlayer = KilledByPlayer(carcass, out bool roadkill);
+            int quality = byPlayer ? Quality(carcass, roadkill) : 1;
+
+            ModUtil.HelpText($"Nhan ~INPUT_CONTEXT~ de lot da {sp.Name} (chat luong: {QualityNames[quality]}~s~)");
+            if (!Game.IsControlJustPressed(GTA.Control.Context)) return;
+
+            if (_inv.Full) { Notification.Show($"~r~Tui da day ({_inv.Max} mon).~s~ Hay ban bot."); return; }
+            bool hasKnife = player.Weapons.HasWeapon(WeaponHash.Knife) || player.Weapons.HasWeapon(WeaponHash.SwitchBlade) ||
+                            player.Weapons.HasWeapon(WeaponHash.Machete);
+            if (_requireKnife && !hasKnife) { Notification.Show("~r~Can co dao (Knife/Machete) de lot da."); return; }
+
+            if (!Skin(player, carcass, hasKnife ? 3000 : 6000)) return;
+
+            _skinned.Add(carcass.Handle);
+            var items = new List<Item>();
+            int meat = quality == 0 ? sp.Meat / 2 : sp.Meat;
+            items.Add(new Item { Kind = ItemKind.Meat, Name = $"Thit {sp.Name}", Value = meat });
+            if (sp.Pelt > 0 && quality > 0)
+                items.Add(new Item { Kind = ItemKind.Pelt, Name = $"Da {sp.Name} ({StripColor(QualityNames[quality])})", Value = (int)(sp.Pelt * QualityMult[quality]) });
+
+            int added = _inv.Add(items);
+            string what = string.Join(", ", items.Take(added).Select(i => $"{i.Name} ~g~${i.Value}~s~"));
+            Notification.Show($"Thu duoc: {what}" + (added < items.Count ? "~n~~r~Tui day, bo lai mot phan." : ""));
+
+            if (sp.Livestock) ModBus.ReportCrime("Giet gia suc", 1, carcass.Position, false);
+            carcass.Delete();
+        }
+
+        private static string StripColor(string s) => s.Length > 3 && s[0] == '~' ? s.Substring(3) : s;
+
+        private static string ModelName(Ped p)
+        {
+            int h = p.Model.Hash;
+            foreach (string key in Table.Keys) if (Game.GenerateHash(key) == h) return key;
+            return "";
+        }
+
+        private static bool KilledByPlayer(Ped carcass, out bool roadkill)
+        {
+            Ped player = ModUtil.PlayerPed;
+            int src = Function.Call<int>(Hash.GET_PED_SOURCE_OF_DEATH, carcass);
+            Vehicle last = player.LastVehicle;
+            roadkill = last != null && src == last.Handle;
+            return src == player.Handle || roadkill;
+        }
+
+        private static int Quality(Ped carcass, bool roadkill)
+        {
+            if (roadkill) return 0;
+            uint cause = Function.Call<uint>(Hash.GET_PED_CAUSE_OF_DEATH, carcass);
+            uint group = Function.Call<uint>(Hash.GET_WEAPONTYPE_GROUP, cause);
+
+            var bone = new OutputArgument();
+            bool headshot = Function.Call<bool>(Hash.GET_PED_LAST_DAMAGE_BONE, carcass, bone) && bone.GetResult<int>() == 31086;
+
+            if (group == (uint)Game.GenerateHash("GROUP_SNIPER") || group == (uint)Game.GenerateHash("GROUP_RIFLE"))
+                return headshot ? 3 : 2;
+            if (group == (uint)Game.GenerateHash("GROUP_PISTOL"))
+                return headshot ? 2 : 1;
+            if (cause == (uint)WeaponHash.Knife || cause == (uint)WeaponHash.SwitchBlade || cause == (uint)WeaponHash.Machete)
+                return 2;
+            if (group == (uint)Game.GenerateHash("GROUP_HEAVY") || group == (uint)Game.GenerateHash("GROUP_THROWN") ||
+                cause == (uint)Game.GenerateHash("WEAPON_EXPLOSION") || cause == (uint)Game.GenerateHash("WEAPON_FIRE") ||
+                cause == (uint)Game.GenerateHash("WEAPON_RUN_OVER_BY_CAR") || cause == (uint)Game.GenerateHash("WEAPON_RAMMED_BY_CAR"))
+                return 0;
+            return 1; // shotgun, tiểu liên, súng máy, đánh tay...
+        }
+
+        private static bool Skin(Ped player, Ped carcass, int durationMs)
+        {
+            const string dict = "amb@medic@standing@tendtodead@idle_a";
+            player.Task.TurnTo(carcass, 600);
+            Script.Wait(600);
+            if (ModUtil.RequestAnimDict(dict))
+                player.Task.PlayAnimation(dict, "idle_a", 4f, durationMs, AnimationFlags.Loop);
+
+            int end = Game.GameTime + durationMs;
+            while (Game.GameTime < end)
+            {
+                Game.DisableAllControlsThisFrame();
+                Game.EnableControlThisFrame(GTA.Control.LookLeftRight);
+                Game.EnableControlThisFrame(GTA.Control.LookUpDown);
+                if (player.IsDead || !carcass.Exists() || player.Position.DistanceTo(carcass.Position) > 3f)
+                {
+                    player.Task.ClearAll();
+                    return false;
+                }
+                ModUtil.HelpText($"Dang lot da... {(end - Game.GameTime) / 1000f:0.0}s");
+                Script.Yield();
+            }
+            player.Task.ClearAll();
+            return true;
+        }
+
+        // ------------------------------------------------------------------ còi gọi thú
+
+        public void UseCall()
+        {
+            Ped player = ModUtil.PlayerPed;
+            if (player.IsInVehicle()) return;
+            if (Game.GameTime < _nextCall)
+            {
+                Notification.Show($"Coi goi thu can nghi them {(_nextCall - Game.GameTime) / 1000}s.");
+                return;
+            }
+            if (!WildZones.TryGetValue(ModUtil.ZoneAt(player.Position), out string biome))
+            {
+                Notification.Show("~o~O day khong co thu hoang.~s~ Hay len nui, vao rung, sa mac hoac dam lay.");
+                return;
+            }
+            _nextCall = Game.GameTime + _callCooldownMs;
+
+            string model = PickAnimal(biome);
+            Vector3 pos = ModUtil.RandomGroundPoint(player.Position, 70f, 100f);
+            if (pos == Vector3.Zero) { Notification.Show("Khong co tieng dap lai..."); return; }
+
+            Ped animal = ModBus.RequestAnimal(model, pos);   // ưu tiên để WildAnimals sinh & quản lý
+            bool own = false;
+            if (animal == null)
+            {
+                animal = ModUtil.SpawnPed(model, pos, (float)ModUtil.Rng.NextDouble() * 360f);
+                own = true;
+                if (animal == null) return;
+                animal.IsPersistent = true;
+            }
+
+            // Thú bị dụ đi về phía tiếng còi
+            Vector3 lure = player.Position + (pos - player.Position).Normalized * 25f;
+            animal.Task.GoTo(lure);
+
+            Blip blip = animal.AddBlip();
+            blip.Color = BlipColor.Yellow;
+            blip.Scale = 0.6f;
+            blip.Name = "Dau vet thu";
+            _called.Add((animal, blip, Game.GameTime + 20_000, own));
+
+            ModUtil.Speak(player, "GENERIC_HI");
+            Notification.Show(ModBus.WildAnimalsInstalled
+                ? "Ban thoi coi goi thu... ~y~co tieng dong trong bui ram.~s~"
+                : "Ban thoi coi goi thu... ~y~co tieng dong trong bui ram.~s~~n~(Cai them WildAnimals de thu hoang co hanh vi day du)");
+        }
+
+        private static string PickAnimal(string biome)
+        {
+            int r = ModUtil.Rng.Next(100);
+            switch (biome)
+            {
+                case "forest": return r < 55 ? "a_c_deer" : r < 80 ? "a_c_boar" : r < 92 ? "a_c_mtlion" : "a_c_coyote";
+                case "desert": return r < 50 ? "a_c_coyote" : r < 85 ? "a_c_rabbit_01" : "a_c_mtlion";
+                case "swamp": return r < 60 ? "a_c_boar" : r < 85 ? "a_c_deer" : "a_c_cormorant";
+                case "island": return r < 70 ? "a_c_panther" : "a_c_boar";
+                default: return "a_c_deer";
+            }
+        }
+
+        private void UpdateCalled()
+        {
+            Ped player = ModUtil.PlayerPed;
+            for (int i = _called.Count - 1; i >= 0; i--)
+            {
+                var c = _called[i];
+                bool gone = c.ped == null || !c.ped.Exists();
+                if (!gone && c.blip != null && c.blip.Exists() && (Game.GameTime > c.blipUntil || c.ped.IsDead)) c.blip.Delete();
+
+                bool far = !gone && c.ped.Position.DistanceTo(player.Position) > 200f;
+                if (gone || far || (Game.GameTime > c.blipUntil && !c.own))
+                {
+                    if (c.blip != null && c.blip.Exists()) c.blip.Delete();
+                    if (!gone && c.own)
+                    {
+                        if (far && !c.ped.IsOnScreen) c.ped.Delete(); else c.ped.MarkAsNoLongerNeeded();
+                    }
+                    _called.RemoveAt(i);
+                }
+            }
+        }
+
+        public void Cleanup()
+        {
+            foreach (var c in _called)
+            {
+                if (c.blip != null && c.blip.Exists()) c.blip.Delete();
+                if (c.own && c.ped != null && c.ped.Exists()) c.ped.MarkAsNoLongerNeeded();
+            }
+            _called.Clear();
+        }
+    }
+}
