@@ -65,7 +65,9 @@ namespace RealisticWanted
 
             if (player.IsShooting) Raise(CrimeType.Shooting, player.Position, null, 2000);
             if (Function.Call<bool>(Hash.IS_PED_JACKING, player)) Raise(CrimeType.CarJacking, player.Position, null, 5000);
-            if (Function.Call<bool>(Hash.IS_PED_TRYING_TO_ENTER_A_LOCKED_VEHICLE, player))
+            // VehicleTheft tự báo tội khi đập kính/cạy khóa -> không tính việc chỉ thử mở cửa xe khóa
+            if (!GtaMods.Shared.ModBus.HasFlag("VehicleTheft") &&
+                Function.Call<bool>(Hash.IS_PED_TRYING_TO_ENTER_A_LOCKED_VEHICLE, player))
                 Raise(CrimeType.VehicleTheft, player.Position, null, 5000);
 
             if (now < _nextScan) return;

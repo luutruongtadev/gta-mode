@@ -25,6 +25,8 @@ mods/
   SmartPhone/                   điện thoại: taxi, đồng bọn, xe cá nhân, việc làm
   WeaponLimit/                  giới hạn vũ khí mang theo, cất vào cốp xe / tủ ở nhà
   HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
+  VehicleTheft/                 xe đậu bị khóa, đập kính, cạy khóa, câu điện
+  QuickMask/                    đeo/tháo mặt nạ nhanh, nối với hệ thống nhận diện
 shared/                         code dùng chung, biên dịch vào từng mod (không cần copy)
 templates/ModTemplate/          khung để tạo mod mới
 tools/new-mod.ps1 | new-mod.sh  script tạo mod mới
@@ -96,6 +98,8 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini`, `LemonUI.SHVDN3.dll` | F2 |
 | WeaponLimit | `WeaponLimit.dll`, `WeaponLimit.ini`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
+| VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
+| QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
 
 Mọi phím và thông số đều đổi được trong file `.ini` của từng mod.
 
@@ -202,6 +206,27 @@ Bấm **F2** để mở điện thoại:
 **Bán hàng**: các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua ở Sandy Shores và Paleto Bay mua thịt và da. Chợ cá ở Del Perro, Paleto Cove và Galilee mua cá (Galilee mua cả thịt và da). Bấm **I** để xem túi đồ, chứa tối đa 25 món.
 
 **Kết hợp với WildAnimals**: mọi thú do WildAnimals sinh ra đều săn được. Còi gọi thú nhờ WildAnimals sinh thú, nên thú dữ được gọi tới sẽ **tấn công thật** (báo sư tử có thể vồ ngược lại thợ săn). Xác thú được giữ tới 300m để bạn bắn tỉa từ xa rồi vẫn kịp tới lột da. Chạy riêng HuntingFishing thì còi vẫn dụ được thú, nhưng thú dữ sẽ không tấn công.
+
+## Mod: VehicleTheft (khóa xe, đập kính, câu điện)
+
+- Xe **đậu ven đường** (tắt máy, không người lái) phần lớn bị **khóa**. Xe càng xịn càng hay khóa: siêu xe 90%, sedan/SUV 70%, xe cũ/van 40–55%. Mô tô không khóa.
+- Gặp xe khóa:
+  - **N – đập kính**: vào xe ngay, nhưng **ồn**. 60% hú còi báo động, và người xung quanh có thể báo cảnh sát.
+  - **M – cạy khóa**: yên lặng nhưng chậm (4–10 giây tùy xe). Mỗi giây có 4% trượt tay làm hú còi. Đang cạy bấm Backspace để bỏ.
+- Vào ghế lái xe đậu thì phải **câu điện** (2,5–9 giây tùy xe) mới nổ máy được. Xe đã câu điện rồi thì lần sau vào là chạy ngay.
+- **Cướp xe đang chạy** (có chìa trong ổ) thì không cần câu điện.
+- Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ và xe do mod khác tạo ra.
+- Khi cài chung với RealisticWanted, chỉ việc đập kính, cạy khóa hỏng hoặc còi hú mới bị tính là tội. Chỉ thử mở cửa xe khóa thì không.
+
+## Mod: QuickMask (đeo mặt nạ nhanh)
+
+- **O**: đeo hoặc tháo mặt nạ, có animation, kể cả khi đang lái xe. **Shift+O**: đổi sang mặt nạ khác.
+- Mặt nạ mua ở cửa hàng được tự nhớ làm mặt nạ mặc định của từng nhân vật.
+- **Kết hợp RealisticWanted**:
+  - Gây án khi đang đeo mặt nạ thì nhân chứng **không tả được mặt**: giảm 1 sao, và sau đó không bị cảnh sát nhớ mặt.
+  - Đang bị truy nã, **tháo mặt nạ lúc cảnh sát mất dấu** (sao xám) được tính là đổi diện mạo, giúp cắt đuôi.
+  - Bị nhớ mặt sau một vụ án mà **đeo mặt nạ vào**, cảnh sát sẽ không nhận ra bạn.
+- **Đeo mặt nạ nơi công cộng**: cảnh sát trong vòng 15m nhìn thấy sẽ yêu cầu tháo ra. Không tháo trong 6 giây thì bị **truy nã 1 sao**. Tắt được trong `.ini`.
 
 ## Mod: Trainer (menu LemonUI)
 

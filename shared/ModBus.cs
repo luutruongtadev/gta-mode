@@ -64,6 +64,13 @@ namespace GtaMods.Shared
         public static Ped RequestAnimal(string model, Vector3 position) =>
             AppDomain.CurrentDomain.GetData(AnimalKey) is Func<string, Vector3, Ped> f ? f(model, position) : null;
 
+        // ---------------------------------------------------------------- cờ "mod X đang chạy"
+
+        /// <summary>Đánh dấu một mod đang chạy, để mod khác điều chỉnh hành vi (tránh xử lý trùng).</summary>
+        public static void SetFlag(string modName, bool on) => AppDomain.CurrentDomain.SetData("GtaMods.Flag." + modName, on ? (object)true : null);
+
+        public static bool HasFlag(string modName) => AppDomain.CurrentDomain.GetData("GtaMods.Flag." + modName) is bool b && b;
+
         public static void Unregister(string which)
         {
             string key = which == "crime" ? CrimeKey : which == "animal" ? AnimalKey : BankKey;

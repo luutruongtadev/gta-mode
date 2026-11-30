@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>QuickMask</AssemblyName>
+    <RootNamespace>QuickMask</RootNamespace>
+  </PropertyGroup>
+</Project>

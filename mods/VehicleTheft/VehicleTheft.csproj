@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>VehicleTheft</AssemblyName>
+    <RootNamespace>VehicleTheft</RootNamespace>
+  </PropertyGroup>
+</Project>
