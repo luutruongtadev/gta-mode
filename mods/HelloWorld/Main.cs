@@ -51,12 +51,12 @@ namespace HelloWorld
             var model = new Model(_vehicleModel);
             if (!model.IsInCdImage || !model.IsVehicle)
             {
-                Notification.Show($"~r~Model không hợp lệ: {_vehicleModel}");
+                Notification.Show($"~r~Model khong hop le: {_vehicleModel}");
                 return;
             }
             if (!model.Request(1000))
             {
-                Notification.Show("~r~Không tải được model xe");
+                Notification.Show("~r~Khong tai duoc model xe");
                 return;
             }
 
@@ -68,14 +68,14 @@ namespace HelloWorld
             if (vehicle == null) return;
             vehicle.PlaceOnGround();
             _spawned.Add(vehicle);
-            Notification.Show($"Đã spawn ~b~{_vehicleModel}");
+            Notification.Show($"Da spawn ~b~{_vehicleModel}");
         }
 
         private void ToggleGodMode()
         {
             _godMode = !_godMode;
             Game.Player.Character.IsInvincible = _godMode;
-            Notification.Show($"Bất tử: {(_godMode ? "~g~BẬT" : "~r~TẮT")}");
+            Notification.Show($"Bat tu: {(_godMode ? "~g~BAT" : "~r~TAT")}");
         }
 
         private void HealAndClearWanted()
@@ -84,7 +84,7 @@ namespace HelloWorld
             player.Health = player.MaxHealth;
             player.Armor = 100;
             Game.Player.WantedLevel = 0;
-            Notification.Show("~g~Đã hồi máu & xoá truy nã");
+            Notification.Show("~g~Da hoi mau & xoa truy na");
         }
 
         private void OnAborted(object sender, EventArgs e)

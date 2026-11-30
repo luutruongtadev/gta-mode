@@ -14,6 +14,7 @@ Directory.Build.targets         sau build: copy DLL + .ini vào dist/ và GTA V\
 Directory.Build.user.props.example   mẫu cấu hình đường dẫn GTA V (cá nhân)
 mods/
   HelloWorld/                   mod mẫu: F5 spawn xe, F6 bất tử, F7 hồi máu + xoá truy nã
+  RealisticWanted/              hệ thống truy nã kiểu "thực tế" (nhân chứng, nhận diện, đầu hàng)
 templates/ModTemplate/          khung để tạo mod mới
 tools/new-mod.ps1 | new-mod.sh  script tạo mod mới
 .github/workflows/build.yml     CI build, xuất DLL thành artifact
@@ -66,6 +67,23 @@ Lệnh trên tạo `mods/TenMod/` (gồm `Main.cs`, `TenMod.csproj`, `TenMod.ini
 - Nhấn **Insert** để reload toàn bộ script sau khi build lại (không cần thoát game).
 - Lỗi được ghi vào `ScriptHookVDotNet.log` trong thư mục GTA V.
 - Có thể bật console của SHVDN bằng phím **F4** (chạy lệnh C# trực tiếp).
+
+## Mod: RealisticWanted
+
+Hệ thống truy nã kiểu thực tế, thay cho truy nã mặc định khi chơi tự do (tự tắt khi đang làm nhiệm vụ cốt truyện):
+
+| Tính năng | Cách hoạt động |
+|---|---|
+| **Nhân chứng gọi 911** | Gây án (nổ súng, đánh người, cướp/trộm xe, giết người) **không** bị truy nã ngay. Người xung quanh nhìn thấy sẽ được đánh dấu vàng trên bản đồ và mất 5–9 giây để gọi. Bạn có thể chĩa súng dọa họ (70% bỏ cuộc gọi) hoặc chạy xa. Nếu cảnh sát tận mắt thấy thì bị báo ngay. |
+| **Số sao theo mức độ** | Nổ súng/đánh người/trộm xe: 1 sao · giết người hoặc tấn công cảnh sát: 2 sao · giết cảnh sát: 3 sao · giết từ 3 người trở lên: +1 sao. |
+| **Đặc điểm nhận dạng** | Nhân chứng mô tả trang phục và xe của bạn. Đeo **mặt nạ** khi gây án thì giảm 1 sao và cảnh sát không có mô tả. |
+| **Cắt đuôi bằng ngụy trang** | Khi sao chuyển xám (cảnh sát mất dấu), **đổi xe** hoặc **thay đồ** rồi giữ khoảng 6 giây là thoát truy nã. |
+| **Bị nhớ mặt** | Thoát truy nã mà không ngụy trang thì trong 5 phút, cảnh sát nhìn thấy bạn trong phạm vi 20m sẽ nhận ra và truy nã lại. Nếu gây án mới trong thời gian này thì bị cộng thêm 1 sao. |
+| **Đầu hàng** | Khi bị truy nã từ 3 sao trở xuống và đang đi bộ, giữ **H** để giơ tay. Cảnh sát gần nhất sẽ tới còng tay; bạn bị phạt 1000$ mỗi sao và được thả ở đồn gần nhất. |
+
+Mọi thông số (thời gian gọi, bán kính, phím, tiền phạt…) chỉnh trong `RealisticWanted.ini`.
+
+> Chữ hiển thị trong game viết không dấu vì font của GTA V không hỗ trợ tiếng Việt có dấu.
 
 ## Tài liệu tham khảo
 

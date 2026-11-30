@@ -33,7 +33,7 @@ namespace ModTemplate
         {
             if (e.KeyCode != _toggleKey) return;
             _enabled = !_enabled;
-            Notification.Show($"ModTemplate: {(_enabled ? "~g~BẬT" : "~r~TẮT")}");
+            Notification.Show($"ModTemplate: {(_enabled ? "~g~BAT" : "~r~TAT")}");
         }
 
         private void OnAborted(object sender, EventArgs e)
