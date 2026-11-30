@@ -69,7 +69,7 @@ namespace Economy
             BuildAtmMenu();
             ModBus.RegisterBank(() => _bank);
 
-            Tick += Perf.Wrap("Economy", OnTick);
+            Tick += Perf.Wrap(this, "Economy", OnTick);
             Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };
         }
 

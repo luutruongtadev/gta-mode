@@ -50,7 +50,7 @@ namespace SmartPolice
             _tireShotChance = Settings.GetValue("Tactics", "TireShotChance", 30);
             _dispatch = Settings.GetValue("Tactics", "DispatchRadio", true);
 
-            Tick += Perf.Wrap("SmartPolice", OnTick);
+            Tick += Perf.Wrap(this, "SmartPolice", OnTick);
             Aborted += (s, e) => ClearRoadblocks(true);
         }
 

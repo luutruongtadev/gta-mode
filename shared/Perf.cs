@@ -233,9 +233,41 @@ namespace GtaMods.Shared
         /// Bọc Tick: bỏ qua nếu module bị tắt trong GtaMods.ini, đo thời gian xử lý (EMA, ms/frame),
         /// bắt lỗi (ghi log có giới hạn) và tự tắt module nếu lỗi liên tục.
         /// </summary>
-        public static EventHandler Wrap(string name, EventHandler handler)
+        // ---------------------------------------------------------------- bật / tắt khi đang chơi (ModManager)
+
+        private const string RuntimeOffKey = "GtaMods.Runtime.Disabled";
+        private const string InstalledKey = "GtaMods.Runtime.Installed";
+
+        private static Dictionary<string, bool> SharedDict(string key)
+        {
+            if (!(AppDomain.CurrentDomain.GetData(key) is Dictionary<string, bool> d))
+            {
+                d = new Dictionary<string, bool>();
+                AppDomain.CurrentDomain.SetData(key, d);
+            }
+            return d;
+        }
+
+        /// <summary>Yêu cầu tắt module ngay (module tự dừng hẳn và chạy phần dọn dẹp Aborted của nó).</summary>
+        public static void SetRuntimeDisabled(string name, bool off) => SharedDict(RuntimeOffKey)[name] = off;
+
+        public static bool IsRuntimeDisabled(string name) => SharedDict(RuntimeOffKey).TryGetValue(name, out bool off) && off;
+
+        /// <summary>Các module đã được nạp: tên -> đang chạy hay không.</summary>
+        public static Dictionary<string, bool> Installed => SharedDict(InstalledKey);
+
+        public static EventHandler Wrap(string name, EventHandler handler) => Wrap(null, name, handler);
+
+        /// <summary>
+        /// Như Wrap(name, handler), kèm script sở hữu: khi bị tắt từ ModManager, script được Abort()
+        /// để chạy phần dọn dẹp (xóa entity đã tạo, trả lại trạng thái gốc của game).
+        /// </summary>
+        public static EventHandler Wrap(Script owner, string name, EventHandler handler)
         {
             bool enabled = ModuleEnabled(name);
+            Installed[name] = enabled;
+            SetRuntimeDisabled(name, false);
+            bool aborting = false;
             int errors = 0, errorWindowStart = 0, lastLog = -100000;
             bool disabled = false;
             Dictionary<string, double> times = ScriptTimes;
@@ -244,7 +276,19 @@ namespace GtaMods.Shared
 
             return (s, e) =>
             {
-                if (!enabled || disabled) return;
+                if (!enabled || disabled || aborting) return;
+                if (IsRuntimeDisabled(name))
+                {
+                    aborting = true;
+                    Installed[name] = false;
+                    times[name] = 0;
+                    if (owner != null)
+                    {
+                        try { owner.Abort(); }
+                        catch (Exception ex) { Log(name, "Abort that bai: " + ex.Message); }
+                    }
+                    return;
+                }
                 Update();
                 if (Suspended && name != "PerfMonitor") { times[name] = times[name] * 0.95; return; }
                 long t0 = Stopwatch.GetTimestamp();
@@ -261,6 +305,7 @@ namespace GtaMods.Shared
                     if (errors >= 20)
                     {
                         disabled = true;
+                        Installed[name] = false;
                         Log(name, "Qua nhieu loi trong 60s -> tam tat module.");
                         Notification.Show($"~r~[{name}]~s~ gap loi lien tuc va da tam tat. Xem scripts\\GtaMods.log");
                     }

@@ -82,7 +82,7 @@ namespace SmartPhone
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, 40f), 0.45f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
-            Tick += GtaMods.Shared.Perf.Wrap("SmartPhone", OnTick);
+            Tick += GtaMods.Shared.Perf.Wrap(this, "SmartPhone", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => { PutAway(); EndTaxi(true); DismissCrew(); EndJob(null); ToggleStoreMap(false); };
         }

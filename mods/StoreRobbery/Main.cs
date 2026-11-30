@@ -74,7 +74,7 @@ namespace StoreRobbery
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, GTA.UI.Screen.Height - 120f), 0.45f,
                 Color.White, GTA.UI.Font.ChaletLondon, Alignment.Center) { Shadow = true, Outline = true };
 
-            Tick += Perf.Wrap("StoreRobbery", OnTick);
+            Tick += Perf.Wrap(this, "StoreRobbery", OnTick);
             Aborted += (s, e) => Release();
         }
 

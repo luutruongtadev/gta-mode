@@ -59,7 +59,7 @@ namespace Trainer
             BuildWorldMenu();
             BuildTeleportMenu();
 
-            Tick += GtaMods.Shared.Perf.Wrap("Trainer", OnTick);
+            Tick += GtaMods.Shared.Perf.Wrap(this, "Trainer", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => ResetToggles();
         }

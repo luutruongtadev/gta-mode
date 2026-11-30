@@ -50,7 +50,7 @@ namespace PerfMonitor
 
             _text = new TextElement("", new PointF(12f, 120f), 0.3f, Color.White, GTA.UI.Font.ChaletLondon) { Outline = true };
 
-            Tick += Perf.Wrap("PerfMonitor", OnTick);
+            Tick += Perf.Wrap(this, "PerfMonitor", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => Perf.Suspended = false;
         }

@@ -30,7 +30,7 @@
 | Hạng mục | Mức | TT | Ở đâu / ghi chú |
 |---|---|---|---|
 | Quản lý cấu hình chung | 🟢 | ✅ | `GtaMods.ini`, `Perf`, `Core.Features` |
-| Quản lý bật/tắt module | 🟢 | ✅ | `[Modules]`, `[Features]` |
+| Quản lý bật/tắt module | 🟢 | ✅ | `[Modules]`, `[Features]` + menu trong game ModManager (F8): tắt có hiệu lực ngay, bật lại cần Insert |
 | Quản lý NPC tập trung | 🟡 | 🟨 | `SharedScan`, `NpcControl` (quyền điều khiển), ngân sách spawn – chưa có registry NPC + phân loại nâng cao/đơn giản |
 | Quản lý phương tiện tập trung | 🟡 | 🟨 | `SharedScan.Vehicles`, `VehicleId`, `Trunks` – chưa có registry xe quan trọng |
 | Task Scheduler | 🟢 | 🟨 | `ModUtil.Every` (chu kỳ co giãn theo tải) – chưa có hàng đợi chia việc qua nhiều frame |

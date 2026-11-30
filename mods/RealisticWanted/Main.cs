@@ -100,7 +100,7 @@ namespace RealisticWanted
             GtaMods.Shared.ModBus.RegisterCrimeHandler(OnExternalCrime);
             _witnesses.Reported += OnReported;
 
-            Tick += GtaMods.Shared.Perf.Wrap("RealisticWanted", OnTick);
+            Tick += GtaMods.Shared.Perf.Wrap(this, "RealisticWanted", OnTick);
             Aborted += OnAborted;
         }
 

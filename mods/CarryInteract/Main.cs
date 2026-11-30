@@ -44,7 +44,7 @@ namespace CarryInteract
             _walletMin = Settings.GetValue("Rob", "WalletMin", 20);
             _walletMax = Settings.GetValue("Rob", "WalletMax", 400);
 
-            Tick += Perf.Wrap("CarryInteract", OnTick);
+            Tick += Perf.Wrap(this, "CarryInteract", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => { Drop(false); SetCrouch(false); };
         }

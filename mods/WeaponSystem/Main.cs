@@ -123,7 +123,7 @@ namespace WeaponSystem
             WeaponRules.PlayerContainer = () => _player;
             ModBus.SetFlag(ModName, true);
 
-            Tick += Perf.Wrap(ModName, OnTick);
+            Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) =>
             {

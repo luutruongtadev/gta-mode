@@ -57,7 +57,7 @@ namespace LivelyNPC
             _heroChance = Settings.GetValue("Reactions", "HeroChance", 20);
             _talkKey = Settings.GetValue("Reactions", "TalkKey", Keys.Y);
 
-            Tick += Perf.Wrap("LivelyNPC", OnTick);
+            Tick += Perf.Wrap(this, "LivelyNPC", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => ReleaseAll();
         }

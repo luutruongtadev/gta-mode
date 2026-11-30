@@ -69,7 +69,7 @@ namespace WildAnimals
             // Cho mod khác (HuntingFishing - còi gọi thú) nhờ sinh thú
             ModBus.RegisterAnimalSpawner(SpawnRequested);
 
-            Tick += Perf.Wrap("WildAnimals", OnTick);
+            Tick += Perf.Wrap(this, "WildAnimals", OnTick);
             Aborted += (s, e) => { ModBus.Unregister("animal"); DespawnAll(); };
         }
 

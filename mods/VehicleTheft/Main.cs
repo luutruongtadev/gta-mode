@@ -50,7 +50,7 @@ namespace VehicleTheft
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
             ModBus.SetFlag("VehicleTheft", true);
-            Tick += Perf.Wrap("VehicleTheft", OnTick);
+            Tick += Perf.Wrap(this, "VehicleTheft", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => ModBus.SetFlag("VehicleTheft", false);
         }

@@ -75,7 +75,7 @@ namespace WeaponLimit
             _pool.Add(_menu);
             _menu.Closed += (s, e) => CloseStorage();
 
-            Tick += Perf.Wrap("WeaponLimit", OnTick);
+            Tick += Perf.Wrap(this, "WeaponLimit", OnTick);
             Aborted += (s, e) => CloseStorage();
         }
 

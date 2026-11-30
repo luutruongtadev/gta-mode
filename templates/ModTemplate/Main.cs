@@ -21,7 +21,7 @@ namespace ModTemplate
             _toggleKey = Settings.GetValue("General", "ToggleKey", Keys.F9);
 
             // Bọc tick: đo thời gian xử lý, bắt lỗi, bật/tắt qua GtaMods.ini [Modules]
-            Tick += Perf.Wrap("ModTemplate", OnTick);
+            Tick += Perf.Wrap(this, "ModTemplate", OnTick);
             KeyDown += OnKeyDown;
             Aborted += OnAborted;
         }

@@ -57,7 +57,7 @@ namespace TrunkInventory
             _menu.Closed += (s, e) => CloseStorage();
 
             ModBus.SetFlag(ModName, true);
-            Tick += Perf.Wrap(ModName, OnTick);
+            Tick += Perf.Wrap(this, ModName, OnTick);
             Aborted += (s, e) => { CloseStorage(); ModBus.SetFlag(ModName, false); SaveManager.Flush(); };
         }
 
