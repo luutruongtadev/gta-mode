@@ -9,6 +9,10 @@
       <ModFiles Include="$(TargetDir)*.dll" Exclude="$(TargetPath);$(TargetDir)ScriptHookVDotNet*.dll" />
     </ItemGroup>
     <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
+    <!-- File cấu hình chung (không tự ghi đè bản trong thư mục game nếu đã có, để giữ chỉnh sửa của người dùng) -->
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)config\GtaMods.ini" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)config\GtaMods.ini" DestinationFolder="$(GTA5Dir)\scripts"
+          Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)') And !Exists('$(GTA5Dir)\scripts\GtaMods.ini')" />
     <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(GTA5Dir)\scripts"
           SkipUnchangedFiles="true" Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)')" />
     <Message Importance="high" Text="[$(TargetName)] -> $(GTA5Dir)\scripts" Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)')" />

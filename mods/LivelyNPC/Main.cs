@@ -46,7 +46,7 @@ namespace LivelyNPC
         private readonly HashSet<int> _angryDrivers = new HashSet<int>();
         private readonly Dictionary<int, int> _bumpCooldown = new Dictionary<int, int>();
         private float _lastPlayerVehSpeed;
-        private int _nextScan, _nextHeroCheck;
+        private int _nextScan, _nextHeroCheck, _nextExplosionCheck, _nextUpdate;
 
         public Main()
         {
@@ -57,29 +57,27 @@ namespace LivelyNPC
             _heroChance = Settings.GetValue("Reactions", "HeroChance", 20);
             _talkKey = Settings.GetValue("Reactions", "TalkKey", Keys.Y);
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("LivelyNPC", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => ReleaseAll();
         }
 
         private void OnTick(object sender, EventArgs e)
         {
-            if (ModUtil.IsOnMission()) { if (_spectators.Count > 0) ReleaseAll(); return; }
+            if (ModUtil.ShouldPause()) { if (_spectators.Count > 0) ReleaseAll(); return; }
 
             Ped player = ModUtil.PlayerPed;
             int now = Game.GameTime;
 
             DetectCrash(player);
-            DetectExplosion(player);
+            if (ModUtil.Every(ref _nextExplosionCheck, 150)) DetectExplosion(player);
+            if (ModUtil.Every(ref _nextScan, 400)) ScanPeds(player, now);
 
-            if (now >= _nextScan)
+            if (ModUtil.Every(ref _nextUpdate, 250))
             {
-                _nextScan = now + 400;
-                ScanPeds(player, now);
+                UpdateScenes(now);
+                UpdateSpectators(now);
             }
-
-            UpdateScenes(now);
-            UpdateSpectators(now);
         }
 
         // ------------------------------------------------------------------ phát hiện sự kiện
@@ -105,13 +103,13 @@ namespace LivelyNPC
         {
             Vector3 p = player.Position;
             if (!Function.Call<bool>(Hash.IS_EXPLOSION_IN_SPHERE, -1, p.X, p.Y, p.Z, 60f)) return;
-            if (_scenes.Any(s => s.Position.DistanceTo(p) < 40f)) return;
+            for (int i = 0; i < _scenes.Count; i++) if (_scenes[i].Position.DistanceTo(p) < 40f) return;
             AddScene(p, null, 45_000);
         }
 
         private void ScanPeds(Ped player, int now)
         {
-            foreach (Ped ped in World.GetNearbyPeds(player, 70f))
+            foreach (Ped ped in SharedScan.Peds(Perf.Radius(70f)))
             {
                 if (ped == null || !ped.Exists() || ped.IsPlayer || !ped.IsHuman) continue;
 
@@ -145,6 +143,8 @@ namespace LivelyNPC
 
         private void AddScene(Vector3 pos, Ped body, int durationMs)
         {
+            // Giới hạn số sự kiện đang hoạt động (mặc định 2) để không quá tải
+            if (_scenes.Count >= Perf.MaxAmbientEvents) return;
             var scene = new Scene { Position = pos, Body = body, ExpireAt = Game.GameTime + durationMs };
             if (body != null) scene.AmbulanceAt = Game.GameTime + _ambulanceDelayMs;
             _scenes.Add(scene);
@@ -155,13 +155,14 @@ namespace LivelyNPC
         {
             Ped player = ModUtil.PlayerPed;
             bool dangerous = player.IsShooting || Game.Player.WantedLevel >= 3;
-            if (dangerous) return; // đang đấu súng thì người ta bỏ chạy chứ không xúm lại
+            if (dangerous || !Perf.CosmeticAllowed) return; // đám đông là "trang trí": bỏ khi game chịu tải
+            int maxSpectators = Math.Min(_maxSpectators, Perf.MaxAdvancedNpcs); // đang đấu súng thì người ta bỏ chạy chứ không xúm lại
 
-            foreach (Ped ped in World.GetNearbyPeds(scene.Position, 45f))
+            foreach (Ped ped in SharedScan.Peds(Perf.Radius(45f)))
             {
-                if (_spectators.Count >= _maxSpectators) break;
+                if (_spectators.Count >= maxSpectators) break;
                 if (!ModUtil.IsAlive(ped) || ped.IsPlayer || !ped.IsHuman || ped.IsInVehicle() || ModUtil.IsCop(ped)) continue;
-                if (ped.IsInGroup || _spectators.Any(s => s.Ped == ped)) continue;
+                if (ped.IsInGroup || IsSpectator(ped)) continue;
                 if (ModUtil.Rng.Next(100) >= _crowdChance) continue;
 
                 ped.IsPersistent = true;
@@ -179,6 +180,12 @@ namespace LivelyNPC
 
                 _spectators.Add(new Spectator { Ped = ped, ReleaseAt = Game.GameTime + 25_000 + ModUtil.Rng.Next(15_000) });
             }
+        }
+
+        private bool IsSpectator(Ped ped)
+        {
+            for (int i = 0; i < _spectators.Count; i++) if (_spectators[i].Ped == ped) return true;
+            return false;
         }
 
         private void UpdateScenes(int now)

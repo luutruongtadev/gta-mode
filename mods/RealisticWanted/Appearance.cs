@@ -1,4 +1,3 @@
-using System.Linq;
 using GTA;
 using GTA.Native;
 
@@ -20,18 +19,18 @@ namespace RealisticWanted
 
         public static Appearance Capture(Ped ped)
         {
-            var a = new Appearance
+            // Không dùng LINQ: hàm này được gọi định kỳ khi đang bị truy nã
+            var outfit = new int[Components.Length * 2 + Props.Length];
+            int k = 0;
+            for (int i = 0; i < Components.Length; i++)
             {
-                PlayerModel = ped.Model.Hash,
-                Outfit = Components
-                    .SelectMany(c => new[]
-                    {
-                        Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, ped, c),
-                        Function.Call<int>(Hash.GET_PED_TEXTURE_VARIATION, ped, c)
-                    })
-                    .Concat(Props.Select(p => Function.Call<int>(Hash.GET_PED_PROP_INDEX, ped, p)))
-                    .ToArray()
-            };
+                outfit[k++] = Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, ped, Components[i]);
+                outfit[k++] = Function.Call<int>(Hash.GET_PED_TEXTURE_VARIATION, ped, Components[i]);
+            }
+            for (int i = 0; i < Props.Length; i++)
+                outfit[k++] = Function.Call<int>(Hash.GET_PED_PROP_INDEX, ped, Props[i]);
+
+            var a = new Appearance { PlayerModel = ped.Model.Hash, Outfit = outfit };
 
             Vehicle v = ped.CurrentVehicle;
             if (v != null && v.Exists())
@@ -50,7 +49,10 @@ namespace RealisticWanted
 
         public bool SameOutfit(Appearance other)
         {
-            return other != null && PlayerModel == other.PlayerModel && Outfit.SequenceEqual(other.Outfit);
+            if (other == null || PlayerModel != other.PlayerModel || Outfit.Length != other.Outfit.Length) return false;
+            for (int i = 0; i < Outfit.Length; i++)
+                if (Outfit[i] != other.Outfit[i]) return false;
+            return true;
         }
 
         public bool SameVehicle(Appearance other)

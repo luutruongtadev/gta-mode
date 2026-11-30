@@ -74,7 +74,7 @@ namespace StoreRobbery
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, GTA.UI.Screen.Height - 120f), 0.45f,
                 Color.White, GTA.UI.Font.ChaletLondon, Alignment.Center) { Shadow = true, Outline = true };
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("StoreRobbery", OnTick);
             Aborted += (s, e) => Release();
         }
 
@@ -89,7 +89,11 @@ namespace StoreRobbery
 
             switch (_phase)
             {
-                case Phase.None: TryStart(player); break;
+                case Phase.None:
+                    // Chỉ xét cướp khi đang ở gần một cửa hàng (kiểm tra mỗi 500ms) -> ngoài phố gần như 0 chi phí
+                    if (ModUtil.Every(ref _nextStoreCheck, 500)) _nearStore = NearestStore(player.Position, 40f);
+                    if (_nearStore != null && !ModUtil.ShouldPause()) TryStart(player);
+                    break;
                 case Phase.Robbing: UpdateRobbery(player, dt); break;
             }
         }
@@ -109,6 +113,22 @@ namespace StoreRobbery
             return null;
         }
 
+        private static readonly int[] ClerkHashes = ClerkModels.Select(Game.GenerateHash).ToArray();
+        private Store _nearStore;
+        private int _nextStoreCheck;
+
+        private Store NearestStore(Vector3 pos, float maxDist)
+        {
+            Store best = null;
+            float bestD = maxDist;
+            for (int i = 0; i < _stores.Count; i++)
+            {
+                float d = _stores[i].Counter.DistanceTo(pos);
+                if (d < bestD) { bestD = d; best = _stores[i]; }
+            }
+            return best;
+        }
+
         private void TryStart(Ped player)
         {
             if (player.IsInVehicle() || player.Weapons.Current.Hash == WeaponHash.Unarmed) return;
@@ -118,9 +138,9 @@ namespace StoreRobbery
             if (!ModUtil.IsAlive(target) || target.IsPlayer) return;
             if (target.Position.DistanceTo(player.Position) > 10f) return;
 
-            Store store = _stores.OrderBy(s => s.Counter.DistanceTo(target.Position)).First();
+            Store store = _nearStore;
             bool nearCounter = store.Counter.DistanceTo(target.Position) < 6f;
-            bool clerkModel = ClerkModels.Any(m => target.Model.Hash == Game.GenerateHash(m));
+            bool clerkModel = Array.IndexOf(ClerkHashes, target.Model.Hash) >= 0;
             if (!nearCounter && !(clerkModel && store.Counter.DistanceTo(target.Position) < 25f)) return;
 
             if (Game.GameTime < store.CooldownUntil)

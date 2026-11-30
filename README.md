@@ -27,6 +27,10 @@ mods/
   HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
   VehicleTheft/                 xe đậu bị khóa, đập kính, cạy khóa, câu điện
   QuickMask/                    đeo/tháo mặt nạ nhanh, nối với hệ thống nhận diện
+  PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
+shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
+config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
+docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
 shared/                         code dùng chung, biên dịch vào từng mod (không cần copy)
 templates/ModTemplate/          khung để tạo mod mới
 tools/new-mod.ps1 | new-mod.sh  script tạo mod mới
@@ -100,6 +104,8 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
+| PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
+| *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
 
 Mọi phím và thông số đều đổi được trong file `.ini` của từng mod.
 
@@ -108,6 +114,26 @@ Mọi phím và thông số đều đổi được trong file `.ini` của từn
 - `gta-mods-all`: tất cả mod trong một gói.
 
 Tự đóng gói trên máy: `dotnet build -c Release` rồi chạy `./tools/package.sh`. Các file zip nằm trong `dist/packages/`.
+
+## Hiệu năng
+
+Toàn bộ mod tuân theo [chỉ thị hiệu năng](docs/PERFORMANCE_GUIDELINES.md). Kết quả rà soát từng mod nằm ở [docs/PERFORMANCE_AUDIT.md](docs/PERFORMANCE_AUDIT.md).
+
+- **`GtaMods.ini`** (cấu hình chung cho mọi mod):
+  - Chọn preset **Potato / Low / Balanced / High** (mặc định Balanced).
+  - Đặt FPS mục tiêu.
+  - Chỉnh các giới hạn: NPC do mod tạo (mặc định 6), đồng đội (2), sự kiện cùng lúc (2).
+  - Tắt bất kỳ mod nào mà không cần xóa DLL.
+  - Không có file này thì các mod dùng mặc định Balanced.
+- **Tự giảm tải**: khi frame time trung bình hoặc tổng thời gian xử lý của các mod vượt ngưỡng, bộ mod chuyển sang mức *Stressed* rồi *Critical*. Lúc đó các mod cập nhật thưa hơn, thu nhỏ bán kính xử lý, ngừng sinh thú/sự kiện/chốt chặn mới và tắt đám đông "trang trí". Khi game mượt trở lại, các chức năng được bật lại từ từ.
+- **Quét dùng chung**: các mod dùng chung một lần quét NPC/xe xung quanh, thay vì mỗi mod tự quét.
+- **Tự tạm dừng** khi làm nhiệm vụ, xem cutscene hoặc đổi nhân vật.
+- **Lỗi**: mod nào gặp lỗi thì lỗi được ghi vào `scripts\GtaMods.log`. Lỗi lặp lại liên tục thì mod đó tự tạm tắt, các mod khác vẫn chạy.
+- **PerfMonitor**:
+  - **F10**: xem FPS, 1% low, mức tải và số ms/frame của từng mod.
+  - **Shift+F11**: benchmark đối chứng, đo 30 giây khi tắt mọi mod rồi 30 giây khi bật lại, và tính ra **% FPS giảm do mod**. Báo cáo ghi vào `scripts\GtaMods-benchmark-*.txt`.
+
+> Các con số hiệu năng trong tài liệu là ước lượng từ code, **chưa đo trên máy thật**. Hãy chạy Shift+F11 trên máy bạn để có số liệu thật.
 
 ## Mod: StoreRobbery (cướp cửa hàng)
 

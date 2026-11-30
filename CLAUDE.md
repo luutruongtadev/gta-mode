@@ -4,6 +4,12 @@
 - Chủ repo cho phép **push thẳng lên `main`** sau mỗi thay đổi đã build thành công, không cần hỏi lại.
 - Trước khi push: `dotnet build -c Release` phải thành công (không lỗi, không warning mới).
 
+## Chỉ thị hiệu năng (BẮT BUỘC)
+- Đọc và tuân theo `docs/PERFORMANCE_GUIDELINES.md` cho mọi mod mới / sửa đổi.
+- Dùng Core dùng chung trong `shared/`: `Perf` (preset, adaptive, đo thời gian tick, ngân sách spawn), `SharedScan` (quét NPC/xe dùng chung), `ModUtil.ShouldPause()` (nhiệm vụ/cutscene).
+- Không LINQ / cấp phát trong đường chạy thường xuyên; không quét NPC/xe mỗi frame; không ghi đè task NPC liên tục.
+- Mỗi mod mới: bọc tick bằng `Perf.Wrap("TenMod", OnTick)`, xin ngân sách spawn qua `Perf.TryReserveSpawn`, cập nhật `docs/PERFORMANCE_AUDIT.md` (mức LOW/MEDIUM/HIGH/EXTREME).
+
 ## Quy ước dự án
 - Mỗi mod là một project riêng trong `mods/<TenMod>/` (DLL độc lập, cài riêng được). Thêm vào `GtaMods.sln`.
 - Code dùng chung đặt ở `shared/` (tự biên dịch vào mọi mod). Các mod liên lạc với nhau qua `ModBus` (AppDomain data) và phải chạy được khi mod kia không được cài.

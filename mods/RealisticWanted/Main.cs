@@ -7,6 +7,7 @@ using GTA;
 using GTA.Math;
 using GTA.Native;
 using GTA.UI;
+using GtaMods.Shared;
 
 namespace RealisticWanted
 {
@@ -99,7 +100,7 @@ namespace RealisticWanted
             GtaMods.Shared.ModBus.RegisterCrimeHandler(OnExternalCrime);
             _witnesses.Reported += OnReported;
 
-            Tick += OnTick;
+            Tick += GtaMods.Shared.Perf.Wrap("RealisticWanted", OnTick);
             Aborted += OnAborted;
         }
 
@@ -148,11 +149,8 @@ namespace RealisticWanted
             if (_knownUntil > 0)
             {
                 if (Game.GameTime > _knownUntil) { _knownUntil = 0; _description = null; }
-                else if (Game.GameTime >= _nextRecognizeCheck)
-                {
-                    _nextRecognizeCheck = Game.GameTime + 750;
+                else if (GtaMods.Shared.ModUtil.Every(ref _nextRecognizeCheck, 750))
                     CheckRecognition(player);
-                }
             }
         }
 
@@ -240,9 +238,12 @@ namespace RealisticWanted
 
         // ------------------------------------------------------------------ nhận diện / cắt đuôi
 
+        private int _nextDisguiseCheck;
+
         private void UpdateDisguise(Ped player)
         {
             if (_description == null) return;
+            if (!GtaMods.Shared.ModUtil.Every(ref _nextDisguiseCheck, 500)) return; // không cần kiểm tra mỗi frame
 
             bool lost = Util.StarsGreyedOut();
             bool differs = !_description.Matches(Appearance.Capture(player));
@@ -268,7 +269,7 @@ namespace RealisticWanted
             if (_description == null) return;
             if (!_description.Matches(Appearance.Capture(player))) return;
 
-            foreach (Ped cop in World.GetNearbyPeds(player, _recognizeDistance))
+            foreach (Ped cop in GtaMods.Shared.SharedScan.Peds(_recognizeDistance))
             {
                 if (cop == null || !cop.Exists() || cop.IsDead || !Util.IsCop(cop)) continue;
                 if (!Util.CanSee(cop, player)) continue;
@@ -389,7 +390,7 @@ namespace RealisticWanted
 
         // ------------------------------------------------------------------ HUD
 
-        private void DrawHud()
+        private string BuildHudText()
         {
             string text = null;
             int callIn = _witnesses.NextCallIn();
@@ -418,8 +419,21 @@ namespace RealisticWanted
                     text += $"~n~Giu ~b~{_surrenderKey}~s~ de dau hang";
             }
 
-            if (text == null) return;
-            _hud.Caption = text;
+            return text;
+        }
+
+        private string _hudText;
+        private int _nextHudBuild;
+
+        private void DrawHud()
+        {
+            // Dựng chuỗi 5 lần/giây (tránh cấp phát mỗi frame), vẽ mỗi frame
+            if (ModUtil.Every(ref _nextHudBuild, 200))
+            {
+                _hudText = BuildHudText();
+                if (_hudText != null) _hud.Caption = _hudText;
+            }
+            if (_hudText == null) return;
             _hud.Draw();
         }
 

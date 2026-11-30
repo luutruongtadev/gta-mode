@@ -71,7 +71,7 @@ namespace RealisticWanted
             if (isKill) Current.Kills++;
 
             bool copSaw = false;
-            foreach (Ped ped in World.GetNearbyPeds(player, _radius))
+            foreach (Ped ped in GtaMods.Shared.SharedScan.Peds(_radius))
             {
                 if (ped == null || !ped.Exists() || ped.IsDead || !ped.IsHuman || ped == player || ped == victim) continue;
                 if (ped.IsInGroup && player.PedGroup != null && ped.PedGroup == player.PedGroup) continue;
@@ -167,7 +167,9 @@ namespace RealisticWanted
         public int NextCallIn()
         {
             if (_witnesses.Count == 0) return -1;
-            return Math.Max(0, _witnesses.Min(w => w.CallDoneAt) - Game.GameTime);
+            int min = int.MaxValue;
+            for (int i = 0; i < _witnesses.Count; i++) if (_witnesses[i].CallDoneAt < min) min = _witnesses[i].CallDoneAt;
+            return Math.Max(0, min - Game.GameTime);
         }
 
         private void Report(bool byCop)

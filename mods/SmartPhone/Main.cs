@@ -55,6 +55,7 @@ namespace SmartPhone
 
         // Đồng bọn
         private readonly List<Ped> _crew = new List<Ped>();
+        private int _nextCrewUpdate, _nextJobHud;
 
         // Giao hàng
         private bool _jobActive;
@@ -71,7 +72,8 @@ namespace SmartPhone
             _taxiBaseFare = Settings.GetValue("Taxi", "BaseFare", 20f);
             _taxiPerKm = Settings.GetValue("Taxi", "PricePerKm", 40f);
             _crewCost = Settings.GetValue("Crew", "CostPerMember", 500);
-            _maxCrew = Settings.GetValue("Crew", "MaxMembers", 3);
+            // Không vượt giới hạn đồng đội chung của preset hiệu năng (Balanced: 2)
+            _maxCrew = Math.Min(Settings.GetValue("Crew", "MaxMembers", 2), GtaMods.Shared.Perf.MaxCrew);
 
             _phone = new NativeMenu("Dien thoai", "iFruit");
             _pool.Add(_phone);
@@ -80,7 +82,7 @@ namespace SmartPhone
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, 40f), 0.45f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
-            Tick += OnTick;
+            Tick += GtaMods.Shared.Perf.Wrap("SmartPhone", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => { PutAway(); EndTaxi(true); DismissCrew(); EndJob(null); ToggleStoreMap(false); };
         }
@@ -175,7 +177,7 @@ namespace SmartPhone
             }
 
             UpdateTaxi(player);
-            UpdateCrew();
+            if (_crew.Count > 0 && ModUtil.Every(ref _nextCrewUpdate, 500)) UpdateCrew();
             UpdateJob(player);
         }
 
@@ -204,6 +206,7 @@ namespace SmartPhone
             ModUtil.TryGetRoadNode(player.Position, out Vector3 pickup, out _);
             _taxiDriver.Task.DriveTo(_taxi, pickup, 8f, 18f, DrivingStyle.Normal);
             _taxiState = TaxiState.Coming;
+            ReportSpawned();
             Notification.Show("~y~Downtown Cab Co.~s~ Taxi dang toi don ban.");
         }
 
@@ -311,6 +314,7 @@ namespace SmartPhone
             _taxiDriver = null;
             _taxiBlip = null;
             _taxiState = TaxiState.None;
+            ReportSpawned();
         }
 
         // ------------------------------------------------------------------ đồng bọn
@@ -346,8 +350,12 @@ namespace SmartPhone
             b.Scale = 0.7f;
             b.Name = "Dong bon";
             _crew.Add(p);
+            ReportSpawned();
             Notification.Show($"~b~Dong bon~s~ dang toi ({_crew.Count}/{_maxCrew}).");
         }
+
+        private void ReportSpawned() =>
+            Perf.SetSpawned("SmartPhone", _crew.Count + (_taxiDriver != null ? 1 : 0));
 
         private void UpdateCrew()
         {
@@ -362,6 +370,7 @@ namespace SmartPhone
                         p.MarkAsNoLongerNeeded();
                     }
                     _crew.RemoveAt(i);
+                    ReportSpawned();
                 }
             }
         }
@@ -378,6 +387,7 @@ namespace SmartPhone
             }
             if (_crew.Count > 0) Notification.Show("Dong bon da giai tan.");
             _crew.Clear();
+            ReportSpawned();
         }
 
         // ------------------------------------------------------------------ xe cá nhân
@@ -438,7 +448,8 @@ namespace SmartPhone
             int left = _jobDeadline - Game.GameTime;
             if (left <= 0) { EndJob("~r~Giao hang that bai:~s~ qua gio."); return; }
 
-            _hud.Caption = $"Giao hang: ~y~{left / 60000}:{left / 1000 % 60:00}~s~ - {player.Position.DistanceTo(_jobDest) / 1000f:0.00} km";
+            if (ModUtil.Every(ref _nextJobHud, 250))
+                _hud.Caption = $"Giao hang: ~y~{left / 60000}:{left / 1000 % 60:00}~s~ - {player.Position.DistanceTo(_jobDest) / 1000f:0.00} km";
             _hud.Draw();
 
             if (player.Position.DistanceTo(_jobDest) < 12f && (player.CurrentVehicle == null || player.CurrentVehicle.Speed < 3f))

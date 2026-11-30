@@ -18,3 +18,8 @@ for proj in "$root"/mods/*/*.csproj; do
   rm -rf "$stage"
   echo "  $name.zip"
 done
+# File cấu hình chung riêng một gói (không nhét vào từng mod để tránh ghi đè bản bạn đã chỉnh)
+stage="$(mktemp -d)"; mkdir -p "$stage/scripts"
+cp "$root/config/GtaMods.ini" "$stage/scripts/"
+(cd "$stage" && zip -qr "$out/_GtaMods-config.zip" scripts); rm -rf "$stage"
+echo "  _GtaMods-config.zip"

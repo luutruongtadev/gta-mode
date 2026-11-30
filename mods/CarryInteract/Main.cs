@@ -44,7 +44,7 @@ namespace CarryInteract
             _walletMin = Settings.GetValue("Rob", "WalletMin", 20);
             _walletMax = Settings.GetValue("Rob", "WalletMax", 400);
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("CarryInteract", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => { Drop(false); SetCrouch(false); };
         }
@@ -132,6 +132,8 @@ namespace CarryInteract
             _carried.Task.PlayAnimation(CarriedDict, CarriedAnim, 8f, -1, AnimationFlags.Loop);
         }
 
+        private int _nextAnimCheck;
+
         private void TickCarry(Ped player)
         {
             if (_carried == null || !_carried.Exists()) { _carried = null; return; }
@@ -142,7 +144,9 @@ namespace CarryInteract
             Game.DisableControlThisFrame(GTA.Control.Aim);
             Game.DisableControlThisFrame(GTA.Control.Enter);
 
-            if (!ModUtil.IsPlayingAnim(player, CarrierDict, CarrierAnim) || !ModUtil.IsPlayingAnim(_carried, CarriedDict, CarriedAnim))
+            // Kiểm tra animation mỗi 300ms (chỉ phát lại khi bị ngắt, không ghi đè liên tục)
+            if (ModUtil.Every(ref _nextAnimCheck, 300) &&
+                (!ModUtil.IsPlayingAnim(player, CarrierDict, CarrierAnim) || !ModUtil.IsPlayingAnim(_carried, CarriedDict, CarriedAnim)))
                 PlayCarryAnims(player);
         }
 

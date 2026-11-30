@@ -69,7 +69,7 @@ namespace HuntingFishing
                 s.Blip.Name = s.Name;
             }
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("HuntingFishing", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) =>
             {

@@ -54,7 +54,9 @@ namespace WeaponLimit
         private string _storageName;
         private Vehicle _openVehicle;
         private Vector3 _storagePos;
-        private int _nextCheck;
+        private int _nextCheck, _nextNearCheck;
+        private Vehicle _nearTrunk;
+        private int _nearHome = -1;
 
         public Main()
         {
@@ -72,23 +74,36 @@ namespace WeaponLimit
             _pool.Add(_menu);
             _menu.Closed += (s, e) => CloseStorage();
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("WeaponLimit", OnTick);
             Aborted += (s, e) => CloseStorage();
         }
 
         // ------------------------------------------------------------------ phân loại
 
+        // Tính sẵn một lần: hash nhóm vũ khí, danh sách mọi vũ khí, và phân loại từng vũ khí (cache)
+        private static readonly uint GPistol = (uint)Game.GenerateHash("GROUP_PISTOL"), GStun = (uint)Game.GenerateHash("GROUP_STUNGUN"),
+            GMelee = (uint)Game.GenerateHash("GROUP_MELEE"), GThrown = (uint)Game.GenerateHash("GROUP_THROWN"),
+            GSmg = (uint)Game.GenerateHash("GROUP_SMG"), GRifle = (uint)Game.GenerateHash("GROUP_RIFLE"), GMg = (uint)Game.GenerateHash("GROUP_MG"),
+            GShotgun = (uint)Game.GenerateHash("GROUP_SHOTGUN"), GSniper = (uint)Game.GenerateHash("GROUP_SNIPER"), GHeavy = (uint)Game.GenerateHash("GROUP_HEAVY");
+
+        private static readonly WeaponHash[] AllWeapons = ((WeaponHash[])Enum.GetValues(typeof(WeaponHash)))
+            .Where(h => h != WeaponHash.Unarmed).Distinct().ToArray();
+
+        private static readonly Dictionary<WeaponHash, Slot> SlotCache = new Dictionary<WeaponHash, Slot>();
+
         private static Slot SlotOf(WeaponHash hash)
         {
             if (hash == WeaponHash.Unarmed) return Slot.Free;
-            uint group = Function.Call<uint>(Hash.GET_WEAPONTYPE_GROUP, (uint)hash);
-            if (group == (uint)Game.GenerateHash("GROUP_PISTOL") || group == (uint)Game.GenerateHash("GROUP_STUNGUN")) return Slot.Short;
-            if (group == (uint)Game.GenerateHash("GROUP_MELEE")) return Slot.Melee;
-            if (group == (uint)Game.GenerateHash("GROUP_THROWN")) return Slot.Thrown;
-            if (group == (uint)Game.GenerateHash("GROUP_SMG") || group == (uint)Game.GenerateHash("GROUP_RIFLE") ||
-                group == (uint)Game.GenerateHash("GROUP_MG") || group == (uint)Game.GenerateHash("GROUP_SHOTGUN") ||
-                group == (uint)Game.GenerateHash("GROUP_SNIPER") || group == (uint)Game.GenerateHash("GROUP_HEAVY")) return Slot.Long;
-            return Slot.Free; // dù, bình cứu hỏa, can xăng...
+            if (SlotCache.TryGetValue(hash, out Slot cached)) return cached;
+
+            uint g = Function.Call<uint>(Hash.GET_WEAPONTYPE_GROUP, (uint)hash);
+            Slot slot = g == GPistol || g == GStun ? Slot.Short
+                      : g == GMelee ? Slot.Melee
+                      : g == GThrown ? Slot.Thrown
+                      : g == GSmg || g == GRifle || g == GMg || g == GShotgun || g == GSniper || g == GHeavy ? Slot.Long
+                      : Slot.Free; // dù, bình cứu hỏa, can xăng...
+            SlotCache[hash] = slot;
+            return slot;
         }
 
         private static string SlotName(Slot s) =>
@@ -96,15 +111,24 @@ namespace WeaponLimit
 
         private static string WeaponName(WeaponHash h) => Game.GetLocalizedString(Weapon.GetDisplayNameFromHash(h));
 
+        private static readonly List<WeaponHash> CarriedBuffer = new List<WeaponHash>(32);
+
+        /// <summary>Vũ khí đang mang. Trả về list tái sử dụng (không giữ lại).</summary>
         private static List<WeaponHash> CarriedWeapons(Ped ped)
         {
-            var list = new List<WeaponHash>();
-            foreach (WeaponHash h in Enum.GetValues(typeof(WeaponHash)))
-                if (h != WeaponHash.Unarmed && ped.Weapons.HasWeapon(h)) list.Add(h);
-            return list.Distinct().ToList();
+            CarriedBuffer.Clear();
+            for (int i = 0; i < AllWeapons.Length; i++)
+                if (ped.Weapons.HasWeapon(AllWeapons[i])) CarriedBuffer.Add(AllWeapons[i]);
+            return CarriedBuffer;
         }
 
-        private int CountIn(Ped ped, Slot slot) => CarriedWeapons(ped).Count(h => SlotOf(h) == slot);
+        private int CountIn(Ped ped, Slot slot)
+        {
+            int n = 0;
+            List<WeaponHash> carried = CarriedWeapons(ped);
+            for (int i = 0; i < carried.Count; i++) if (SlotOf(carried[i]) == slot) n++;
+            return n;
+        }
 
         // ------------------------------------------------------------------ dữ liệu kho
 
@@ -155,31 +179,34 @@ namespace WeaponLimit
                 return;
             }
 
-            if (!player.IsInVehicle())
+            // Tìm cốp xe / tủ ở nhà mỗi 200ms (không phải mỗi frame); phím E vẫn kiểm tra mỗi frame
+            if (ModUtil.Every(ref _nextNearCheck, 200))
             {
-                Vehicle trunkCar = VehicleWithTrunkNear(player);
-                if (trunkCar != null)
+                _nearTrunk = null;
+                _nearHome = -1;
+                if (!player.IsInVehicle())
                 {
-                    ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de mo cop xe");
-                    if (Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(trunkCar);
-                }
-                else
-                {
-                    var home = Homes.FirstOrDefault(h => h.Pos.DistanceTo(player.Position) < 2.5f);
-                    if (home.Name != null)
-                    {
-                        ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de mo tu vu khi");
-                        if (Game.IsControlJustPressed(GTA.Control.Context)) OpenStorage(HomeKey(), home.Name, home.Pos, null);
-                    }
+                    _nearTrunk = VehicleWithTrunkNear(player);
+                    if (_nearTrunk == null)
+                        for (int i = 0; i < Homes.Length; i++)
+                            if (Homes[i].Pos.DistanceTo(player.Position) < 2.5f) { _nearHome = i; break; }
                 }
             }
 
-            // Không can thiệp khi đang làm nhiệm vụ (nhiệm vụ có thể phát vũ khí bắt buộc)
-            if (Game.GameTime >= _nextCheck && !ModUtil.IsOnMission())
+            if (_nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle())
             {
-                _nextCheck = Game.GameTime + 500;
-                EnforceLimits(player);
+                ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de mo cop xe");
+                if (Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(_nearTrunk);
             }
+            else if (_nearHome >= 0 && !player.IsInVehicle())
+            {
+                ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de mo tu vu khi");
+                if (Game.IsControlJustPressed(GTA.Control.Context)) OpenStorage(HomeKey(), Homes[_nearHome].Name, Homes[_nearHome].Pos, null);
+            }
+
+            // Không can thiệp khi đang làm nhiệm vụ / cutscene (nhiệm vụ có thể phát vũ khí bắt buộc)
+            if (ModUtil.Every(ref _nextCheck, 1500) && !ModUtil.ShouldPause())
+                EnforceLimits(player);
         }
 
         private static Vehicle VehicleWithTrunkNear(Ped player)
@@ -201,11 +228,16 @@ namespace WeaponLimit
 
         private void EnforceLimits(Ped player)
         {
+            // Một lần quét vũ khí cho mọi loại; chỉ cấp phát khi thực sự vượt giới hạn (hiếm)
+            List<WeaponHash> carried = CarriedWeapons(player);
             foreach (var kv in _limits)
             {
                 Slot slot = kv.Key;
-                List<WeaponHash> inSlot = CarriedWeapons(player).Where(h => SlotOf(h) == slot).ToList();
-                if (inSlot.Count <= kv.Value) continue;
+                int count = 0;
+                for (int i = 0; i < carried.Count; i++) if (SlotOf(carried[i]) == slot) count++;
+                if (count <= kv.Value) continue;
+
+                List<WeaponHash> inSlot = carried.Where(h => SlotOf(h) == slot).ToList();
 
                 // Giữ lại vũ khí đang cầm, cất bớt những cái khác
                 WeaponHash current = player.Weapons.Current.Hash;

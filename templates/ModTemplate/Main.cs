@@ -2,6 +2,7 @@ using System;
 using System.Windows.Forms;
 using GTA;
 using GTA.UI;
+using GtaMods.Shared;
 
 namespace ModTemplate
 {
@@ -12,21 +13,29 @@ namespace ModTemplate
     {
         private readonly Keys _toggleKey;
         private bool _enabled;
+        private int _nextUpdate;
 
         public Main()
         {
             // Đọc scripts/ModTemplate.ini (nếu có)
             _toggleKey = Settings.GetValue("General", "ToggleKey", Keys.F9);
 
-            Tick += OnTick;
+            // Bọc tick: đo thời gian xử lý, bắt lỗi, bật/tắt qua GtaMods.ini [Modules]
+            Tick += Perf.Wrap("ModTemplate", OnTick);
             KeyDown += OnKeyDown;
             Aborted += OnAborted;
         }
 
         private void OnTick(object sender, EventArgs e)
         {
-            if (!_enabled) return;
-            // Logic chạy mỗi frame đặt ở đây.
+            if (!_enabled || ModUtil.ShouldPause()) return;
+
+            // Chỉ đặt ở đây thứ cần phản hồi tức thời (phím, vẽ HUD).
+            // Logic còn lại chạy theo chu kỳ, tự giãn ra khi game chịu tải:
+            if (ModUtil.Every(ref _nextUpdate, 500))
+            {
+                // Dùng SharedScan.Peds(bán kính) thay vì World.GetNearbyPeds; không dùng LINQ ở đây.
+            }
         }
 
         private void OnKeyDown(object sender, KeyEventArgs e)

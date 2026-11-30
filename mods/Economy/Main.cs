@@ -69,7 +69,7 @@ namespace Economy
             BuildAtmMenu();
             ModBus.RegisterBank(() => _bank);
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("Economy", OnTick);
             Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };
         }
 
@@ -158,10 +158,17 @@ namespace Economy
             Notification.Show($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
         }
 
-        private Prop NearbyAtm(Ped player)
+        private static readonly Model[] AtmModelList = AtmModels.Select(m => new Model(m)).ToArray(); // tạo một lần
+        private bool _nearAtm;
+        private int _hudBank = int.MinValue;
+        private int _nextAtmCheck, _nextSlowUpdate;
+
+        private bool NearbyAtm(Ped player)
         {
-            Model[] models = AtmModels.Select(m => new Model(m)).ToArray();
-            return World.GetNearbyProps(player.Position, 1.6f, models).FirstOrDefault();
+            // Quét prop ATM mỗi 250ms thay vì mỗi frame
+            if (ModUtil.Every(ref _nextAtmCheck, 250))
+                _nearAtm = !player.IsInVehicle() && World.GetNearbyProps(player.Position, 1.6f, AtmModelList).Length > 0;
+            return _nearAtm;
         }
 
         // ------------------------------------------------------------------ vòng lặp
@@ -179,21 +186,25 @@ namespace Economy
 
             _pool.Process();
 
-            if (!player.IsInVehicle() && !_atmMenu.Visible && NearbyAtm(player) != null)
+            bool atm = NearbyAtm(player);
+            if (!_atmMenu.Visible && atm)
             {
                 ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de dung ATM");
                 if (Game.IsControlJustPressed(GTA.Control.Context)) _atmMenu.Visible = true;
             }
-            if (_atmMenu.Visible && NearbyAtm(player) == null) _atmMenu.Visible = false;
+            if (_atmMenu.Visible && !atm) _atmMenu.Visible = false;
 
             HandleDeath(player);
-            HandleDroppedBag(player);
-            HandleNewDay();
-            HandleMuggers(player);
+            if (ModUtil.Every(ref _nextSlowUpdate, 250))
+            {
+                HandleDroppedBag(player);
+                HandleNewDay();
+                if (!ModUtil.ShouldPause() && Perf.AmbientAllowed) HandleMuggers(player);
+            }
 
             if (_showBankHud && !Function.Call<bool>(Hash.IS_HUD_HIDDEN))
             {
-                _hud.Caption = $"NH ${_bank:N0}";
+                if (_bank != _hudBank) { _hudBank = _bank; _hud.Caption = $"NH ${_bank:N0}"; } // chỉ dựng chuỗi khi số dư đổi
                 _hud.Draw();
             }
         }
@@ -282,6 +293,7 @@ namespace Economy
             Vector3 pos = ModUtil.RandomGroundPoint(player.Position, 25f, 35f);
             if (pos == Vector3.Zero) return;
             string[] models = { "a_m_y_methhead_01", "g_m_y_mexgoon_01", "g_m_y_ballaorig_01" };
+            if (!Perf.TryReserveSpawn(1)) return;
             Ped mugger = ModUtil.SpawnPed(models[ModUtil.Rng.Next(models.Length)], pos);
             if (mugger == null) return;
 

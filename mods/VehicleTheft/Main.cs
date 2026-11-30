@@ -35,6 +35,7 @@ namespace VehicleTheft
         private int _hotwireStart, _hotwireDuration;
         private Vehicle _lastVehicle;
         private int _nextScan;
+        private Vehicle _near;
         private readonly TextElement _hud;
 
         public Main()
@@ -49,7 +50,7 @@ namespace VehicleTheft
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
             ModBus.SetFlag("VehicleTheft", true);
-            Tick += OnTick;
+            Tick += Perf.Wrap("VehicleTheft", OnTick);
             KeyDown += OnKeyDown;
             Aborted += (s, e) => ModBus.SetFlag("VehicleTheft", false);
         }
@@ -101,7 +102,7 @@ namespace VehicleTheft
         private void OnTick(object sender, EventArgs e)
         {
             Ped player = ModUtil.PlayerPed;
-            if (player.IsDead || ModUtil.IsOnMission()) { CancelHotwire(); return; }
+            if (player.IsDead || ModUtil.ShouldPause()) { CancelHotwire(); return; }
 
             Vehicle current = player.CurrentVehicle;
             if (current != _lastVehicle)
@@ -114,13 +115,13 @@ namespace VehicleTheft
             if (_hotwireCar != null) { UpdateHotwire(player); return; }
             if (current != null) return;
 
-            if (Game.GameTime >= _nextScan)
+            if (ModUtil.Every(ref _nextScan, 250))
             {
-                _nextScan = Game.GameTime + 250;
                 DecideNearbyCars(player);
+                _near = World.GetClosestVehicle(player.Position, 3.5f);   // cache 250ms thay vì mỗi frame
             }
 
-            Vehicle near = World.GetClosestVehicle(player.Position, 3.5f);
+            Vehicle near = _near != null && _near.Exists() ? _near : null;
             CarState st = near != null ? StateOf(near) : null;
             if (st != null && st.LockedByUs && near.LockStatus == VehicleLockStatus.CannotEnter)
                 ModUtil.HelpText($"Xe bi khoa.~n~~b~{_smashKey}~s~: dap kinh (on ao)~n~~b~{_pickKey}~s~: cay khoa (yen lang)");
@@ -130,7 +131,7 @@ namespace VehicleTheft
 
         private void DecideNearbyCars(Ped player)
         {
-            foreach (Vehicle v in World.GetNearbyVehicles(player, 6f))
+            foreach (Vehicle v in SharedScan.Vehicles(6f))
             {
                 if (_cars.ContainsKey(v.Handle) || !Eligible(v)) continue;
                 bool parked = v.Driver == null && !v.IsEngineRunning && v.PassengerCount == 0;

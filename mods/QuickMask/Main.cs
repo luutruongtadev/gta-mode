@@ -38,7 +38,7 @@ namespace QuickMask
             _warnSeconds = Settings.GetValue("Police", "SecondsToComply", 6);
             _data = ScriptSettings.Load(Path.Combine(BaseDirectory, "QuickMask.data.ini"));
 
-            Tick += OnTick;
+            Tick += GtaMods.Shared.Perf.Wrap("QuickMask", OnTick);
             KeyDown += OnKeyDown;
         }
 

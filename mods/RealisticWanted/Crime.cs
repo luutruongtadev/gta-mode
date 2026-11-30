@@ -70,11 +70,11 @@ namespace RealisticWanted
                 Function.Call<bool>(Hash.IS_PED_TRYING_TO_ENTER_A_LOCKED_VEHICLE, player))
                 Raise(CrimeType.VehicleTheft, player.Position, null, 5000);
 
-            if (now < _nextScan) return;
-            _nextScan = now + 200;
+            if (!GtaMods.Shared.ModUtil.Every(ref _nextScan, 250)) return;
 
             Vehicle myVeh = player.CurrentVehicle ?? player.LastVehicle;
-            foreach (Ped ped in World.GetNearbyPeds(player, 80f))
+            // Quét dùng chung với các mod khác (SharedScan), bán kính co lại khi game chịu tải
+            foreach (Ped ped in GtaMods.Shared.SharedScan.Peds(GtaMods.Shared.Perf.Radius(80f)))
             {
                 if (ped == null || !ped.Exists() || ped == player || !ped.IsHuman) continue;
                 bool cop = Util.IsCop(ped);

@@ -73,22 +73,28 @@ namespace HuntingFishing
 
         // ------------------------------------------------------------------ lột da
 
+        // Cache: tìm xác thú mỗi 250ms; mỗi frame chỉ hiện gợi ý & bắt phím
+        private Ped _carcass;
+        private Species _carcassSpecies;
+        private int _carcassQuality;
+        private string _carcassHelp;
+        private int _nextSearch, _nextCalledUpdate;
+
         public void Update()
         {
-            UpdateCalled();
+            if (_called.Count > 0 && ModUtil.Every(ref _nextCalledUpdate, 500)) UpdateCalled();
 
             Ped player = ModUtil.PlayerPed;
-            if (player.IsInVehicle() || player.IsDead) return;
+            if (player.IsInVehicle() || player.IsDead) { _carcass = null; return; }
 
-            Ped carcass = World.GetNearbyPeds(player, 2.5f)
-                .FirstOrDefault(p => p.Exists() && p.IsDead && !p.IsHuman && !_skinned.Contains(p.Handle) && Table.ContainsKey(ModelName(p)));
-            if (carcass == null) return;
+            if (ModUtil.Every(ref _nextSearch, 250)) FindCarcass(player);
+            if (_carcass == null || !_carcass.Exists()) return;
 
-            Species sp = Table[ModelName(carcass)];
-            bool byPlayer = KilledByPlayer(carcass, out bool roadkill);
-            int quality = byPlayer ? Quality(carcass, roadkill) : 1;
+            Ped carcass = _carcass;
+            Species sp = _carcassSpecies;
+            int quality = _carcassQuality;
 
-            ModUtil.HelpText($"Nhan ~INPUT_CONTEXT~ de lot da {sp.Name} (chat luong: {QualityNames[quality]}~s~)");
+            ModUtil.HelpText(_carcassHelp);
             if (!Game.IsControlJustPressed(GTA.Control.Context)) return;
 
             if (_inv.Full) { Notification.Show($"~r~Tui da day ({_inv.Max} mon).~s~ Hay ban bot."); return; }
@@ -98,7 +104,9 @@ namespace HuntingFishing
 
             if (!Skin(player, carcass, hasKnife ? 3000 : 6000)) return;
 
+            if (_skinned.Count > 500) _skinned.Clear();   // giới hạn bộ nhớ
             _skinned.Add(carcass.Handle);
+            _carcass = null;
             var items = new List<Item>();
             int meat = quality == 0 ? sp.Meat / 2 : sp.Meat;
             items.Add(new Item { Kind = ItemKind.Meat, Name = $"Thit {sp.Name}", Value = meat });
@@ -113,14 +121,44 @@ namespace HuntingFishing
             carcass.Delete();
         }
 
+        private void FindCarcass(Ped player)
+        {
+            Ped found = null;
+            Vector3 pos = player.Position;
+            foreach (Ped p in SharedScan.Peds(2.5f))
+            {
+                if (!p.Exists() || !p.IsDead || p.IsHuman || _skinned.Contains(p.Handle)) continue;
+                if (!ModelKeys.ContainsKey(p.Model.Hash) || p.Position.DistanceTo(pos) > 2.5f) continue;
+                found = p;
+                break;
+            }
+            if (found == _carcass) return;
+            _carcass = found;
+            if (found == null) return;
+
+            _carcassSpecies = Table[ModelName(found)];
+            bool byPlayer = KilledByPlayer(found, out bool roadkill);
+            _carcassQuality = byPlayer ? Quality(found, roadkill) : 1;
+            _carcassHelp = $"Nhan ~INPUT_CONTEXT~ de lot da {_carcassSpecies.Name} (chat luong: {QualityNames[_carcassQuality]}~s~)";
+        }
+
         private static string StripColor(string s) => s.Length > 3 && s[0] == '~' ? s.Substring(3) : s;
 
-        private static string ModelName(Ped p)
+        private static Dictionary<int, string> _modelKeys;
+
+        /// <summary>hash model -> tên model, tính một lần.</summary>
+        private static Dictionary<int, string> ModelKeys
         {
-            int h = p.Model.Hash;
-            foreach (string key in Table.Keys) if (Game.GenerateHash(key) == h) return key;
-            return "";
+            get
+            {
+                if (_modelKeys != null) return _modelKeys;
+                _modelKeys = new Dictionary<int, string>();
+                foreach (string key in Table.Keys) _modelKeys[Game.GenerateHash(key)] = key;
+                return _modelKeys;
+            }
         }
+
+        private static string ModelName(Ped p) => ModelKeys.TryGetValue(p.Model.Hash, out string k) ? k : "";
 
         private static bool KilledByPlayer(Ped carcass, out bool roadkill)
         {
@@ -220,6 +258,7 @@ namespace HuntingFishing
             blip.Scale = 0.6f;
             blip.Name = "Dau vet thu";
             _called.Add((animal, blip, Game.GameTime + 20_000, own));
+            ReportOwnSpawned();
 
             ModUtil.Speak(player, "GENERIC_HI");
             Notification.Show(ModBus.WildAnimalsInstalled
@@ -258,8 +297,16 @@ namespace HuntingFishing
                         if (far && !c.ped.IsOnScreen) c.ped.Delete(); else c.ped.MarkAsNoLongerNeeded();
                     }
                     _called.RemoveAt(i);
+                    ReportOwnSpawned();
                 }
             }
+        }
+
+        private void ReportOwnSpawned()
+        {
+            int n = 0;
+            for (int i = 0; i < _called.Count; i++) if (_called[i].own) n++;
+            Perf.SetSpawned("HuntingFishing", n);
         }
 
         public void Cleanup()

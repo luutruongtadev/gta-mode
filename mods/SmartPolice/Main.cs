@@ -26,6 +26,7 @@ namespace SmartPolice
             public Prop Spikes;
             public Vector3 Position;
             public readonly HashSet<int> Engaged = new HashSet<int>();
+            public readonly List<Ped> Cops = new List<Ped>();
         }
 
         private static readonly string[] CountyZones =
@@ -49,7 +50,7 @@ namespace SmartPolice
             _tireShotChance = Settings.GetValue("Tactics", "TireShotChance", 30);
             _dispatch = Settings.GetValue("Tactics", "DispatchRadio", true);
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("SmartPolice", OnTick);
             Aborted += (s, e) => ClearRoadblocks(true);
         }
 
@@ -59,7 +60,7 @@ namespace SmartPolice
             int stars = Game.Player.WantedLevel;
             int now = Game.GameTime;
 
-            if (player.IsDead || stars == 0)
+            if (player.IsDead || stars == 0 || ModUtil.ShouldPause())
             {
                 if (_roadblocks.Count > 0) ClearRoadblocks(false);
                 _lastStars = 0;
@@ -82,19 +83,18 @@ namespace SmartPolice
                 CreateRoadblock(ahead, player.Position, stars);
             }
 
-            UpdateRoadblocks(player);
-
-            if (now >= _nextTireCheck)
+            if (_roadblocks.Count > 0)
             {
-                _nextTireCheck = now + 3000;
+                CheckSpikes(veh);                                       // mỗi frame: xe chạy nhanh có thể vượt qua dải đinh trong vài frame
+                if (ModUtil.Every(ref _nextRoadblockUpdate, 200)) UpdateRoadblocks(player);
+            }
+
+            if (ModUtil.Every(ref _nextTireCheck, 3000))
+            {
                 if (veh != null && stars >= 2) TryShootTires(player, veh);
                 HeliSpotlights(player);
             }
-            if (now >= _nextTune)
-            {
-                _nextTune = now + 2000;
-                TuneCops(player, stars);
-            }
+            if (ModUtil.Every(ref _nextTune, 2000)) TuneCops(player, stars);
         }
 
         // ------------------------------------------------------------------ bộ đàm
@@ -115,11 +115,14 @@ namespace SmartPolice
 
         private void CreateRoadblock(Vector3 around, Vector3 approachFrom, int stars)
         {
-            if (_roadblocks.Count >= 3) return;
+            // Giới hạn theo preset: High 2 chốt, còn lại 1 chốt; không lập chốt khi game quá tải
+            if (_roadblocks.Count >= (Perf.Preset == PerfPreset.High ? 2 : 1) || Perf.Level == LoadLevel.Critical) return;
+            int copsPerCar = Perf.Preset == PerfPreset.High ? 2 : 1;
+            if (!Perf.TryReserveSpawn(copsPerCar * 2)) return;
             if (!ModUtil.TryGetRoadNode(around, out Vector3 node, out _)) return;
             if (node.DistanceTo(approachFrom) < 90f) return;                 // quá gần, kịp nhìn thấy lúc xuất hiện
             if (GameplayCamera.Position.DistanceTo(node) < 70f) return;
-            if (_roadblocks.Any(r => r.Position.DistanceTo(node) < 80f)) return;
+            for (int i = 0; i < _roadblocks.Count; i++) if (_roadblocks[i].Position.DistanceTo(node) < 80f) return;
 
             bool county = CountyZones.Contains(ModUtil.ZoneAt(node));
             string carModel = stars >= 4 ? "fbi2" : county ? "sheriff" : (ModUtil.Rng.Next(2) == 0 ? "police" : "police2");
@@ -143,7 +146,7 @@ namespace SmartPolice
                 car.IsPersistent = true;
                 rb.Entities.Add(car);
 
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < copsPerCar; i++)
                 {
                     Vector3 copPos = carPos + dir * 3f + right * (i == 0 ? -1f : 1f);
                     Ped cop = ModUtil.SpawnPed(copModel, copPos, (-dir).ToHeading());
@@ -153,6 +156,7 @@ namespace SmartPolice
                     cop.Weapons.Give(gun, 300, true, true);
                     cop.Task.GuardCurrentPosition();
                     rb.Entities.Add(cop);
+                    rb.Cops.Add(cop);
                 }
             }
 
@@ -170,6 +174,7 @@ namespace SmartPolice
             }
 
             if (rb.Entities.Count > 0) _roadblocks.Add(rb);
+            ReportSpawned();
         }
 
         private void SetupCordon(Vector3 lastKnown, int stars)
@@ -183,23 +188,46 @@ namespace SmartPolice
             if (_dispatch) Notification.Show("~b~[Dieu phoi]~s~ Mat dau nghi pham. Phong toa khu vuc xung quanh!");
         }
 
+        private static readonly int[] Wheels = { 0, 1, 4, 5 };
+        private int _nextRoadblockUpdate;
+
+        private void ReportSpawned()
+        {
+            int n = 0;
+            for (int i = 0; i < _roadblocks.Count; i++)
+                for (int c = 0; c < _roadblocks[i].Cops.Count; c++)
+                    if (_roadblocks[i].Cops[c].Exists()) n++;
+            Perf.SetSpawned("SmartPolice", n);
+        }
+
         private void UpdateRoadblocks(Ped player)
         {
-            Vehicle veh = player.CurrentVehicle;
             for (int i = _roadblocks.Count - 1; i >= 0; i--)
             {
                 Roadblock rb = _roadblocks[i];
                 float dist = rb.Position.DistanceTo(player.Position);
 
-                if (dist > 350f) { DeleteRoadblock(rb, true); _roadblocks.RemoveAt(i); continue; }
+                if (dist > 350f) { DeleteRoadblock(rb, true); _roadblocks.RemoveAt(i); ReportSpawned(); continue; }
 
+                // Chỉ ra lệnh chiến đấu MỘT lần cho mỗi cảnh sát (không ghi đè task liên tục)
                 if (dist < 70f)
-                    foreach (Ped cop in rb.Entities.OfType<Ped>().Where(ModUtil.IsAlive))
-                        if (rb.Engaged.Add(cop.Handle)) cop.Task.FightAgainst(player);
+                    for (int c = 0; c < rb.Cops.Count; c++)
+                    {
+                        Ped cop = rb.Cops[c];
+                        if (ModUtil.IsAlive(cop) && rb.Engaged.Add(cop.Handle)) cop.Task.FightAgainst(player);
+                    }
+            }
+        }
 
-                if (rb.Spikes != null && rb.Spikes.Exists() && veh != null && veh.Position.DistanceTo(rb.Spikes.Position) < 3f)
+        private void CheckSpikes(Vehicle veh)
+        {
+            if (veh == null) return;
+            for (int i = 0; i < _roadblocks.Count; i++)
+            {
+                Roadblock rb = _roadblocks[i];
+                if (rb.Spikes != null && rb.Spikes.Exists() && veh.Position.DistanceTo(rb.Spikes.Position) < 3f)
                 {
-                    foreach (int wheel in new[] { 0, 1, 4, 5 })
+                    foreach (int wheel in Wheels)
                         Function.Call(Hash.SET_VEHICLE_TYRE_BURST, veh, wheel, true, 1000f);
                     rb.Spikes.Delete();
                     rb.Spikes = null;
@@ -222,14 +250,16 @@ namespace SmartPolice
         {
             foreach (Roadblock rb in _roadblocks) DeleteRoadblock(rb, hard);
             _roadblocks.Clear();
+            Perf.SetSpawned("SmartPolice", 0);
         }
 
         // ------------------------------------------------------------------ chiến thuật
 
         private void TryShootTires(Ped player, Vehicle veh)
         {
-            bool copShooting = World.GetNearbyPeds(player, 35f)
-                .Any(c => ModUtil.IsAlive(c) && ModUtil.IsCop(c) && !c.IsInVehicle() && ModUtil.CanSee(c, veh));
+            bool copShooting = false;
+            foreach (Ped c in SharedScan.Peds(35f))
+                if (ModUtil.IsAlive(c) && ModUtil.IsCop(c) && !c.IsInVehicle() && ModUtil.CanSee(c, veh)) { copShooting = true; break; }
             if (!copShooting || ModUtil.Rng.Next(100) >= _tireShotChance) return;
 
             int[] wheels = { 0, 1, 4, 5 };
@@ -241,13 +271,13 @@ namespace SmartPolice
         {
             if (!ModUtil.IsNight()) return;
             int polmav = Game.GenerateHash("polmav");
-            foreach (Vehicle heli in World.GetNearbyVehicles(player, 250f).Where(v => v.Model.Hash == polmav))
-                Function.Call(Hash.SET_VEHICLE_SEARCHLIGHT, heli, true, true);
+            foreach (Vehicle heli in SharedScan.Vehicles(Perf.Radius(200f)))
+                if (heli.Exists() && heli.Model.Hash == polmav) Function.Call(Hash.SET_VEHICLE_SEARCHLIGHT, heli, true, true);
         }
 
         private void TuneCops(Ped player, int stars)
         {
-            foreach (Ped cop in World.GetNearbyPeds(player, 90f))
+            foreach (Ped cop in SharedScan.Peds(Perf.Radius(90f)))
             {
                 if (!ModUtil.IsAlive(cop) || !ModUtil.IsCop(cop)) continue;
                 cop.Accuracy = stars <= 1 ? 20 : Math.Min(70, 25 + stars * 9);

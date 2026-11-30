@@ -29,6 +29,7 @@ namespace WildAnimals
             public bool Hostile;      // có tấn công không
             public bool Attacking;
             public Blip Blip;
+            public int NextUpdate;    // LOD: thú gần cập nhật thường xuyên, thú xa thưa hơn
         }
 
         private static readonly Dictionary<string, Biome> Zones = new Dictionary<string, Biome>
@@ -50,7 +51,7 @@ namespace WildAnimals
         private readonly bool _sharks, _strayDogs, _blips;
 
         private readonly List<Animal> _animals = new List<Animal>();
-        private int _nextSpawnTry, _nextSharkTry;
+        private int _nextSpawnTry, _nextSharkTry, _nextUpdate;
         private RelationshipGroup _wildGroup;
 
         public Main()
@@ -68,28 +69,21 @@ namespace WildAnimals
             // Cho mod khác (HuntingFishing - còi gọi thú) nhờ sinh thú
             ModBus.RegisterAnimalSpawner(SpawnRequested);
 
-            Tick += OnTick;
+            Tick += Perf.Wrap("WildAnimals", OnTick);
             Aborted += (s, e) => { ModBus.Unregister("animal"); DespawnAll(); };
         }
 
         private void OnTick(object sender, EventArgs e)
         {
             Ped player = ModUtil.PlayerPed;
-            if (player.IsDead || ModUtil.IsOnMission()) { if (_animals.Count > 0) DespawnAll(); return; }
+            if (player.IsDead || ModUtil.ShouldPause()) { if (_animals.Count > 0) DespawnAll(); return; }
 
-            int now = Game.GameTime;
-            UpdateAnimals(player);
+            if (_animals.Count > 0 && ModUtil.Every(ref _nextUpdate, 150)) UpdateAnimals(player);
 
-            if (now >= _nextSpawnTry)
-            {
-                _nextSpawnTry = now + _spawnIntervalMs / (ModUtil.IsNight() ? 2 : 1);
-                TrySpawnLand(player);
-            }
-            if (_sharks && now >= _nextSharkTry)
-            {
-                _nextSharkTry = now + 20_000;
-                TrySpawnShark(player);
-            }
+            // Spawn môi trường: chỉ khi game không quá tải và còn ngân sách entity chung
+            if (!Perf.AmbientAllowed) return;
+            if (ModUtil.Every(ref _nextSpawnTry, _spawnIntervalMs / (ModUtil.IsNight() ? 2 : 1))) TrySpawnLand(player);
+            if (_sharks && ModUtil.Every(ref _nextSharkTry, 20_000)) TrySpawnShark(player);
         }
 
         // ------------------------------------------------------------------ sinh thú
@@ -146,6 +140,7 @@ namespace WildAnimals
                 if (GameplayCamera.Position.DistanceTo(pos) < 50f) return;
 
                 int count = o.pack > 1 ? ModUtil.Rng.Next(2, o.pack + 1) : 1;
+                if (!Perf.TryReserveSpawn(count)) return;                 // hết ngân sách entity chung
                 for (int i = 0; i < count && AliveCount < _maxAnimals + 2; i++)
                     Spawn(o.model, pos + new Vector3(i * 1.5f, i, 0), o.aggro, o.hostile);
 
@@ -180,6 +175,7 @@ namespace WildAnimals
             }
             else ped.Task.WanderAround();
             _animals.Add(new Animal { Ped = ped, Kind = model, AggroRange = aggro, Hostile = hostile });
+            Perf.SetSpawned("WildAnimals", _animals.Count);
             return ped;
         }
 
@@ -196,6 +192,7 @@ namespace WildAnimals
             double angle = ModUtil.Rng.NextDouble() * Math.PI * 2;
             var pos = new Vector3(p.X + (float)Math.Cos(angle) * 40f, p.Y + (float)Math.Sin(angle) * 40f, p.Z - 3f);
             string model = ModUtil.Rng.Next(2) == 0 ? "a_c_sharktiger" : "a_c_sharkhammer";
+            if (!Perf.TryReserveSpawn(1)) return;
             Spawn(model, pos, 60f, true);
             Notification.Show("~r~Co vay ca map gan ban!");
         }
@@ -204,12 +201,17 @@ namespace WildAnimals
 
         private void UpdateAnimals(Ped player)
         {
+            int now = Game.GameTime;
+            Vector3 playerPos = player.Position;
             for (int i = _animals.Count - 1; i >= 0; i--)
             {
                 Animal a = _animals[i];
+                if (now < a.NextUpdate) continue;
                 if (a.Ped == null || !a.Ped.Exists()) { Remove(i, false); continue; }
 
-                float dist = a.Ped.Position.DistanceTo(player.Position);
+                float dist = a.Ped.Position.DistanceTo(playerPos);
+                // Simulation LOD: 0-25m mỗi 150ms, 25-75m mỗi 750ms, xa hơn mỗi 2.5s
+                a.NextUpdate = now + Perf.Interval(dist < 25f ? 150 : dist < 75f ? 750 : 2500);
                 // Xác thú giữ lại lâu hơn để kịp tới lột da (HuntingFishing), kể cả khi bắn tỉa từ xa
                 if ((!a.Ped.IsDead && dist > 180f) || (a.Ped.IsDead && dist > 300f)) { Remove(i, true); continue; }
                 if (a.Ped.IsDead) { if (a.Blip != null && a.Blip.Exists()) a.Blip.Delete(); continue; }
@@ -242,7 +244,19 @@ namespace WildAnimals
             }
         }
 
-        private int AliveCount => _animals.Count(a => a.Ped != null && a.Ped.Exists() && !a.Ped.IsDead);
+        private int AliveCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < _animals.Count; i++)
+                {
+                    Ped p = _animals[i].Ped;
+                    if (p != null && p.Exists() && !p.IsDead) n++;
+                }
+                return n;
+            }
+        }
 
         private void Remove(int i, bool delete)
         {
@@ -254,6 +268,7 @@ namespace WildAnimals
                 else a.Ped.MarkAsNoLongerNeeded();
             }
             _animals.RemoveAt(i);
+            Perf.SetSpawned("WildAnimals", _animals.Count);
         }
 
         private void DespawnAll()
