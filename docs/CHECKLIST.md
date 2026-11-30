@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|
 | 1 | Core Framework | 5 | 5 | 0 | 10 |
 | 2 | NPC AI | 2 | 2 | 6 | 10 |
-| 3 | Police AI | 6 | 4 | 5 | 15 |
+| 3 | Police AI | 10 | 2 | 3 | 15 |
 | 4 | Vehicle System | 1 | 1 | 18 | 20 |
 | 5 | Combat System | 6 | 1 | 8 | 15 |
 | 6 | Life Simulation | 0 | 0 | 10 | 10 |
@@ -23,7 +23,7 @@
 | 13 | Companion | 0 | 2 | 6 | 8 |
 | 14 | Phone | 3 | 2 | 0 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **41** | **25** | **86** | **152** |
+| | **Tổng** | **45** | **23** | **84** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -64,10 +64,10 @@
 | Cảnh sát đến hiện trường có độ trễ | 🟢 | 🟨 | Độ trễ ở khâu báo án; chưa có độ trễ riêng khi cảnh sát tới |
 | Truy nã dựa trên hành vi bị phát hiện | 🟡 | ✅ | RealisticWanted |
 | Nhận diện khuôn mặt và trang phục | 🟡 | ✅ | RealisticWanted + QuickMask |
-| Nhận diện phương tiện và biển số | 🟡 | 🟨 | Nhận diện theo chiếc xe; chưa theo biển số |
-| Camera an ninh giả lập | 🟡 | ⬜ | |
-| Hồ sơ truy nã dài hạn | 🟢 | 🟨 | Nhớ mặt 5 phút; chưa lưu hồ sơ qua các lần chơi |
-| Truy nã 6 sao tùy chỉnh | 🟡 | ⬜ | |
+| Nhận diện phương tiện và biển số | 🟡 | ✅ | RealisticWanted: hồ sơ lưu mẫu xe + biển số |
+| Camera an ninh giả lập | 🟡 | ✅ | RealisticWanted: camera thật trong map + cửa hàng / ngân hàng, xem băng sau 45-90s |
+| Hồ sơ truy nã dài hạn | 🟢 | ✅ | RealisticWanted: vùng đỏ, 1-10 ngày trong game, lưu theo nhân vật |
+| Truy nã 6 sao tùy chỉnh | 🟡 | ✅ | RealisticWanted: quân đội (trong ngân sách NPC) |
 | Cảnh sát tìm kiếm vị trí cuối cùng | 🔴 | ✅ | SmartPolice (phong tỏa quanh vị trí cuối – bản giản lược) |
 | Đầu hàng và bắt giữ | 🟡 | ✅ | RealisticWanted (giữ H) |
 | Cảnh sát tuần tra theo khu vực | 🟡 | ⬜ | |

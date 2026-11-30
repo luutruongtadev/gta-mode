@@ -14,7 +14,7 @@ Directory.Build.targets         sau build: copy DLL + .ini vào dist/ và GTA V\
 Directory.Build.user.props.example   mẫu cấu hình đường dẫn GTA V (cá nhân)
 mods/
   HelloWorld/                   mod mẫu: F5 spawn xe, F6 bất tử, F7 hồi máu + xoá truy nã
-  RealisticWanted/              hệ thống truy nã kiểu "thực tế" (nhân chứng, nhận diện, đầu hàng)
+  RealisticWanted/              hệ thống truy nã kiểu "thực tế" (nhân chứng, hồ sơ + vùng đỏ, camera, 6 sao, đầu hàng)
   Trainer/                      menu trainer (LemonUI), mở bằng F3
   StoreRobbery/                 cướp cửa hàng thực tế
   LivelyNPC/                    NPC sống động (xúm xem, quay phim, road rage...)
@@ -102,7 +102,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Mod | File cần copy | Phím |
 |---|---|---|
 | Trainer | `Trainer.dll`, `Trainer.ini`, `LemonUI.SHVDN3.dll` | F3 |
-| RealisticWanted | `RealisticWanted.dll`, `RealisticWanted.ini` | H (đầu hàng) |
+| RealisticWanted | `RealisticWanted.dll`, `RealisticWanted.ini`, `GtaMods.Core.dll` | H (đầu hàng) |
 | StoreRobbery | `StoreRobbery.dll`, `StoreRobbery.ini` | chĩa súng vào thu ngân |
 | LivelyNPC | `LivelyNPC.dll`, `LivelyNPC.ini` | Y (nói chuyện) |
 | WildAnimals | `WildAnimals.dll`, `WildAnimals.ini` | — |
@@ -471,7 +471,12 @@ Hệ thống truy nã kiểu thực tế, thay cho truy nã mặc định khi ch
 | **Số sao theo mức độ** | Nổ súng/đánh người/trộm xe: 1 sao · giết người hoặc tấn công cảnh sát: 2 sao · giết cảnh sát: 3 sao · giết từ 3 người trở lên: +1 sao. |
 | **Đặc điểm nhận dạng** | Nhân chứng mô tả trang phục và xe của bạn. Đeo **mặt nạ** khi gây án thì giảm 1 sao và cảnh sát không có mô tả. |
 | **Cắt đuôi bằng ngụy trang** | Khi sao chuyển xám (cảnh sát mất dấu), **đổi xe** hoặc **thay đồ** rồi giữ khoảng 6 giây là thoát truy nã. |
-| **Bị nhớ mặt** | Thoát truy nã mà không ngụy trang thì trong 5 phút, cảnh sát nhìn thấy bạn trong phạm vi 20m sẽ nhận ra và truy nã lại. Nếu gây án mới trong thời gian này thì bị cộng thêm 1 sao. |
+| **Hồ sơ truy nã + vùng đỏ** | Thoát truy nã rồi thì cảnh sát vẫn giữ **hồ sơ**: mặt (nếu không đeo mặt nạ), trang phục, xe (mẫu xe + biển số), vũ khí đã dùng, có đồng phạm đi cùng xe hay không. Bản đồ hiện **vùng tròn đỏ** quanh nơi bạn bị thấy lần cuối (1 sao 450m … 5 sao 1.250m). Góc màn hình hiện **sao đỏ sẫm** kèm dòng mô tả; đặc điểm nào còn khớp thì tô đỏ. |
+| **Thời hạn theo ngày trong game** | 1 sao: 1 ngày · 2 sao: 2 ngày · 3 sao: 3 ngày · 4 sao: 5 ngày · 5 sao: 7 ngày · 6 sao: 10 ngày. Hồ sơ được lưu lại, thoát game vào lại vẫn còn. Đầu hàng (H) hoặc bị bắt thì hồ sơ bị xóa. |
+| **Bị nhận ra trong vùng đỏ** | Cảnh sát nhìn thấy bạn trong vùng đỏ thì thanh **"Canh sat dang de y"** đầy dần, đủ thời gian để bạn chạy khỏi tầm nhìn. Thanh đầy thì bị truy nã lại với số sao cũ, hồ sơ được cập nhật mô tả mới. Còn nguyên bộ đồ cũ, xe cũ, súng cũ thì đầy rất nhanh (2–3 giây). Đổi đồ và đổi xe thì chỉ còn mặt bị nhận ra, phải ở gần (dưới 15m) khoảng 9 giây. Đeo mặt nạ thì không bị nhận ra. Ngoài vùng đỏ, chỉ chiếc xe có biển số trong hồ sơ là còn bị để ý. |
+| **Camera an ninh** | Gây án gần camera (cột / góc tường có camera), cướp cửa hàng hoặc cướp ngân hàng: 45–90 giây sau cảnh sát xem băng và lập hồ sơ, **kể cả khi không ai gọi 911**. Đeo mặt nạ thì camera chỉ thấy trang phục và xe. |
+| **Mỗi nhân vật một hồ sơ** | Michael, Franklin, Trevor có hồ sơ và vùng đỏ riêng. Đổi nhân vật thì không mang theo sao hay vùng đỏ của người kia. |
+| **6 sao** | Đang 5 sao mà giết thêm 4 cảnh sát: **quân đội vào cuộc**, mỗi tổ gồm 1 xe Crusader và 3 lính, tối đa 2 tổ, nằm trong ngân sách NPC chung. Cảnh sát cũng được điều tới nhanh gấp đôi. Hồ sơ 6 sao kéo dài 10 ngày trong game. |
 | **Đầu hàng** | Khi bị truy nã từ 3 sao trở xuống và đang đi bộ, giữ **H** để giơ tay. Cảnh sát gần nhất sẽ tới còng tay; bạn bị phạt 1000$ mỗi sao và được thả ở đồn gần nhất. |
 
 Mọi thông số (thời gian gọi, bán kính, phím, tiền phạt…) chỉnh trong `RealisticWanted.ini`.

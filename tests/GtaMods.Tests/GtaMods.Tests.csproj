@@ -18,5 +18,6 @@
     <Compile Include="..\..\mods\XeOm\Rules.cs" Link="Linked\XeOmRules.cs" />
     <Compile Include="..\..\mods\Social\SocialSim.cs" Link="Linked\SocialSim.cs" />
     <Compile Include="..\..\mods\Jobs\JobRules.cs" Link="Linked\JobRules.cs" />
+    <Compile Include="..\..\mods\RealisticWanted\Profile.cs" Link="Linked\WantedProfile.cs" />
   </ItemGroup>
 </Project>

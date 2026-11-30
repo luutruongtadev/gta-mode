@@ -23,7 +23,7 @@ namespace ModManager
 
         private static readonly (string Name, string Desc)[] KnownModules =
         {
-            ("RealisticWanted", "Truy na: nhan chung, nhan dien, dau hang"),
+            ("RealisticWanted", "Truy na: nhan chung, ho so, vung do, camera, 6 sao"),
             ("SmartPolice", "Canh sat: chot chan, dai dinh, bo dam"),
             ("StoreRobbery", "Cuop cua hang"),
             ("VehicleTheft", "Khoa xe, dap kinh, cau dien"),

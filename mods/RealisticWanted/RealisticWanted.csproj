@@ -3,4 +3,8 @@
     <AssemblyName>RealisticWanted</AssemblyName>
     <RootNamespace>RealisticWanted</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Cần GtaMods.Core.dll: lưu hồ sơ truy nã theo từng nhân vật (GtaMods.save.ini). -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+  </ItemGroup>
 </Project>

@@ -24,6 +24,7 @@ internal static class Program
         BankPetTests.Run(Check);
         XeOmTests.Run(Check);
         SocialJobsTests.Run(Check);
+        WantedTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

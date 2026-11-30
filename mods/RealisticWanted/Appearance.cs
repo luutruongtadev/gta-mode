@@ -41,6 +41,21 @@ namespace RealisticWanted
             return a;
         }
 
+        /// <summary>Mã trang phục để lưu vào hồ sơ (bỏ mặt nạ: thay / bỏ mặt nạ không tính là đổi đồ).</summary>
+        public static string OutfitKey(Ped ped)
+        {
+            var sb = new System.Text.StringBuilder(64);
+            sb.Append(ped.Model.Hash);
+            for (int i = 0; i < Components.Length; i++)
+            {
+                if (Components[i] == 1) continue;
+                sb.Append('.').Append(Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, ped, Components[i]))
+                  .Append('-').Append(Function.Call<int>(Hash.GET_PED_TEXTURE_VARIATION, ped, Components[i]));
+            }
+            for (int i = 0; i < Props.Length; i++) sb.Append('.').Append(Function.Call<int>(Hash.GET_PED_PROP_INDEX, ped, Props[i]));
+            return sb.ToString();
+        }
+
         /// <summary>Đang đeo mặt nạ (component 1 khác 0) thì nhân chứng không tả được mặt.</summary>
         public static bool IsMasked(Ped ped)
         {

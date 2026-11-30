@@ -16,10 +16,11 @@ namespace RealisticWanted
     ///  1. Gây án KHÔNG bị truy nã ngay - phải có nhân chứng gọi 911 (hoặc cảnh sát tận mắt thấy).
     ///  2. Nhân chứng mô tả đặc điểm (trang phục + xe). Đeo mặt nạ -> giảm 1 sao, khó bị nhận diện.
     ///  3. Khi cảnh sát mất dấu (sao xám), đổi xe hoặc thay đồ -> cắt đuôi hoàn toàn.
-    ///  4. Thoát truy nã nhưng vẫn "bị nhận diện" một thời gian: cảnh sát thấy bạn sẽ truy nã lại.
+    ///  4. Thoát truy nã nhưng cảnh sát vẫn giữ HỒ SƠ (mặt, đồ, xe, vũ khí, đồng phạm) và vùng đỏ trên bản đồ
+    ///     tới 1-10 ngày trong game; xem ProfileSystem.cs. Camera an ninh, truy nã 6 sao cũng ở đó.
     ///  5. Giữ phím để đầu hàng: bị bắt, nộp phạt, thả ở đồn cảnh sát gần nhất.
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private enum State { Clean, Wanted }
 
@@ -37,8 +38,6 @@ namespace RealisticWanted
         // Cấu hình
         private readonly bool _disableOnMission;
         private readonly bool _showHud;
-        private readonly int _rememberMs;
-        private readonly float _recognizeDistance;
         private readonly int _disguiseLoseMs;
         private readonly Keys _surrenderKey;
         private readonly int _surrenderMaxStars;
@@ -51,11 +50,8 @@ namespace RealisticWanted
         private bool _passthrough;            // đang làm nhiệm vụ -> trả lại hệ thống gốc
 
         // Nhận diện
-        private Appearance _description;      // mô tả cảnh sát đang có (null = không rõ mặt)
-        private int _knownUntil;              // sau khi thoát truy nã, vẫn bị nhận diện tới thời điểm này
-        private int _knownStars;
+        private Appearance _description;      // mô tả cảnh sát đang có trong lúc truy nã
         private int _disguisedSince;          // thời điểm bắt đầu "khác mô tả" trong lúc sao xám
-        private int _nextRecognizeCheck;
 
         // Đầu hàng
         private bool _surrendering;
@@ -78,8 +74,6 @@ namespace RealisticWanted
               : (30f, 8000, 14000, 80, 35, true);
             _witnesses = new WitnessSystem(radius, cMin, cMax, intim, minor, strict);
 
-            _rememberMs = Settings.GetValue("Identity", "RememberSeconds", 300) * 1000;
-            _recognizeDistance = Settings.GetValue("Identity", "RecognizeDistance", 20f);
             _disguiseLoseMs = Settings.GetValue("Identity", "DisguiseLoseTime", 6000);
 
             _surrenderKey = Settings.GetValue("Surrender", "Key", Keys.H);
@@ -92,8 +86,10 @@ namespace RealisticWanted
                 Outline = true
             };
 
+            InitProfile();
             _detector.Crime += (type, pos, victim) =>
             {
+                OnAnyCrime(type, pos);
                 if (_state == State.Clean)
                     _witnesses.OnCrime(CrimeInfo.Name(type), CrimeInfo.Stars(type),
                         type == CrimeType.Murder || type == CrimeType.CopKilled, pos, victim);
@@ -113,6 +109,8 @@ namespace RealisticWanted
         {
             Ped player = Game.Player.Character;
 
+            EnsureCharacter();
+
             if (_disableOnMission && Util.IsOnMission())
             {
                 if (!_passthrough) EnterPassthrough();
@@ -122,7 +120,9 @@ namespace RealisticWanted
 
             if (player.IsDead || Function.Call<bool>(Hash.IS_PLAYER_BEING_ARRESTED, Game.Player, true))
             {
-                // Chết / bị bắt theo kiểu gốc của game: để game tự xử lý
+                // Chết: cảnh sát vẫn giữ hồ sơ. Bị bắt (kiểu gốc): coi như đã chịu tội -> xóa hồ sơ.
+                if (player.IsDead) { if (_state == State.Wanted) ProfileOnEscaped(false, quiet: true); }
+                else ClearProfile();
                 ResetAll();
                 return;
             }
@@ -148,13 +148,8 @@ namespace RealisticWanted
 
             _witnesses.Update();
 
-            // Vẫn đang bị nhận diện sau vụ trước?
-            if (_knownUntil > 0)
-            {
-                if (Game.GameTime > _knownUntil) { _knownUntil = 0; _description = null; }
-                else if (GtaMods.Shared.ModUtil.Every(ref _nextRecognizeCheck, 750))
-                    CheckRecognition(player);
-            }
+            // Hồ sơ truy nã còn hiệu lực: vùng đỏ, mức nghi ngờ khi gặp cảnh sát
+            TickProfileClean(player);
         }
 
         private void TickWanted(Ped player)
@@ -168,6 +163,7 @@ namespace RealisticWanted
                 return;
             }
 
+            TickProfileWanted(player);
             UpdateDisguise(player);
             UpdateSurrender(player);
         }
@@ -179,14 +175,14 @@ namespace RealisticWanted
             Ped player = Game.Player.Character;
             int stars = inc.FinalStars;
 
-            // Đã từng bị nhận diện -> lý lịch xấu, thêm 1 sao
-            if (_knownUntil > Game.GameTime && !inc.Masked) stars = Math.Min(5, stars + 1);
+            // Đang có hồ sơ truy nã -> lý lịch xấu, thêm 1 sao
+            if (ProfileActive && !inc.Masked) stars = Math.Min(5, stars + 1);
 
             _description = inc.Masked ? null : Appearance.Capture(player);
-            _knownUntil = 0;
             _disguisedSince = 0;
 
             StartWanted(stars, inc.Position);
+            ProfileOnReported(inc.Position, stars, !inc.Masked);
 
             string crimes = string.Join(", ", inc.Crimes.Distinct());
             string who = byCop ? "~b~Canh sat~s~ chung kien" : "~y~Nhan chung~s~ da goi 911";
@@ -198,6 +194,7 @@ namespace RealisticWanted
         private void OnExternalCrime(string reason, int stars, Vector3 position, bool immediate)
         {
             if (_passthrough) return;
+            CctvOnCrime(reason, position, stars);
 
             if (!immediate)
             {
@@ -224,6 +221,7 @@ namespace RealisticWanted
             Game.Player.WantedCenterPosition = center;
             Function.Call(Hash.SET_PLAYER_WANTED_LEVEL_NOW, Game.Player, false);
             _state = State.Wanted;
+            HideZone();
         }
 
         private void OnEscaped()
@@ -231,13 +229,7 @@ namespace RealisticWanted
             StopSurrender();
             _state = State.Clean;
             Util.SetMaxWanted(0);
-
-            if (_description != null)
-            {
-                _knownUntil = Game.GameTime + _rememberMs;
-                _knownStars = 1;
-                Notification.Show("Da thoat truy na, nhung ~o~canh sat van co dac diem cua ban~s~.~n~Doi do / doi xe de an toan.");
-            }
+            ProfileOnEscaped(false, quiet: false);
         }
 
         // ------------------------------------------------------------------ nhận diện / cắt đuôi
@@ -259,32 +251,13 @@ namespace RealisticWanted
                 {
                     Game.Player.WantedLevel = 0;
                     _description = null;
-                    _knownUntil = 0;
                     _state = State.Clean;
                     Util.SetMaxWanted(0);
                     Notification.Show("~g~Canh sat mat dau!~s~ Dac diem cua ban khong con khop mo ta.");
+                    ProfileOnEscaped(true, quiet: true);
                 }
             }
             else _disguisedSince = 0;
-        }
-
-        private void CheckRecognition(Ped player)
-        {
-            if (_description == null) return;
-            if (!_description.Matches(Appearance.Capture(player))) return;
-
-            // Tai tiếng trên mạng xã hội (mod Social) -> nhận ra từ xa hơn (tới gấp đôi)
-            float range = _recognizeDistance * (1f + Math.Max(0, Math.Min(100, GtaMods.Shared.ModBus.Infamy)) / 100f);
-            foreach (Ped cop in GtaMods.Shared.SharedScan.Peds(range))
-            {
-                if (cop == null || !cop.Exists() || cop.IsDead || !Util.IsCop(cop)) continue;
-                if (!Util.CanSee(cop, player)) continue;
-
-                Notification.Show("~r~Canh sat da nhan ra ban!");
-                StartWanted(Math.Max(1, _knownStars), player.Position);
-                _knownUntil = 0;
-                return;
-            }
         }
 
         // ------------------------------------------------------------------ đầu hàng
@@ -386,8 +359,8 @@ namespace RealisticWanted
 
             _state = State.Clean;
             _description = null;
-            _knownUntil = 0;
             Util.SetMaxWanted(0);
+            ClearProfile(); // đã chịu phạt -> xóa hồ sơ
 
             Wait(500);
             Screen.FadeIn(800);
@@ -405,9 +378,9 @@ namespace RealisticWanted
             {
                 text = $"~y~{_witnesses.Active.Count} nhan chung dang goi 911~s~ ({callIn / 1000f:0.0}s)~n~Chia sung de doa hoac chay khoi khu vuc";
             }
-            else if (_state == State.Clean && _knownUntil > Game.GameTime)
+            else if (_state == State.Clean && ProfileActive)
             {
-                text = $"~o~Dang bi nhan dien~s~ ({Util.FormatTime(_knownUntil - Game.GameTime)})~n~Doi do / doi xe de an toan";
+                text = ProfileHudText();
             }
             else if (_state == State.Wanted)
             {
@@ -423,6 +396,7 @@ namespace RealisticWanted
 
                 if (!_surrendering && Game.Player.WantedLevel <= _surrenderMaxStars && !Game.Player.Character.IsInVehicle())
                     text += $"~n~Giu ~b~{_surrenderKey}~s~ de dau hang";
+                if (_sixStar) text = "~r~6 SAO - QUAN DOI DA VAO CUOC~s~~n~" + text;
             }
 
             return text;
@@ -448,7 +422,9 @@ namespace RealisticWanted
         private void EnterPassthrough()
         {
             _passthrough = true;
+            if (_state == State.Wanted) ProfileOnEscaped(false, quiet: true);
             ResetAll();
+            HideZone();
             Util.SetMaxWanted(5); // nhiệm vụ cốt truyện dùng truy nã gốc
         }
 
@@ -458,14 +434,17 @@ namespace RealisticWanted
             _witnesses.Clear();
             _state = State.Clean;
             _description = null;
-            _knownUntil = 0;
             _disguisedSince = 0;
+            ExitSixStar();
         }
 
         private void OnAborted(object sender, EventArgs e)
         {
             GtaMods.Shared.ModBus.Unregister("crime");
             ResetAll();
+            SaveProfile();
+            GtaMods.Core.SaveManager.Flush();
+            HideZone();
             Util.SetMaxWanted(5);
         }
     }
