@@ -54,7 +54,7 @@ namespace HuntingFishing
             new Fish { Name = "Ca kiem", MinKg = 30, MaxKg = 150, PricePerKg = 18, Strength = 1f, Weight = 6 },
         }).ToArray();
 
-        private static readonly string[] FreshZones = { "ALAMO", "LAGO", "ZANCUDO", "GALFISH", "TONGVAV", "CANNY", "MTJOSE" };
+        private static readonly string[] FreshZones = { "ALAMO", "LAGO", "ZANCUDO", "GALFISH", "TONGVAV", "CANNY", "MTJOSE", "LACT", "LDAM" }; // LACT/LDAM: hồ chứa & đập Land Act
 
         private const string Scenario = "WORLD_HUMAN_STAND_FISHING";
 
