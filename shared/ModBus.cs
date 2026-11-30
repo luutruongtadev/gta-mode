@@ -1,0 +1,60 @@
+using System;
+using GTA;
+using GTA.Math;
+using GTA.Native;
+
+namespace GtaMods.Shared
+{
+    /// <summary>
+    /// Kênh liên lạc giữa các mod trong repo. ScriptHookVDotNet nạp mọi script vào CÙNG một AppDomain,
+    /// nên các mod trao đổi qua AppDomain.SetData/GetData mà không cần tham chiếu DLL của nhau.
+    /// Mod nào không được cài thì các hàm ở đây tự rơi về hành vi mặc định -> mỗi mod chạy độc lập được.
+    /// File này được biên dịch thẳng vào từng mod (xem &lt;Compile Include&gt; trong .csproj).
+    /// </summary>
+    internal static class ModBus
+    {
+        private const string CrimeKey = "GtaMods.RealisticWanted.Crime";
+        private const string BankKey = "GtaMods.Economy.Bank";
+
+        // ---------------------------------------------------------------- tội phạm
+
+        /// <summary>(lý do, số sao, vị trí, báo ngay?) -> RealisticWanted xử lý.</summary>
+        public delegate void CrimeHandler(string reason, int stars, Vector3 position, bool immediate);
+
+        public static void RegisterCrimeHandler(CrimeHandler handler) => AppDomain.CurrentDomain.SetData(CrimeKey, handler);
+
+        public static bool RealisticWantedInstalled => AppDomain.CurrentDomain.GetData(CrimeKey) is CrimeHandler;
+
+        /// <summary>
+        /// Báo một tội do mod gây ra.
+        /// immediate = false: có người chứng kiến (RealisticWanted sẽ cho nhân chứng gọi 911).
+        /// immediate = true : báo động / cảnh sát biết ngay.
+        /// Không cài RealisticWanted: chỉ khi immediate mới đặt mức truy nã gốc của game.
+        /// </summary>
+        public static void ReportCrime(string reason, int stars, Vector3 position, bool immediate)
+        {
+            if (AppDomain.CurrentDomain.GetData(CrimeKey) is CrimeHandler handler)
+            {
+                handler(reason, stars, position, immediate);
+                return;
+            }
+            if (!immediate) return;
+            if (Game.Player.WantedLevel >= stars) return;
+            Function.Call(Hash.SET_MAX_WANTED_LEVEL, 5);
+            Game.Player.WantedLevel = stars;
+            Function.Call(Hash.SET_PLAYER_WANTED_LEVEL_NOW, Game.Player, false);
+        }
+
+        // ---------------------------------------------------------------- ngân hàng (mod Economy)
+
+        public static void RegisterBank(Func<int> getBalance) => AppDomain.CurrentDomain.SetData(BankKey, getBalance);
+
+        /// <summary>Số dư ngân hàng nếu đã cài mod Economy, ngược lại null.</summary>
+        public static int? BankBalance => AppDomain.CurrentDomain.GetData(BankKey) is Func<int> f ? f() : (int?)null;
+
+        public static void Unregister(string which)
+        {
+            AppDomain.CurrentDomain.SetData(which == "crime" ? CrimeKey : BankKey, null);
+        }
+    }
+}

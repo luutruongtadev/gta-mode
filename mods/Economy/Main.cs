@@ -1,0 +1,295 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using GTA;
+using GTA.Math;
+using GTA.Native;
+using GTA.UI;
+using GtaMods.Shared;
+using LemonUI;
+using LemonUI.Menus;
+
+namespace Economy
+{
+    /// <summary>
+    /// Kinh tế &amp; ví tiền:
+    ///  - Tiền hiển thị góc màn hình = TIỀN MẶT trong ví. Tiền còn lại nằm trong NGÂN HÀNG (lưu ra file).
+    ///  - Mua đồ trong game chỉ trừ tiền mặt -> phải ra ATM rút tiền. Rút tiền mất phí nhỏ.
+    ///  - Chết: rơi một phần tiền mặt tại chỗ (quay lại nhặt trong vài phút).
+    ///  - Mỗi ngày trong game: trả chi phí sinh hoạt, nhận lãi ngân hàng.
+    ///  - Mang nhiều tiền mặt đi khu nguy hiểm ban đêm dễ bị trấn lột.
+    ///
+    /// LƯU Ý: trước khi gỡ mod, hãy rút hết tiền ngân hàng ra ví, nếu không số tiền đó chỉ còn trong file.
+    /// </summary>
+    public class Main : Script
+    {
+        private static readonly string[] AtmModels = { "prop_atm_01", "prop_atm_02", "prop_atm_03", "prop_fleeca_atm" };
+        private static readonly string[] DangerZones = { "DAVIS", "STRAW", "RANCHO", "CHAMH", "CYPRE", "EBURO", "SANDY", "STAB" };
+        private static readonly int[] Amounts = { 100, 500, 1000, 5000, 10000, 50000 };
+
+        private readonly string _dataPath;
+        private ScriptSettings _data;
+
+        private readonly int _withdrawFee, _livingCost, _keepCashFirstRun, _deathDropPercent, _muggerThreshold;
+        private readonly float _interestPercent;
+        private readonly bool _showBankHud;
+
+        private string _character;
+        private int _bank;
+        private int _lastDay = -1;
+
+        private readonly ObjectPool _pool = new ObjectPool();
+        private NativeMenu _atmMenu;
+        private NativeItem _balanceItem;
+        private readonly TextElement _hud;
+
+        private bool _wasDead;
+        private Prop _droppedBag;
+        private Blip _droppedBlip;
+        private int _droppedAmount, _droppedExpire;
+        private int _nextMuggerCheck;
+
+        public Main()
+        {
+            _withdrawFee = Settings.GetValue("Bank", "WithdrawFee", 5);
+            _interestPercent = Settings.GetValue("Bank", "InterestPercentPerDay", 0.05f);
+            _livingCost = Settings.GetValue("Bank", "LivingCostPerDay", 150);
+            _keepCashFirstRun = Settings.GetValue("Bank", "CashToKeepOnFirstRun", 500);
+            _deathDropPercent = Settings.GetValue("Wallet", "DeathDropPercent", 50);
+            _muggerThreshold = Settings.GetValue("Wallet", "MuggerCashThreshold", 5000);
+            _showBankHud = Settings.GetValue("General", "ShowBankHud", true);
+
+            _dataPath = Path.Combine(BaseDirectory, "Economy.data.ini");
+            _data = ScriptSettings.Load(_dataPath);
+
+            _hud = new TextElement("", new PointF(GTA.UI.Screen.Width - 18f, 82f), 0.42f, Color.FromArgb(220, 120, 200, 120),
+                GTA.UI.Font.Pricedown, Alignment.Right) { Outline = true };
+
+            BuildAtmMenu();
+            ModBus.RegisterBank(() => _bank);
+
+            Tick += OnTick;
+            Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };
+        }
+
+        // ------------------------------------------------------------------ dữ liệu
+
+        private string CharacterKey()
+        {
+            int hash = ModUtil.PlayerPed.Model.Hash;
+            if (hash == Game.GenerateHash("player_zero")) return "Michael";
+            if (hash == Game.GenerateHash("player_one")) return "Franklin";
+            if (hash == Game.GenerateHash("player_two")) return "Trevor";
+            return "Other";
+        }
+
+        private void LoadCharacter()
+        {
+            _character = CharacterKey();
+            bool known = _data.GetValue(_character, "Initialized", false);
+            if (!known)
+            {
+                // Lần đầu: chuyển tiền thừa vào ngân hàng, giữ lại ít tiền mặt
+                int cash = Game.Player.Money;
+                int toBank = Math.Max(0, cash - _keepCashFirstRun);
+                Game.Player.Money -= toBank;
+                _bank = toBank;
+                _data.SetValue(_character, "Initialized", true);
+                Save();
+                Notification.Show($"~g~Tai khoan ngan hang da mo.~s~~n~${toBank:N0} da gui vao ngan hang. Dung ATM de rut tien mat.");
+            }
+            else _bank = _data.GetValue(_character, "Bank", 0);
+        }
+
+        private void Save()
+        {
+            if (_character == null) return;
+            _data.SetValue(_character, "Bank", _bank);
+            _data.Save();
+        }
+
+        // ------------------------------------------------------------------ ATM
+
+        private void BuildAtmMenu()
+        {
+            _atmMenu = new NativeMenu("ATM", "Ngan hang Maze");
+            _pool.Add(_atmMenu);
+
+            _balanceItem = new NativeItem("So du", "So du tai khoan ngan hang");
+            _atmMenu.Add(_balanceItem);
+
+            var withdraw = new NativeListItem<string>("Rut tien", $"Phi rut: ${_withdrawFee}", Amounts.Select(a => $"${a:N0}").Concat(new[] { "Tat ca" }).ToArray());
+            withdraw.Activated += (s, e) => Withdraw(withdraw.SelectedIndex < Amounts.Length ? Amounts[withdraw.SelectedIndex] : int.MaxValue);
+            _atmMenu.Add(withdraw);
+
+            var deposit = new NativeListItem<string>("Gui tien", "Mien phi", Amounts.Select(a => $"${a:N0}").Concat(new[] { "Tat ca" }).ToArray());
+            deposit.Activated += (s, e) => Deposit(deposit.SelectedIndex < Amounts.Length ? Amounts[deposit.SelectedIndex] : int.MaxValue);
+            _atmMenu.Add(deposit);
+
+            _atmMenu.Shown += (s, e) => RefreshBalance();
+        }
+
+        private void RefreshBalance()
+        {
+            _balanceItem.AltTitle = $"${_bank:N0}";
+        }
+
+        private void Withdraw(int amount)
+        {
+            int max = Math.Max(0, _bank - _withdrawFee);
+            amount = Math.Min(amount, max);
+            if (amount <= 0) { Notification.Show("~r~So du khong du"); return; }
+            _bank -= amount + _withdrawFee;
+            Game.Player.Money += amount;
+            Save();
+            RefreshBalance();
+            Notification.Show($"Da rut ~g~${amount:N0}~s~ (phi ${_withdrawFee})");
+        }
+
+        private void Deposit(int amount)
+        {
+            amount = Math.Min(amount, Game.Player.Money);
+            if (amount <= 0) { Notification.Show("~r~Khong co tien mat"); return; }
+            Game.Player.Money -= amount;
+            _bank += amount;
+            Save();
+            RefreshBalance();
+            Notification.Show($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
+        }
+
+        private Prop NearbyAtm(Ped player)
+        {
+            Model[] models = AtmModels.Select(m => new Model(m)).ToArray();
+            return World.GetNearbyProps(player.Position, 1.6f, models).FirstOrDefault();
+        }
+
+        // ------------------------------------------------------------------ vòng lặp
+
+        private void OnTick(object sender, EventArgs e)
+        {
+            Ped player = ModUtil.PlayerPed;
+            // Chỉ quản lý tiền cho 3 nhân vật chính (bỏ qua Director Mode, biến thành thú...)
+            if (CharacterKey() == "Other") return;
+            if (_character != CharacterKey())
+            {
+                if (_character != null) Save();
+                LoadCharacter();
+            }
+
+            _pool.Process();
+
+            if (!player.IsInVehicle() && !_atmMenu.Visible && NearbyAtm(player) != null)
+            {
+                ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de dung ATM");
+                if (Game.IsControlJustPressed(GTA.Control.Context)) _atmMenu.Visible = true;
+            }
+            if (_atmMenu.Visible && NearbyAtm(player) == null) _atmMenu.Visible = false;
+
+            HandleDeath(player);
+            HandleDroppedBag(player);
+            HandleNewDay();
+            HandleMuggers(player);
+
+            if (_showBankHud && !Function.Call<bool>(Hash.IS_HUD_HIDDEN))
+            {
+                _hud.Caption = $"NH ${_bank:N0}";
+                _hud.Draw();
+            }
+        }
+
+        private void HandleDeath(Ped player)
+        {
+            bool dead = player.IsDead;
+            if (dead && !_wasDead && _deathDropPercent > 0)
+            {
+                int drop = Game.Player.Money * _deathDropPercent / 100;
+                if (drop > 0)
+                {
+                    Game.Player.Money -= drop;
+                    RemoveDroppedBag();
+                    _droppedBag = ModUtil.SpawnProp("prop_money_bag_01", player.Position + new Vector3(0, 0, 0.2f));
+                    if (_droppedBag != null)
+                    {
+                        _droppedBag.IsPersistent = true;
+                        Function.Call<bool>(Hash.PLACE_OBJECT_ON_GROUND_PROPERLY, _droppedBag);
+                        _droppedBlip = _droppedBag.AddBlip();
+                        _droppedBlip.Color = BlipColor.Green;
+                        _droppedBlip.Name = "Tien bi roi";
+                        _droppedAmount = drop;
+                        _droppedExpire = Game.GameTime + 5 * 60_000;
+                    }
+                }
+            }
+            if (!dead && _wasDead && _droppedAmount > 0)
+                Notification.Show($"~r~Ban da lam roi ${_droppedAmount:N0} tien mat~s~ noi ban nga xuong. Quay lai nhat trong 5 phut!");
+            _wasDead = dead;
+        }
+
+        private void HandleDroppedBag(Ped player)
+        {
+            if (_droppedBag == null) return;
+            if (!_droppedBag.Exists() || Game.GameTime > _droppedExpire)
+            {
+                RemoveDroppedBag();
+                return;
+            }
+            if (!player.IsDead && player.Position.DistanceTo(_droppedBag.Position) < 1.8f)
+            {
+                Game.Player.Money += _droppedAmount;
+                Notification.Show($"~g~Da nhat lai ${_droppedAmount:N0}");
+                RemoveDroppedBag();
+            }
+        }
+
+        private void RemoveDroppedBag()
+        {
+            if (_droppedBlip != null && _droppedBlip.Exists()) _droppedBlip.Delete();
+            if (_droppedBag != null && _droppedBag.Exists()) _droppedBag.Delete();
+            _droppedBag = null;
+            _droppedBlip = null;
+            _droppedAmount = 0;
+        }
+
+        private void HandleNewDay()
+        {
+            int day = World.CurrentDate.DayOfYear;
+            if (_lastDay == -1) { _lastDay = day; return; }
+            if (day == _lastDay) return;
+            _lastDay = day;
+
+            int interest = (int)(_bank * _interestPercent / 100f);
+            _bank += interest;
+
+            int cost = _livingCost;
+            int fromBank = Math.Min(cost, _bank);
+            _bank -= fromBank;
+            int fromCash = Math.Min(cost - fromBank, Game.Player.Money);
+            Game.Player.Money -= fromCash;
+            Save();
+
+            Notification.Show($"~b~Ngay moi~s~~n~Lai ngan hang: ~g~+${interest:N0}~s~~n~Chi phi sinh hoat: ~r~-${cost:N0}");
+        }
+
+        private void HandleMuggers(Ped player)
+        {
+            if (Game.GameTime < _nextMuggerCheck) return;
+            _nextMuggerCheck = Game.GameTime + 120_000;
+
+            if (player.IsInVehicle() || !ModUtil.IsNight() || Game.Player.Money < _muggerThreshold) return;
+            if (!DangerZones.Contains(ModUtil.ZoneAt(player.Position)) || ModUtil.Rng.Next(100) >= 30) return;
+
+            Vector3 pos = ModUtil.RandomGroundPoint(player.Position, 25f, 35f);
+            if (pos == Vector3.Zero) return;
+            string[] models = { "a_m_y_methhead_01", "g_m_y_mexgoon_01", "g_m_y_ballaorig_01" };
+            Ped mugger = ModUtil.SpawnPed(models[ModUtil.Rng.Next(models.Length)], pos);
+            if (mugger == null) return;
+
+            mugger.Weapons.Give(WeaponHash.Knife, 1, true, true);
+            mugger.Task.FightAgainst(player);
+            mugger.MarkAsNoLongerNeeded();
+            ModUtil.Speak(mugger, "GENERIC_INSULT_HIGH");
+            Notification.Show("~r~Co ke nham vao vi tien cua ban!");
+        }
+    }
+}

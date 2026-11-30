@@ -13,7 +13,16 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet build GtaMods.sln -c Release
+      - run: ./tools/package.sh
+      # Tất cả mod trong một gói
       - uses: actions/upload-artifact@v4
         with:
-          name: gta-mods
-          path: dist/Release/
+          name: gta-mods-all
+          path: |
+            dist/Release/*.dll
+            dist/Release/*.ini
+      # Mỗi mod một file zip riêng (có sẵn thư mục scripts/ bên trong)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta-mods-separate
+          path: dist/packages/

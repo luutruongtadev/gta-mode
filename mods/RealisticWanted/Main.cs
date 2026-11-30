@@ -90,8 +90,13 @@ namespace RealisticWanted
 
             _detector.Crime += (type, pos, victim) =>
             {
-                if (_state == State.Clean) _witnesses.OnCrime(type, pos, victim);
+                if (_state == State.Clean)
+                    _witnesses.OnCrime(CrimeInfo.Name(type), CrimeInfo.Stars(type),
+                        type == CrimeType.Murder || type == CrimeType.CopKilled, pos, victim);
             };
+
+            // Nhận báo án từ các mod khác (cướp cửa hàng, cướp người đi đường...)
+            GtaMods.Shared.ModBus.RegisterCrimeHandler(OnExternalCrime);
             _witnesses.Reported += OnReported;
 
             Tick += OnTick;
@@ -182,10 +187,32 @@ namespace RealisticWanted
 
             StartWanted(stars, inc.Position);
 
-            string crimes = string.Join(", ", inc.Crimes.Distinct().Select(CrimeInfo.Name));
+            string crimes = string.Join(", ", inc.Crimes.Distinct());
             string who = byCop ? "~b~Canh sat~s~ chung kien" : "~y~Nhan chung~s~ da goi 911";
             string desc = _description == null ? "~g~Khong ro mat (deo mat na)" : "Da co ~r~dac diem nhan dang~s~ cua ban";
             Notification.Show($"{who}: {crimes}~n~{desc}");
+        }
+
+        private void OnExternalCrime(string reason, int stars, Vector3 position, bool immediate)
+        {
+            if (_passthrough) return;
+
+            if (!immediate)
+            {
+                if (_state == State.Clean) _witnesses.OnCrime(reason, stars, false, position, null);
+                return;
+            }
+
+            // Báo động: cảnh sát biết ngay
+            if (_state == State.Wanted)
+            {
+                if (Game.Player.WantedLevel < stars) Game.Player.WantedLevel = stars;
+                return;
+            }
+            var inc = new Incident { Position = position, Stars = stars, Masked = Appearance.IsMasked(Game.Player.Character) };
+            inc.Crimes.Add(reason);
+            _witnesses.Clear();
+            OnReported(inc, false);
         }
 
         private void StartWanted(int stars, Vector3 center)
@@ -417,6 +444,7 @@ namespace RealisticWanted
 
         private void OnAborted(object sender, EventArgs e)
         {
+            GtaMods.Shared.ModBus.Unregister("crime");
             ResetAll();
             Util.SetMaxWanted(5);
         }

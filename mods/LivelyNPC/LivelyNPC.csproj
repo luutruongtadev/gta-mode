@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>LivelyNPC</AssemblyName>
+    <RootNamespace>LivelyNPC</RootNamespace>
+  </PropertyGroup>
+</Project>

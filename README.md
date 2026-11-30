@@ -16,6 +16,14 @@ mods/
   HelloWorld/                   mod mẫu: F5 spawn xe, F6 bất tử, F7 hồi máu + xoá truy nã
   RealisticWanted/              hệ thống truy nã kiểu "thực tế" (nhân chứng, nhận diện, đầu hàng)
   Trainer/                      menu trainer (LemonUI), mở bằng F3
+  StoreRobbery/                 cướp cửa hàng thực tế
+  LivelyNPC/                    NPC sống động (xúm xem, quay phim, road rage...)
+  WildAnimals/                  thú hoang nguy hiểm, cá mập, chó hoang
+  CarryInteract/                vác người, cướp người đi đường, ngồi thụp
+  Economy/                      ví tiền mặt + ngân hàng + ATM
+  SmartPolice/                  cảnh sát thông minh: chốt chặn, dải đinh, bộ đàm
+  SmartPhone/                   điện thoại: taxi, đồng bọn, xe cá nhân, việc làm
+shared/                         code dùng chung, biên dịch vào từng mod (không cần copy)
 templates/ModTemplate/          khung để tạo mod mới
 tools/new-mod.ps1 | new-mod.sh  script tạo mod mới
 .github/workflows/build.yml     CI build, xuất DLL thành artifact
@@ -68,6 +76,93 @@ Lệnh trên tạo `mods/TenMod/` (gồm `Main.cs`, `TenMod.csproj`, `TenMod.ini
 - Nhấn **Insert** để reload toàn bộ script sau khi build lại (không cần thoát game).
 - Lỗi được ghi vào `ScriptHookVDotNet.log` trong thư mục GTA V.
 - Có thể bật console của SHVDN bằng phím **F4** (chạy lệnh C# trực tiếp).
+
+## Danh sách mod & file cần cài
+
+Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đó vào `GTA V\scripts`. Cài nhiều mod thì chúng tự phối hợp với nhau (ví dụ cướp cửa hàng sẽ báo vào hệ thống nhân chứng của RealisticWanted).
+
+| Mod | File cần copy | Phím |
+|---|---|---|
+| Trainer | `Trainer.dll`, `Trainer.ini`, `LemonUI.SHVDN3.dll` | F3 |
+| RealisticWanted | `RealisticWanted.dll`, `RealisticWanted.ini` | H (đầu hàng) |
+| StoreRobbery | `StoreRobbery.dll`, `StoreRobbery.ini` | chĩa súng vào thu ngân |
+| LivelyNPC | `LivelyNPC.dll`, `LivelyNPC.ini` | Y (nói chuyện) |
+| WildAnimals | `WildAnimals.dll`, `WildAnimals.ini` | — |
+| CarryInteract | `CarryInteract.dll`, `CarryInteract.ini` | J vác · K cướp · L bắt quỳ · Ctrl ngồi thụp |
+| Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM |
+| SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
+| SmartPhone | `SmartPhone.dll`, `SmartPhone.ini`, `LemonUI.SHVDN3.dll` | F2 |
+
+Mọi phím và thông số đều đổi được trong file `.ini` của từng mod.
+
+**Tải sẵn:** vào tab **Actions** của repo, mở lần build mới nhất:
+- `gta-mods-separate`: mỗi mod một file zip riêng. Giải nén thẳng vào thư mục GTA V là xong, vì trong zip đã có sẵn thư mục `scripts\`.
+- `gta-mods-all`: tất cả mod trong một gói.
+
+Tự đóng gói trên máy: `dotnet build -c Release` rồi chạy `./tools/package.sh`. Các file zip nằm trong `dist/packages/`.
+
+## Mod: StoreRobbery (cướp cửa hàng)
+
+- Chĩa súng vào thu ngân ở 24/7, LTD, Rob's Liquor để bắt đầu. Phải **giữ súng chĩa vào họ** khoảng 20 giây trong lúc họ bỏ tiền vào túi.
+- Lơ là quá 2,5 giây thì thu ngân **bấm chuông báo động** (cảnh sát tới ngay) hoặc **rút shotgun** dưới quầy.
+- 25% trường hợp thu ngân đã bấm **báo động im lặng** từ đầu.
+- Khách trong tiệm ngồi thụp xuống, và họ là nhân chứng nếu có RealisticWanted.
+- Bỏ chạy giữa chừng hoặc thu ngân chết thì không lấy được gì. Mỗi cửa hàng phải chờ 15 phút mới cướp lại được.
+
+> Story Mode vốn đã có kiểu cướp cửa hàng mặc định. Mod này giành quyền điều khiển thu ngân khi bạn chĩa súng; nếu thấy hai cơ chế chồng lên nhau trong game, báo lại để chỉnh.
+
+## Mod: LivelyNPC (NPC sống động)
+
+- Có tai nạn, xác người hay cháy nổ thì người đi đường **xúm lại và giơ điện thoại quay phim**. Đang đấu súng thì họ bỏ chạy.
+- Xác người nằm lâu thì có người **gọi xe cứu thương**.
+- **Tông xe** người khác: tài xế xuống xe chửi, đôi khi lao vào đánh.
+- **Va vào người đi bộ**: họ chửi lại, đôi khi đánh.
+- **Đánh người** giữa phố: người qua đường có thể can thiệp.
+- Phím **Y**: chào hoặc nói chuyện với người gần bạn. Họ phản ứng khác nhau khi bạn cầm súng hoặc đang bị truy nã.
+
+## Mod: WildAnimals (thú hoang)
+
+- Núi, rừng: **báo sư tử**, **bầy sói đồng cỏ**, **lợn rừng** rình và tấn công khi bạn tới gần (hươu thì bỏ chạy). Ban đêm thú xuất hiện nhiều gấp đôi.
+- Sa mạc: bầy sói đồng cỏ. Đầm lầy: lợn rừng. Đảo Cayo Perico: **báo đen**.
+- Khu nghèo ban đêm: **bầy chó hoang**.
+- Bơi ra vùng nước sâu: **cá mập** tới.
+- Thú đang tấn công hiện chấm đỏ trên bản đồ. Thú tự biến mất khi bạn đi xa.
+
+## Mod: CarryInteract (mang vác & tương tác)
+
+- **J**: vác người lên vai. Áp dụng cho xác người, người bị thương, người đang quỳ, hoặc đồng đội. Đứng gần xe bấm **J** để đặt họ lên ghế sau; ở chỗ khác bấm **J** để thả xuống.
+- Chĩa súng vào người đi đường thì họ **giơ tay**. Bấm **K** để **cướp ví** ($20–400), bấm **L** để bắt họ **quỳ xuống** (sau đó vác đi được).
+- **Ctrl**: ngồi thụp / đi khom, thay cho chế độ lén lút mặc định (tắt được trong `.ini`).
+
+## Mod: Economy (kinh tế & ví tiền)
+
+- Số tiền hiện ở góc màn hình là **tiền mặt**. Phần còn lại nằm trong **ngân hàng**, hiện ngay bên dưới dạng `NH $...`.
+- Lần đầu cài mod, tiền vượt quá $500 sẽ được chuyển vào ngân hàng. Mua đồ chỉ trừ tiền mặt, nên bạn phải **ra ATM** (bấm E) để rút tiền. Mỗi lần rút mất $5.
+- Chết thì **rơi 50% tiền mặt** tại chỗ. Bạn có 5 phút để quay lại nhặt.
+- Mỗi ngày trong game: trừ **chi phí sinh hoạt** và cộng **lãi ngân hàng**.
+- Mang trên $5000 tiền mặt đi khu nguy hiểm ban đêm thì dễ bị **trấn lột**.
+- Michael, Franklin và Trevor mỗi người có tài khoản riêng. Dữ liệu lưu ở `scripts\Economy.data.ini`.
+
+> ⚠️ **Trước khi gỡ mod Economy, hãy ra ATM rút hết tiền ngân hàng về ví.** Nếu không, số tiền đó chỉ còn nằm trong file dữ liệu.
+
+## Mod: SmartPolice (cảnh sát thông minh hơn)
+
+Chạy được với truy nã mặc định lẫn RealisticWanted.
+- **Bộ đàm điều phối**: thông báo mô tả xe, màu, hướng chạy và khu vực của bạn.
+- Từ **3 sao**: **chốt chặn** gồm 2 xe cảnh sát chặn đường phía trước kèm **dải đinh**. Từ 4 sao thì là FIB/SWAT.
+- **Khi mất dấu** bạn: lập chốt quanh vị trí cuối cùng bạn bị nhìn thấy.
+- Cảnh sát đi bộ **bắn thủng lốp** xe bạn. **Trực thăng bật đèn rọi** ban đêm.
+- Cảnh sát dùng chỗ nấp, áp sát, và bắn chính xác hơn khi số sao tăng.
+
+## Mod: SmartPhone (điện thoại kiểu mới)
+
+Bấm **F2** để mở điện thoại:
+- **Gọi taxi**: xe tới đón, bấm E để lên. Đặt waypoint để chọn điểm đến. Trong lúc đi bấm E để **bỏ qua chuyến đi**. Cước tính theo km, trừ vào tiền mặt.
+- **Gọi đồng bọn** ($500/người, tối đa 3): người của băng tương ứng với nhân vật bạn đang chơi đi theo và chiến đấu cùng. Có nút giải tán.
+- **Gọi xe cá nhân**: đưa chiếc xe bạn vừa đi tới gần và sửa luôn.
+- **Việc làm: giao hàng**: địa chỉ ngẫu nhiên cách 0,8–2,5 km, có giới hạn thời gian, giao nhanh thì có thưởng thêm.
+- **Bản đồ cửa hàng**: hiện các cửa hàng cướp được trên bản đồ.
+- Xem **số dư ngân hàng** (cần mod Economy), giờ và thời tiết.
 
 ## Mod: Trainer (menu LemonUI)
 

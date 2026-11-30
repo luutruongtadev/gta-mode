@@ -20,6 +20,8 @@
     <PackageReference Include="ScriptHookVDotNet3" Version="3.6.0" ExcludeAssets="runtime" PrivateAssets="all" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
+    <!-- Code dùng chung (kênh liên lạc giữa các mod + tiện ích), biên dịch thẳng vào từng DLL -->
+    <Compile Include="$(MSBuildThisFileDirectory)shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Cấu hình cá nhân (đường dẫn GTA V...) - file này bị gitignore -->

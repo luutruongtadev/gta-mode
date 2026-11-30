@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>StoreRobbery</AssemblyName>
+    <RootNamespace>StoreRobbery</RootNamespace>
+  </PropertyGroup>
+</Project>

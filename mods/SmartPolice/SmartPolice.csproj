@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SmartPolice</AssemblyName>
+    <RootNamespace>SmartPolice</RootNamespace>
+  </PropertyGroup>
+</Project>

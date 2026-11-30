@@ -13,7 +13,7 @@ namespace RealisticWanted
         public int Stars;
         public int Kills;
         public bool Masked;
-        public readonly List<CrimeType> Crimes = new List<CrimeType>();
+        public readonly List<string> Crimes = new List<string>();
 
         public int FinalStars
         {
@@ -59,16 +59,16 @@ namespace RealisticWanted
             _intimidateChance = intimidateChance;
         }
 
-        public void OnCrime(CrimeType type, Vector3 pos, Ped victim)
+        public void OnCrime(string name, int stars, bool isKill, Vector3 pos, Ped victim)
         {
             Ped player = Game.Player.Character;
 
             if (Current == null)
                 Current = new Incident { Position = pos, Masked = Appearance.IsMasked(player) };
 
-            Current.Crimes.Add(type);
-            Current.Stars = Math.Max(Current.Stars, CrimeInfo.Stars(type));
-            if (type == CrimeType.Murder || type == CrimeType.CopKilled) Current.Kills++;
+            Current.Crimes.Add(name);
+            Current.Stars = Math.Max(Current.Stars, stars);
+            if (isKill) Current.Kills++;
 
             bool copSaw = false;
             foreach (Ped ped in World.GetNearbyPeds(player, _radius))

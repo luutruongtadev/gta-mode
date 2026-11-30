@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SmartPhone</AssemblyName>
+    <RootNamespace>SmartPhone</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- LemonUI.SHVDN3.dll phải được copy vào GTA V\scripts cùng mod -->
+    <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
+  </ItemGroup>
+</Project>

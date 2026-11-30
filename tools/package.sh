@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Đóng gói mỗi mod thành một file zip riêng: dist/packages/<TenMod>.zip
+# (gồm DLL + .ini + thư viện phụ thuộc như LemonUI). Chạy sau: dotnet build -c Release
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+rel="$root/dist/Release"
+out="$root/dist/packages"
+rm -rf "$out" && mkdir -p "$out"
+for proj in "$root"/mods/*/*.csproj; do
+  name="$(basename "$proj" .csproj)"
+  [[ -f "$rel/$name.dll" ]] || { echo "Bo qua $name (chua build)"; continue; }
+  stage="$(mktemp -d)"
+  mkdir -p "$stage/scripts"
+  cp "$rel/$name.dll" "$stage/scripts/"
+  [[ -f "$rel/$name.ini" ]] && cp "$rel/$name.ini" "$stage/scripts/"
+  grep -q 'LemonUI.SHVDN3' "$proj" && cp "$rel/LemonUI.SHVDN3.dll" "$stage/scripts/"
+  (cd "$stage" && zip -qr "$out/$name.zip" scripts)
+  rm -rf "$stage"
+  echo "  $name.zip"
+done
