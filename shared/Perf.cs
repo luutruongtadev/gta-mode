@@ -307,7 +307,9 @@ namespace GtaMods.Shared
                         disabled = true;
                         Installed[name] = false;
                         Log(name, "Qua nhieu loi trong 60s -> tam tat module.");
-                        Notification.Show($"~r~[{name}]~s~ gap loi lien tuc va da tam tat. Xem scripts\\GtaMods.log");
+                        // Báo lỗi không được phép tự gây lỗi (vd. ScriptHookVDotNet không tương thích phiên bản game)
+                        try { Notification.Show($"~r~[{name}]~s~ gap loi lien tuc va da tam tat. Xem scripts\\GtaMods.log"); }
+                        catch (Exception nex) { Log(name, "Khong hien duoc thong bao: " + nex.Message); }
                     }
                 }
                 double ms = (Stopwatch.GetTimestamp() - t0) * tickToMs;
