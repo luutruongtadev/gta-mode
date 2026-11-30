@@ -96,5 +96,5 @@ Shift+F11 đối chứng. Kịch bản nên đo: bắn liên tục súng tự đ
 - Đạn trong game tính theo **loại đạn** (các súng cùng loại dùng chung), nên kho đạn cũng theo loại.
 - Phụ kiện gắn súng (ống ngắm, giảm thanh) và màu sơn chưa được lưu khi cất vũ khí.
 - Định danh cốp bằng model + biển số: hai xe cùng model, cùng biển số (hiếm) sẽ dùng chung cốp.
-- "Chiến lợi phẩm": kho hỗ trợ mọi vật phẩm, nhưng túi đồ của HuntingFishing **chưa** nối vào Inventory chung.
+- Chiến lợi phẩm HuntingFishing (thịt, da, cá) đã nằm trong Inventory chung: mỗi món một chồng riêng với tên / giá trị / kg trong `Data`. Thuyền có khoang chứa 250 kg (không có cửa cốp, mở khi đứng trên / cạnh thuyền).
 - Vật phẩm được người chơi mang theo bị mất khi game tự lấy vũ khí (ví dụ bị bắt) – kho tự xóa theo.

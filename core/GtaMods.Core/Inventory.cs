@@ -46,7 +46,7 @@ namespace GtaMods.Core
             get
             {
                 float w = 0f;
-                for (int i = 0; i < Items.Count; i++) w += Inventory.WeightOf(Items[i].Id) * Items[i].Quantity;
+                for (int i = 0; i < Items.Count; i++) w += Inventory.StackWeight(Items[i]);
                 return w;
             }
         }
@@ -65,6 +65,9 @@ namespace GtaMods.Core
         }
 
         public bool CanFit(string id, int qty) => Weight + Inventory.WeightOf(id) * qty <= MaxWeight + 0.001f;
+
+        /// <summary>Chồng vật phẩm (có thể có trọng lượng riêng, ví dụ con cá 3.2kg) có nhét vừa không.</summary>
+        public bool CanFitStack(ItemStack s) => Weight + Inventory.StackWeight(s) <= MaxWeight + 0.001f;
 
         /// <summary>Số lượng tối đa của vật phẩm còn nhét vừa.</summary>
         public int MaxFit(string id)
@@ -96,6 +99,20 @@ namespace GtaMods.Core
         public static float WeightOf(string id) => Defs.TryGetValue(id, out ItemDef d) ? d.Weight : 0.5f;
 
         public static string NameOf(string id) => Defs.TryGetValue(id, out ItemDef d) ? d.Name : id;
+
+        /// <summary>Trọng lượng một chồng: dùng Data["kg"] (trọng lượng riêng mỗi đơn vị) nếu có, ngược lại theo định nghĩa.</summary>
+        public static float StackWeight(ItemStack s)
+        {
+            float per = s.Data.Count > 0 && s.Data.ContainsKey("kg") ? s.GetFloat("kg", WeightOf(s.Id)) : WeightOf(s.Id);
+            return per * s.Quantity;
+        }
+
+        /// <summary>Tên hiển thị: Data["name"] (ví dụ "Ca hong 3.2kg") nếu có, ngược lại tên trong định nghĩa.</summary>
+        public static string DisplayName(ItemStack s) =>
+            s.Data.TryGetValue("name", out string n) && !string.IsNullOrEmpty(n) ? n : NameOf(s.Id);
+
+        /// <summary>Giá trị (tiền) ghi trên vật phẩm, 0 nếu không có.</summary>
+        public static int ValueOf(ItemStack s) => (int)s.GetFloat("value", 0f);
 
         // ---------------------------------------------------------------- kho
 
@@ -192,7 +209,7 @@ namespace GtaMods.Core
         /// <summary>Chuyển một chồng (vật phẩm không xếp chồng) sang kho khác, giữ nguyên dữ liệu riêng.</summary>
         public static bool MoveStack(Container from, Container to, ItemStack s)
         {
-            if (!to.CanFit(s.Id, s.Quantity) || !from.Items.Remove(s)) return false;
+            if (!to.CanFitStack(s) || !from.Items.Remove(s)) return false;
             to.Items.Add(s);
             Changed(from);
             Changed(to);
@@ -293,6 +310,9 @@ namespace GtaMods.Core
         // ---------------------------------------------------------------- vật phẩm chuẩn
 
         public const string CashId = "cash";
+        public const string MeatId = "loot:meat";
+        public const string PeltId = "loot:pelt";
+        public const string FishId = "loot:fish";
 
         public static string WeaponItemId(uint weaponHash) => "weapon:" + weaponHash.ToString(CultureInfo.InvariantCulture);
         public static string AmmoItemId(uint ammoTypeHash) => "ammo:" + ammoTypeHash.ToString(CultureInfo.InvariantCulture);
@@ -312,6 +332,10 @@ namespace GtaMods.Core
         static Inventory()
         {
             Register(new ItemDef { Id = CashId, Name = "Tien mat ($)", Category = ItemCategory.Cash, Weight = 0.0001f, Stackable = true });
+            // Chiến lợi phẩm săn bắn / câu cá: mỗi món một chồng riêng (tên, giá trị, kg trong Data)
+            Register(new ItemDef { Id = MeatId, Name = "Thit", Category = ItemCategory.Loot, Weight = 3f, Stackable = false });
+            Register(new ItemDef { Id = PeltId, Name = "Da thu", Category = ItemCategory.Loot, Weight = 2f, Stackable = false });
+            Register(new ItemDef { Id = FishId, Name = "Ca", Category = ItemCategory.Loot, Weight = 1f, Stackable = false });
         }
 
         /// <summary>Đăng ký (một lần) định nghĩa cho vũ khí và loại đạn của nó.</summary>

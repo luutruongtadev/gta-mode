@@ -16,14 +16,14 @@
 | 6 | Life Simulation | 0 | 0 | 10 | 10 |
 | 7 | Body System | 0 | 0 | 5 | 5 |
 | 8 | Inventory | 5 | 0 | 3 | 8 |
-| 9 | Criminal System | 1 | 3 | 6 | 10 |
+| 9 | Criminal System | 2 | 2 | 6 | 10 |
 | 10 | Economy | 3 | 1 | 6 | 10 |
 | 11 | Living World | 1 | 1 | 10 | 12 |
 | 12 | Interaction | 0 | 0 | 7 | 7 |
 | 13 | Companion | 0 | 2 | 6 | 8 |
 | 14 | Phone | 0 | 2 | 3 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **33** | **24** | **95** | **152** |
+| | **Tổng** | **34** | **23** | **95** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -164,8 +164,8 @@
 |---|---|---|---|
 | Cướp cửa hàng tự do | 🟡 | ✅ | StoreRobbery |
 | Phi vụ ngẫu nhiên | 🔴 | ⬜ | |
-| Thu thập chiến lợi phẩm | 🟢 | 🟨 | Cướp ví (CarryInteract), săn bắn (HuntingFishing) – chưa nối Inventory chung |
-| Bán vật phẩm tại cửa hàng | 🟢 | 🟨 | HuntingFishing (thịt, da, cá) |
+| Thu thập chiến lợi phẩm | 🟢 | ✅ | Thịt, da, cá (HuntingFishing) nằm trong Inventory chung, cất được vào cốp; tiền cướp ví vào ví |
+| Bán vật phẩm tại cửa hàng | 🟢 | 🟨 | HuntingFishing (thịt, da, cá – bán cả hàng trong cốp xe / khoang thuyền đậu gần); chưa có cửa hàng cho vật phẩm khác |
 | Thị trường ngầm giả lập | 🟢 | ⬜ | |
 | Danh tiếng với băng nhóm | 🟢 | ⬜ | |
 | Lãnh thổ băng nhóm | 🟡 | ⬜ | |

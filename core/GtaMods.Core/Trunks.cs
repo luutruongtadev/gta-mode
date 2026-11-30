@@ -27,12 +27,21 @@ namespace GtaMods.Core
                 case VehicleClass.Utility: return 200f;
                 case VehicleClass.Industrial: return 250f;
                 case VehicleClass.Commercial: return 300f;
+                case VehicleClass.Boats: return 250f;  // khoang thuyền
                 default: return 0f; // mô tô, xe đạp, thuyền, máy bay, trực thăng, quân sự, tàu
             }
         }
 
+        public static bool IsBoat(Vehicle v) => v.ClassType == VehicleClass.Boats;
+
+        /// <summary>Có kho chứa: xe có cửa cốp, hoặc thuyền (khoang thuyền, không có cửa).</summary>
         public static bool HasTrunk(Vehicle v) =>
-            v != null && v.Exists() && !v.IsDead && CapacityKg(v) > 0f && v.Doors.Contains(VehicleDoorIndex.Trunk);
+            v != null && v.Exists() && !v.IsDead && CapacityKg(v) > 0f && (IsBoat(v) || v.Doors.Contains(VehicleDoorIndex.Trunk));
+
+        /// <summary>Khoảng cách tối đa tới điểm mở kho (thuyền to nên rộng hơn).</summary>
+        public static float AccessRadius(Vehicle v) => IsBoat(v) ? 4f : 1.6f;
+
+        public static string StorageName(Vehicle v) => (IsBoat(v) ? "Khoang " : "Cop ") + v.LocalizedName;
 
         /// <summary>Kho cốp của xe. Xe quan trọng (xe cá nhân / xe đang lái) được lưu ra file.</summary>
         public static Container ContainerFor(Vehicle v) =>
@@ -41,6 +50,7 @@ namespace GtaMods.Core
         /// <summary>Vị trí đứng sau đuôi xe (bone "boot" nếu có).</summary>
         public static Vector3 TrunkPosition(Vehicle v)
         {
+            if (IsBoat(v)) return v.Position;
             int bone = Function.Call<int>(Hash.GET_ENTITY_BONE_INDEX_BY_NAME, v, "boot");
             return bone != -1
                 ? Function.Call<Vector3>(Hash.GET_WORLD_POSITION_OF_ENTITY_BONE, v, bone)

@@ -4,7 +4,8 @@
     <RootNamespace>HuntingFishing</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- LemonUI.SHVDN3.dll phải được copy vào GTA V\scripts cùng mod -->
+    <!-- Cần GtaMods.Core.dll và LemonUI.SHVDN3.dll trong GTA V\scripts -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
     <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
   </ItemGroup>
 </Project>

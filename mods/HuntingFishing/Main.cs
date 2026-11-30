@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using GTA;
 using GTA.Math;
 using GTA.UI;
+using GtaMods.Core;
 using GtaMods.Shared;
 using LemonUI;
 using LemonUI.Menus;
@@ -34,7 +36,10 @@ namespace HuntingFishing
             new Shop { Name = "Cho ca Paleto Cove", Pos = new Vector3(-275.5f, 6635.8f, 7.4f), BuysFish = true },
         };
 
-        private readonly Inventory _inv;
+        private readonly LootBag _inv;
+        private readonly float _shopVehicleRange;
+        private string _lastCharacter;
+        private int _nextCharCheck;
         private readonly Hunting _hunting;
         private readonly Fishing _fishing;
         private readonly Keys _fishKey, _callKey, _bagKey;
@@ -49,7 +54,10 @@ namespace HuntingFishing
             _callKey = Settings.GetValue("Keys", "AnimalCall", Keys.B);
             _bagKey = Settings.GetValue("Keys", "Bag", Keys.I);
 
-            _inv = new Inventory(BaseDirectory, Settings.GetValue("General", "BagSize", 25));
+            // Túi đồ nay là kho đồ chung (GtaMods.Core), tính theo kg
+            _inv = new LootBag(BaseDirectory, Settings.GetValue("General", "CarryWeightKgWithoutWeaponSystem", 30f),
+                Settings.GetValue("General", "OverflowVehicleRange", 50f));
+            _shopVehicleRange = Settings.GetValue("General", "ShopVehicleRange", 30f);
             _hunting = new Hunting(_inv, Settings.GetValue("Hunting", "RequireKnife", false),
                 Settings.GetValue("Hunting", "CallCooldownSeconds", 90) * 1000);
             _fishing = new Fishing(_inv, _fishKey);
@@ -81,7 +89,13 @@ namespace HuntingFishing
 
         private void OnTick(object sender, EventArgs e)
         {
-            _inv.EnsureCharacter();
+            // Đổi nhân vật -> chuyển túi cũ của nhân vật đó (một lần); lưu file theo lô
+            if (ModUtil.Every(ref _nextCharCheck, 1000))
+            {
+                string who = Character.Current;
+                if (who != _lastCharacter) { _lastCharacter = who; _inv.MigrateCurrentCharacter(); }
+                SaveManager.Tick();
+            }
             _pool.Process();
 
             Ped player = ModUtil.PlayerPed;
@@ -115,12 +129,13 @@ namespace HuntingFishing
         {
             if (_bagMenu.Visible) { _bagMenu.Visible = false; return; }
             _bagMenu.Clear();
-            _bagMenu.Name = $"{_inv.Count}/{_inv.Max} mon - tong ${_inv.Items.Sum(i => i.Value):N0}";
-            if (_inv.Count == 0) _bagMenu.Add(new NativeItem("(Trong)", "Di san ban hoac cau ca"));
-            foreach (var g in _inv.Items.GroupBy(i => i.Kind))
+            List<Item> items = new List<Item>(_inv.Items);
+            _bagMenu.Name = $"Dang mang {_inv.WeightText} - do san/cau ${items.Sum(i => i.Value):N0}";
+            if (items.Count == 0) _bagMenu.Add(new NativeItem("(Trong)", "Di san ban hoac cau ca. Do trong cop xe xem bang cach mo cop."));
+            foreach (var g in items.GroupBy(i => i.Kind))
             {
                 _bagMenu.Add(new NativeSeparatorItem(KindName(g.Key)));
-                foreach (Item i in g) _bagMenu.Add(new NativeItem(i.Name) { AltTitle = $"${i.Value}" });
+                foreach (Item i in g) _bagMenu.Add(new NativeItem(i.Name, $"{i.Kg:0.0} kg") { AltTitle = $"${i.Value}" });
             }
             _bagMenu.Visible = true;
         }
@@ -135,7 +150,11 @@ namespace HuntingFishing
             _shopMenu.Clear();
             _shopMenu.Name = shop.Name;
 
-            var sellable = _inv.Items.Where(i => Accepts(shop, i)).ToList();
+            // Bán được cả đồ trên người lẫn đồ trong cốp xe / khoang thuyền đậu gần (cá ngừ, cá kiếm không vác tay được)
+            Container vehicle = _inv.NearbyVehicleStorage(_shopVehicleRange, out string vname);
+            var sellable = new List<Item>(_inv.Items).Where(i => Accepts(shop, i)).ToList();
+            if (vehicle != null) sellable.AddRange(new List<Item>(_inv.ItemsIn(vehicle)).Where(i => Accepts(shop, i)));
+            if (vehicle != null) _shopMenu.Name = $"{shop.Name} (gom ca {vname})";
             if (sellable.Count == 0)
             {
                 string wants = shop.BuysFish && shop.BuysGame ? "thit, da va ca" : shop.BuysFish ? "ca" : "thit va da thu";
@@ -160,7 +179,8 @@ namespace HuntingFishing
 
         private void Sell(Shop shop, Func<Item, bool> filter)
         {
-            int money = _inv.Sell(i => Accepts(shop, i) && filter(i));
+            Container vehicle = _inv.NearbyVehicleStorage(_shopVehicleRange, out _);
+            int money = _inv.Sell(new[] { _inv.Bag, vehicle }, i => Accepts(shop, i) && filter(i));
             if (money > 0)
             {
                 Game.Player.Money += money;

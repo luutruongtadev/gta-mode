@@ -22,27 +22,28 @@ namespace HuntingFishing
             public int Meat;       // giá thịt
             public int Pelt;       // giá da hoàn hảo (0 = không có da)
             public bool Livestock; // gia súc của người ta -> giết là phạm tội
+            public float MeatKg = 3f, PeltKg = 2f;
         }
 
         private static readonly Dictionary<string, Species> Table = new Dictionary<string, Species>
         {
-            ["a_c_deer"] = new Species { Name = "Huou", Meat = 120, Pelt = 300 },
-            ["a_c_boar"] = new Species { Name = "Lon rung", Meat = 100, Pelt = 250 },
-            ["a_c_mtlion"] = new Species { Name = "Bao su tu", Meat = 60, Pelt = 1200 },
-            ["a_c_panther"] = new Species { Name = "Bao den", Meat = 60, Pelt = 2000 },
-            ["a_c_coyote"] = new Species { Name = "Soi dong co", Meat = 40, Pelt = 250 },
-            ["a_c_rabbit_01"] = new Species { Name = "Tho", Meat = 20, Pelt = 90 },
-            ["a_c_rabbit_02"] = new Species { Name = "Tho", Meat = 20, Pelt = 90 },
-            ["a_c_chickenhawk"] = new Species { Name = "Dieu hau", Meat = 15, Pelt = 120 },
-            ["a_c_cormorant"] = new Species { Name = "Chim coc", Meat = 15, Pelt = 80 },
-            ["a_c_crow"] = new Species { Name = "Qua", Meat = 5, Pelt = 20 },
-            ["a_c_pigeon"] = new Species { Name = "Bo cau", Meat = 8, Pelt = 0 },
-            ["a_c_seagull"] = new Species { Name = "Mong bien", Meat = 5, Pelt = 15 },
-            ["a_c_sharktiger"] = new Species { Name = "Ca map ho", Meat = 400, Pelt = 0 },
-            ["a_c_sharkhammer"] = new Species { Name = "Ca map dau bua", Meat = 350, Pelt = 0 },
-            ["a_c_cow"] = new Species { Name = "Bo", Meat = 200, Pelt = 150, Livestock = true },
-            ["a_c_pig"] = new Species { Name = "Lon nha", Meat = 150, Pelt = 0, Livestock = true },
-            ["a_c_hen"] = new Species { Name = "Ga", Meat = 30, Pelt = 0, Livestock = true },
+            ["a_c_deer"] = new Species { Name = "Huou", Meat = 120, Pelt = 300, MeatKg = 4, PeltKg = 3 },
+            ["a_c_boar"] = new Species { Name = "Lon rung", Meat = 100, Pelt = 250, MeatKg = 4, PeltKg = 3 },
+            ["a_c_mtlion"] = new Species { Name = "Bao su tu", Meat = 60, Pelt = 1200, MeatKg = 3, PeltKg = 4 },
+            ["a_c_panther"] = new Species { Name = "Bao den", Meat = 60, Pelt = 2000, MeatKg = 3, PeltKg = 4 },
+            ["a_c_coyote"] = new Species { Name = "Soi dong co", Meat = 40, Pelt = 250, MeatKg = 2, PeltKg = 1.5f },
+            ["a_c_rabbit_01"] = new Species { Name = "Tho", Meat = 20, Pelt = 90, MeatKg = 1, PeltKg = 0.5f },
+            ["a_c_rabbit_02"] = new Species { Name = "Tho", Meat = 20, Pelt = 90, MeatKg = 1, PeltKg = 0.5f },
+            ["a_c_chickenhawk"] = new Species { Name = "Dieu hau", Meat = 15, Pelt = 120, MeatKg = 0.5f, PeltKg = 0.3f },
+            ["a_c_cormorant"] = new Species { Name = "Chim coc", Meat = 15, Pelt = 80, MeatKg = 0.5f, PeltKg = 0.3f },
+            ["a_c_crow"] = new Species { Name = "Qua", Meat = 5, Pelt = 20, MeatKg = 0.3f, PeltKg = 0.2f },
+            ["a_c_pigeon"] = new Species { Name = "Bo cau", Meat = 8, Pelt = 0, MeatKg = 0.3f },
+            ["a_c_seagull"] = new Species { Name = "Mong bien", Meat = 5, Pelt = 15, MeatKg = 0.3f, PeltKg = 0.2f },
+            ["a_c_sharktiger"] = new Species { Name = "Ca map ho", Meat = 400, Pelt = 0, MeatKg = 10 },
+            ["a_c_sharkhammer"] = new Species { Name = "Ca map dau bua", Meat = 350, Pelt = 0, MeatKg = 10 },
+            ["a_c_cow"] = new Species { Name = "Bo", Meat = 200, Pelt = 150, Livestock = true, MeatKg = 8, PeltKg = 4 },
+            ["a_c_pig"] = new Species { Name = "Lon nha", Meat = 150, Pelt = 0, Livestock = true, MeatKg = 5 },
+            ["a_c_hen"] = new Species { Name = "Ga", Meat = 30, Pelt = 0, Livestock = true, MeatKg = 1 },
         };
 
         private static readonly string[] QualityNames = { "~r~Hong", "~o~Kem", "~y~Tot", "~g~Hoan hao" };
@@ -57,14 +58,14 @@ namespace HuntingFishing
             ["LAGO"] = "swamp", ["ZANCUDO"] = "swamp", ["ALAMO"] = "swamp", ["ISHEIST"] = "island",
         };
 
-        private readonly Inventory _inv;
+        private readonly LootBag _inv;
         private readonly bool _requireKnife;
         private readonly int _callCooldownMs;
         private readonly HashSet<int> _skinned = new HashSet<int>();
         private readonly List<(Ped ped, Blip blip, int blipUntil, bool own)> _called = new List<(Ped, Blip, int, bool)>();
         private int _nextCall;
 
-        public Hunting(Inventory inv, bool requireKnife, int callCooldownMs)
+        public Hunting(LootBag inv, bool requireKnife, int callCooldownMs)
         {
             _inv = inv;
             _requireKnife = requireKnife;
@@ -97,7 +98,6 @@ namespace HuntingFishing
             ModUtil.HelpText(_carcassHelp);
             if (!Game.IsControlJustPressed(GTA.Control.Context)) return;
 
-            if (_inv.Full) { Notification.Show($"~r~Tui da day ({_inv.Max} mon).~s~ Hay ban bot."); return; }
             bool hasKnife = player.Weapons.HasWeapon(WeaponHash.Knife) || player.Weapons.HasWeapon(WeaponHash.SwitchBlade) ||
                             player.Weapons.HasWeapon(WeaponHash.Machete);
             if (_requireKnife && !hasKnife) { Notification.Show("~r~Can co dao (Knife/Machete) de lot da."); return; }
@@ -109,13 +109,23 @@ namespace HuntingFishing
             _carcass = null;
             var items = new List<Item>();
             int meat = quality == 0 ? sp.Meat / 2 : sp.Meat;
-            items.Add(new Item { Kind = ItemKind.Meat, Name = $"Thit {sp.Name}", Value = meat });
+            items.Add(new Item { Kind = ItemKind.Meat, Name = $"Thit {sp.Name}", Value = meat, Kg = sp.MeatKg });
             if (sp.Pelt > 0 && quality > 0)
-                items.Add(new Item { Kind = ItemKind.Pelt, Name = $"Da {sp.Name} ({StripColor(QualityNames[quality])})", Value = (int)(sp.Pelt * QualityMult[quality]) });
+                items.Add(new Item { Kind = ItemKind.Pelt, Name = $"Da {sp.Name} ({StripColor(QualityNames[quality])})",
+                                     Value = (int)(sp.Pelt * QualityMult[quality]), Kg = sp.PeltKg });
 
-            int added = _inv.Add(items);
-            string what = string.Join(", ", items.Take(added).Select(i => $"{i.Name} ~g~${i.Value}~s~"));
-            Notification.Show($"Thu duoc: {what}" + (added < items.Count ? "~n~~r~Tui day, bo lai mot phan." : ""));
+            // Cất vào kho đồ chung: người -> cốp xe / khoang thuyền gần; không đâu vừa thì bỏ lại
+            var lines = new List<string>();
+            bool lost = false;
+            foreach (Item it in items)
+            {
+                string where = _inv.Store(it);
+                if (where == null) { lost = true; continue; }
+                lines.Add($"{it.Name} ~g~${it.Value}~s~" + (where == "tui" ? "" : $" ~b~-> {where}~s~"));
+            }
+            Notification.Show((lines.Count > 0 ? "Thu duoc: " + string.Join(", ", lines) : "~r~Khong mang theo duoc gi.") +
+                              (lost ? "~n~~r~Qua nang, phai bo lai mot phan.~s~ Hay ban bot / cat vao cop xe." : "") +
+                              $"~n~Dang mang {_inv.WeightText}");
 
             if (sp.Livestock) ModBus.ReportCrime("Giet gia suc", 1, carcass.Position, false);
             carcass.Delete();

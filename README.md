@@ -106,7 +106,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
 | TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
-| HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
+| HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
@@ -258,7 +258,16 @@ Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ
 - Sau đó **giữ U để kéo, nhả để chùng dây**, giữ kim trong **vùng xanh** cho tới khi thanh tiến độ đầy. Kéo căng quá thì **đứt dây**, để dây chùng quá lâu thì **cá thoát**.
 - Loài cá tùy chỗ câu: **nước ngọt** (hồ Alamo, Zancudo…: chép, rô, trê, hồi), **biển gần bờ** (thu, hồng, bơn, vược), **biển sâu** (thêm cá ngừ và cá kiếm nặng tới 150kg). Ban đêm dễ gặp cá trê và cá vược hơn. Thỉnh thoảng câu phải ủng cũ.
 
-**Bán hàng**: các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua ở Sandy Shores và Paleto Bay mua thịt và da. Chợ cá ở Del Perro, Paleto Cove và Galilee mua cá (Galilee mua cả thịt và da). Bấm **I** để xem túi đồ, chứa tối đa 25 món.
+**Kho đồ chung** (cần `GtaMods.Core.dll`, đã kèm trong gói):
+- Thịt, da, cá nằm trong **kho đồ trên người**, tính bằng **kg**. Ví dụ: thịt hươu 4 kg, da báo 4 kg, cá theo đúng cân nặng câu được.
+- Kho này dùng chung giới hạn mang theo với vũ khí (30 kg nếu cài WeaponSystem). Mang quá nặng thì không chạy nước rút được.
+- Đồ quá nặng để vác (cá ngừ, cá kiếm tới 150 kg) tự được cho vào **cốp xe** hoặc **khoang thuyền** bạn vừa dùng, nếu trong vòng 50m. Không có chỗ chứa thì phải thả cá hoặc bỏ lại.
+- Dùng TrunkInventory (bấm E sau đuôi xe hoặc trên thuyền) để cất hoặc lấy thịt, da, cá. Thuyền có khoang chứa 250 kg.
+- Túi đồ cũ (bản trước, giới hạn 25 món) tự được chuyển sang kho mới ở lần chạy đầu.
+
+**Bán hàng**: cửa hàng mua cả đồ trên người lẫn đồ trong cốp xe hoặc khoang thuyền **đậu trong vòng 30m**, nên có thể chở cá lớn bằng thuyền hay xe tới chợ cá để bán.
+
+Các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua ở Sandy Shores và Paleto Bay mua thịt và da. Chợ cá ở Del Perro, Paleto Cove và Galilee mua cá (Galilee mua cả thịt và da). Bấm **I** để xem đồ săn, đồ câu đang mang và tổng số kg.
 
 **Kết hợp với WildAnimals**: mọi thú do WildAnimals sinh ra đều săn được. Còi gọi thú nhờ WildAnimals sinh thú, nên thú dữ được gọi tới sẽ **tấn công thật** (báo sư tử có thể vồ ngược lại thợ săn). Xác thú được giữ tới 300m để bạn bắn tỉa từ xa rồi vẫn kịp tới lột da. Chạy riêng HuntingFishing thì còi vẫn dụ được thú, nhưng thú dữ sẽ không tấn công.
 

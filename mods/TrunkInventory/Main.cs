@@ -86,7 +86,7 @@ namespace TrunkInventory
 
             if (_nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle())
             {
-                ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de mo cop xe");
+                ModUtil.HelpText(Trunks.IsBoat(_nearTrunk) ? "Nhan ~INPUT_CONTEXT~ de mo khoang thuyen" : "Nhan ~INPUT_CONTEXT~ de mo cop xe");
                 if (Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(_nearTrunk);
             }
             else if (_nearHome >= 0 && !player.IsInVehicle())
@@ -111,7 +111,7 @@ namespace TrunkInventory
             foreach (Vehicle v in SharedScan.Vehicles(6f))
             {
                 if (!Trunks.HasTrunk(v)) continue;
-                if (Trunks.TrunkPosition(v).DistanceTo(player.Position) < 1.6f) { _nearTrunk = v; return; }
+                if (Trunks.TrunkPosition(v).DistanceTo(player.Position) < Trunks.AccessRadius(v)) { _nearTrunk = v; return; }
             }
             for (int i = 0; i < Trunks.Homes.Length; i++)
                 if (Trunks.Homes[i].Pos.DistanceTo(player.Position) < 2.5f) { _nearHome = i; return; }
@@ -137,10 +137,10 @@ namespace TrunkInventory
         private void OpenTrunk(Vehicle v)
         {
             if (VehicleId.IsLockedForPlayer(v)) { Notification.Show("~r~Xe bi khoa.~s~ Khong mo duoc cop."); return; }
-            v.Doors[VehicleDoorIndex.Trunk].Open(false, false);
+            if (v.Doors.Contains(VehicleDoorIndex.Trunk)) v.Doors[VehicleDoorIndex.Trunk].Open(false, false);
             _openVehicle = v;
             _openPos = ModUtil.PlayerPed.Position;
-            Open(Trunks.ContainerFor(v), $"Cop {v.LocalizedName}");
+            Open(Trunks.ContainerFor(v), Trunks.StorageName(v));
         }
 
         private void Open(Container storage, string name)
@@ -153,7 +153,8 @@ namespace TrunkInventory
 
         private void CloseStorage()
         {
-            if (_openVehicle != null && _openVehicle.Exists()) _openVehicle.Doors[VehicleDoorIndex.Trunk].Close(false);
+            if (_openVehicle != null && _openVehicle.Exists() && _openVehicle.Doors.Contains(VehicleDoorIndex.Trunk))
+                _openVehicle.Doors[VehicleDoorIndex.Trunk].Close(false);
             _openVehicle = null;
             _storage = null;
         }
@@ -199,7 +200,7 @@ namespace TrunkInventory
             {
                 if (Inventory.IsWeaponItem(s.Id, out _) || Inventory.IsAmmoItem(s.Id, out _)) continue;
                 ItemStack stack = s;
-                var item = new NativeItem(Inventory.NameOf(s.Id), "") { AltTitle = $"x{s.Quantity}" };
+                var item = new NativeItem(Inventory.DisplayName(s), OtherDesc(s)) { AltTitle = OtherAlt(s) };
                 item.Activated += (o, e) => MoveOther(me, _storage, stack);
                 _menu.Add(item);
             }
@@ -229,7 +230,7 @@ namespace TrunkInventory
                 }
                 else
                 {
-                    var item = new NativeItem(Inventory.NameOf(s.Id), "") { AltTitle = $"x{s.Quantity}" };
+                    var item = new NativeItem(Inventory.DisplayName(s), OtherDesc(s)) { AltTitle = OtherAlt(s) };
                     item.Activated += (o, e) => MoveOther(_storage, me, stack);
                     _menu.Add(item);
                 }
@@ -237,6 +238,14 @@ namespace TrunkInventory
 
             if (_menu.Items.Count > 0) _menu.SelectedIndex = Math.Min(Math.Max(selected, 0), _menu.Items.Count - 1);
         }
+
+        private static string OtherAlt(ItemStack s)
+        {
+            int value = Inventory.ValueOf(s);
+            return value > 0 ? $"${value:N0}" : $"x{s.Quantity}";
+        }
+
+        private static string OtherDesc(ItemStack s) => $"{Inventory.StackWeight(s):0.0} kg";
 
         /// <summary>Mục chọn số lượng: các mức cố định + "Tat ca".</summary>
         private void AddAmountItem(string title, string desc, int[] amounts, int max, Action<int> act)
@@ -351,7 +360,7 @@ namespace TrunkInventory
         {
             ItemDef def = Inventory.Def(s.Id);
             bool ok = def != null && !def.Stackable ? Inventory.MoveStack(from, to, s) : Inventory.Move(from, to, s.Id, s.Quantity) > 0;
-            if (!ok) Notification.Show("~r~Khong du cho.");
+            if (!ok) Notification.Show("~r~Khong du cho (qua nang).");
             Rebuild();
         }
     }

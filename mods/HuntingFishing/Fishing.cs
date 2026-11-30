@@ -58,7 +58,7 @@ namespace HuntingFishing
 
         private const string Scenario = "WORLD_HUMAN_STAND_FISHING";
 
-        private readonly Inventory _inv;
+        private readonly LootBag _inv;
         private readonly Keys _key;
 
         private State _state;
@@ -72,7 +72,7 @@ namespace HuntingFishing
         private readonly ContainerElement _barBg, _barZone, _barMarker, _progBg, _progFill;
         private readonly TextElement _label;
 
-        public Fishing(Inventory inv, Keys key)
+        public Fishing(LootBag inv, Keys key)
         {
             _inv = inv;
             _key = key;
@@ -105,7 +105,6 @@ namespace HuntingFishing
             Ped player = ModUtil.PlayerPed;
             if (player.IsInVehicle() || player.IsSwimming || player.IsDead) return;
             if (!WaterAhead(player, out bool deep)) { Notification.Show("~o~Hay dung o bo, cau tau hoac tren thuyen, nhin ra mat nuoc."); return; }
-            if (_inv.Full) { Notification.Show($"~r~Tui da day ({_inv.Max} mon).~s~ Hay ban bot."); return; }
 
             bool fresh = FreshZones.Contains(ModUtil.ZoneAt(player.Position));
             _pool = fresh ? Fresh : deep ? DeepSea : Sea;
@@ -236,8 +235,11 @@ namespace HuntingFishing
                 Stop($"Ban keo len... ~o~{_fish.Name}~s~. Xui qua!");
                 return;
             }
-            _inv.Add(new[] { new Item { Kind = ItemKind.Fish, Name = name, Value = value } });
-            Stop($"~g~Cau duoc {name}!~s~ Gia tri ~g~${value}~s~  ({_inv.Count}/{_inv.Max} mon trong tui)");
+            string where = _inv.Store(new Item { Kind = ItemKind.Fish, Name = name, Value = value, Kg = _kg });
+            if (where == null)
+                Stop($"~g~Cau duoc {name}!~s~ Nhung ~r~qua nang de mang~s~ ({_inv.WeightText}) va khong co cop xe / thuyen gan -> phai tha ca.");
+            else
+                Stop($"~g~Cau duoc {name}!~s~ Gia tri ~g~${value}~s~ -> {(where == "tui" ? $"tui ({_inv.WeightText})" : where)}");
         }
 
         public void Stop(string message)
