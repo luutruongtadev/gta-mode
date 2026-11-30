@@ -17,7 +17,7 @@ hits=$(grep -rnE '"[A-Za-z]:\\\\|"\.\.[\\/]|[\\/]\.\.[\\/]' $SRC --include=*.cs 
 [ -n "$hits" ] && report "Duong dan tuyet doi hoac '..'" "$hits" || echo "  [OK]"
 
 echo "3) Ghi file chi o cac cho da duyet (log, cau hinh, du lieu luu, bao cao benchmark):"
-allowed='core/GtaMods.Core/EventBus.cs|shared/Perf.cs|mods/ModManager/Main.cs|mods/PerfMonitor/Main.cs'
+allowed='core/GtaMods.Core/EventBus.cs|shared/Perf.cs|mods/ModManager/Main.cs|mods/ModManager/SelfTest.cs|mods/PerfMonitor/Main.cs'
 hits=$(grep -rnE 'File\.(Write|Append|Replace|Move|Create|Open)|new StreamWriter|new FileStream' $SRC --include=*.cs | grep -vE "^($allowed):" || true)
 [ -n "$hits" ] && report "Ghi file o cho chua duoc duyet (xem lai roi them vao danh sach)" "$hits" || echo "  [OK]"
 
@@ -27,7 +27,7 @@ hits=$(grep -rnE 'ScriptSettings\.Load\(|File\.(ReadAll|Exists|Write|Append)' $S
 [ -n "$hits" ] && report "Duong dan file khong ro nguon goc" "$hits" || echo "  [OK]"
 
 echo "5) Ten file du lieu chi la cac file cua bo mod:"
-hits=$(grep -rnoE 'Path\.Combine\([^,]+, *"[^"]+"' $SRC --include=*.cs | grep -vE '"(GtaMods\.(ini|log|save\.ini)|[A-Za-z]+\.data\.ini|WeaponLimit\.data\.ini|HuntingFishing\.data\.ini)"' | grep -vE 'GtaMods-benchmark' || true)
+hits=$(grep -rnoE 'Path\.Combine\([^,]+, *"[^"]+"' $SRC --include=*.cs | grep -vE '"(GtaMods\.(ini|log|save\.ini)|[A-Za-z]+\.data\.ini|WeaponLimit\.data\.ini|WeaponLimit\.dll|HuntingFishing\.data\.ini)"' | grep -vE 'GtaMods-(benchmark|selftest)' || true)
 [ -n "$hits" ] && report "File du lieu la" "$hits" || echo "  [OK]"
 
 if [ $fail -eq 0 ]; then echo "KET QUA: an toan - khong co thao tac nao dung vao file game."; else echo "KET QUA: CO VI PHAM"; fi

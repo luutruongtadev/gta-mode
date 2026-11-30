@@ -51,7 +51,7 @@ namespace VehicleTheft
 
             ModBus.SetFlag("VehicleTheft", true);
             Tick += Perf.Wrap(this, "VehicleTheft", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => ModBus.SetFlag("VehicleTheft", false);
         }
 

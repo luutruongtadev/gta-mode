@@ -22,7 +22,7 @@ namespace ModTemplate
 
             // Bọc tick: đo thời gian xử lý, bắt lỗi, bật/tắt qua GtaMods.ini [Modules]
             Tick += Perf.Wrap(this, "ModTemplate", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += OnAborted;
         }
 

@@ -74,6 +74,11 @@ namespace ModManager
             _main.AddSubMenu(_modules).Description = "Bat / tat tung mod. Tat co hieu luc ngay.";
             _main.AddSubMenu(_features).Description = "Bat / tat tung tinh nang ben trong mod (can Insert).";
             _main.AddSubMenu(_perf).Description = "Preset Potato / Low / Balanced / High, FPS muc tieu (can Insert).";
+            var selfTest = new NativeItem("Tu kiem tra bo mod",
+                "Kiem tra mod nao dang chay, thu vien nap dung chua, cac mod co ket noi voi nhau khong. Ghi bao cao ra scripts\\GtaMods-selftest.txt de gui cho nguoi lam mod.");
+            selfTest.Activated += (s, e) => SelfTest.Run(BaseDirectory);
+            _main.Add(selfTest);
+
             var uninstall = new NativeItem("Chuan bi go mod an toan",
                 "Tat WeaponSystem / TrunkInventory / Economy, rut het tien ngan hang, tra moi vu khi / dan / tien trong cop xe & tu do ve nhan vat. Sau do LUU GAME roi go mod.");
             uninstall.Activated += (s, e) => PrepareUninstall();
@@ -85,7 +90,7 @@ namespace ModManager
             _main.Shown += (s, e) => Rebuild();
 
             Tick += OnTick;
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
         }
 
         private void OnKeyDown(object sender, KeyEventArgs e)

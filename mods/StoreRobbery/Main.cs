@@ -100,11 +100,13 @@ namespace StoreRobbery
 
         // ------------------------------------------------------------------ bắt đầu
 
+        private readonly OutputArgument _aimArg = new OutputArgument();
+
         private Ped AimTarget()
         {
             Entity e = Game.Player.TargetedEntity;
             if (e is Ped p1) return p1;
-            var arg = new OutputArgument();
+            OutputArgument arg = _aimArg;
             if (Function.Call<bool>(Hash.GET_ENTITY_PLAYER_IS_FREE_AIMING_AT, Game.Player, arg))
             {
                 Entity free = arg.GetResult<Entity>();

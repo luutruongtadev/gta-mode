@@ -39,7 +39,7 @@ namespace QuickMask
             _data = ScriptSettings.Load(Path.Combine(BaseDirectory, "QuickMask.data.ini"));
 
             Tick += GtaMods.Shared.Perf.Wrap(this, "QuickMask", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
         }
 
         // ------------------------------------------------------------------ dữ liệu

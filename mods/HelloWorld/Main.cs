@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 using GTA;
+using GtaMods.Shared;
 using GTA.Math;
 using GTA.UI;
 
@@ -28,7 +29,7 @@ namespace HelloWorld
             _vehicleModel = Settings.GetValue("Vehicle", "Model", "adder");
 
             Tick += OnTick;
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += OnAborted;
         }
 

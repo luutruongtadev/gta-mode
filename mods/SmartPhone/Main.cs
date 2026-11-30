@@ -83,7 +83,7 @@ namespace SmartPhone
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
             Tick += GtaMods.Shared.Perf.Wrap(this, "SmartPhone", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => { PutAway(); EndTaxi(true); DismissCrew(); EndJob(null); ToggleStoreMap(false); };
         }
 

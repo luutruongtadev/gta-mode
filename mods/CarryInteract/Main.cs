@@ -45,7 +45,7 @@ namespace CarryInteract
             _walletMax = Settings.GetValue("Rob", "WalletMax", 400);
 
             Tick += Perf.Wrap(this, "CarryInteract", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => { Drop(false); SetCrouch(false); };
         }
 
@@ -190,6 +190,8 @@ namespace CarryInteract
 
         // ------------------------------------------------------------------ chĩa súng / cướp
 
+        private readonly OutputArgument _aimArg = new OutputArgument(); // dùng lại mỗi frame khi ngắm
+
         private void TickIntimidate(Ped player)
         {
             if (_carried != null || player.Weapons.Current.Hash == WeaponHash.Unarmed || !Game.Player.IsAiming)
@@ -201,7 +203,7 @@ namespace CarryInteract
             Ped target = Game.Player.TargetedEntity as Ped;
             if (target == null)
             {
-                var arg = new OutputArgument();
+                OutputArgument arg = _aimArg;
                 if (Function.Call<bool>(Hash.GET_ENTITY_PLAYER_IS_FREE_AIMING_AT, Game.Player, arg))
                     target = arg.GetResult<Entity>() as Ped;
             }

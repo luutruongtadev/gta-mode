@@ -162,14 +162,21 @@ namespace GtaMods.Core
     /// <summary>Nhân vật hiện tại (Michael / Franklin / Trevor / Other) - dùng làm khóa dữ liệu.</summary>
     public static class Character
     {
+        private static int _michael, _franklin, _trevor; // hash model tính một lần (hàm này được gọi mỗi frame)
         public static string Current
         {
             get
             {
+                if (_michael == 0)
+                {
+                    _michael = Game.GenerateHash("player_zero");
+                    _franklin = Game.GenerateHash("player_one");
+                    _trevor = Game.GenerateHash("player_two");
+                }
                 int h = Game.Player.Character.Model.Hash;
-                if (h == Game.GenerateHash("player_zero")) return "Michael";
-                if (h == Game.GenerateHash("player_one")) return "Franklin";
-                if (h == Game.GenerateHash("player_two")) return "Trevor";
+                if (h == _michael) return "Michael";
+                if (h == _franklin) return "Franklin";
+                if (h == _trevor) return "Trevor";
                 return "Other";
             }
         }

@@ -58,7 +58,7 @@ namespace LivelyNPC
             _talkKey = Settings.GetValue("Reactions", "TalkKey", Keys.Y);
 
             Tick += Perf.Wrap(this, "LivelyNPC", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => ReleaseAll();
         }
 
@@ -250,10 +250,13 @@ namespace LivelyNPC
             EventHandler handler = null;
             handler = (s, e) =>
             {
+              // Handler riêng (ngoài Perf.Wrap): lỗi ở đây sẽ làm ScriptHookVDotNet dừng cả mod -> tự bắt lỗi
+              try
+              {
                 if (!ModUtil.IsAlive(driver) || Game.GameTime - start > 20_000)
                 {
                     Tick -= handler;
-                    if (driver.Exists()) { driver.BlockPermanentEvents = false; driver.MarkAsNoLongerNeeded(); }
+                    if (driver != null && driver.Exists()) { driver.BlockPermanentEvents = false; driver.MarkAsNoLongerNeeded(); }
                     return;
                 }
                 if (driver.Position.DistanceTo(ModUtil.PlayerPed.Position) < 3f)
@@ -265,10 +268,17 @@ namespace LivelyNPC
                     else
                     {
                         driver.Task.ClearAll();
-                        driver.Task.EnterVehicle(driver.LastVehicle, VehicleSeat.Driver);
+                        Vehicle car = driver.LastVehicle;
+                        if (car != null && car.Exists() && !car.IsDead) driver.Task.EnterVehicle(car, VehicleSeat.Driver);
+                        else driver.Task.WanderAround();
                     }
                     driver.MarkAsNoLongerNeeded();
                 }
+              }
+              catch
+              {
+                  Tick -= handler;
+              }
             };
             Tick += handler;
         }

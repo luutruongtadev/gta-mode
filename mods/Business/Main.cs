@@ -66,7 +66,7 @@ namespace Business
             ModBus.RegisterBusinessCollectAll(CollectAllSafes);
 
             Tick += Perf.Wrap(this, ModName, OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) =>
             {
                 SaveAll();
@@ -117,7 +117,7 @@ namespace Business
             if (_character != null) SaveAll();
             _character = who;
             Owned.Clear();
-            _lastDay = int.Parse(SaveManager.Get(Section, "_day", "-1"));
+            if (!int.TryParse(SaveManager.Get(Section, "_day", "-1"), out _lastDay)) _lastDay = -1; // file lưu hỏng -> bắt đầu lại ngày
             foreach (SiteDef d in SitesList)
             {
                 string raw = SaveManager.Get(Section, d.Id, "");

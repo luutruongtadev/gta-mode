@@ -317,6 +317,24 @@ namespace GtaMods.Shared
             };
         }
 
+        /// <summary>
+        /// Bọc xử lý phím (KeyDown): lỗi chỉ được ghi log, không để ScriptHookVDotNet dừng cả mod.
+        /// Bỏ qua khi module bị tắt / đang tạm dừng toàn bộ (benchmark).
+        /// </summary>
+        public static System.Windows.Forms.KeyEventHandler WrapKey(string name, System.Windows.Forms.KeyEventHandler handler)
+        {
+            int lastLog = -100000;
+            return (s, e) =>
+            {
+                if (IsRuntimeDisabled(name) || (Installed.TryGetValue(name, out bool running) && !running)) return;
+                try { handler(s, e); }
+                catch (Exception ex)
+                {
+                    if (Game.GameTime - lastLog > 10_000) { lastLog = Game.GameTime; Log(name, "Loi xu ly phim: " + ex); }
+                }
+            };
+        }
+
         private static void Log(string module, string message)
         {
             try

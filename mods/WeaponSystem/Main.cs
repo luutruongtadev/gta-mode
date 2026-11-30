@@ -88,6 +88,7 @@ namespace WeaponSystem
         private ItemStack _currentItem;
         private ClassInfo _currentClass;
         private int _lastClip = -1;
+        private readonly OutputArgument _clipArg = new OutputArgument(); // dùng lại mỗi frame, không cấp phát mới
         private int _blockFireUntil;
         private bool _durDirty;
         private int _nextSync;
@@ -124,7 +125,7 @@ namespace WeaponSystem
             ModBus.SetFlag(ModName, true);
 
             Tick += Perf.Wrap(this, ModName, OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) =>
             {
                 WeaponRules.CanCarry = null;
@@ -302,9 +303,8 @@ namespace WeaponSystem
             }
 
             // Đếm phát bắn bằng số đạn trong băng (chính xác hơn IsShooting với súng tự động)
-            var clipArg = new OutputArgument();
-            Function.Call<bool>(Hash.GET_AMMO_IN_CLIP, player, hash, clipArg);
-            int clip = clipArg.GetResult<int>();
+            Function.Call<bool>(Hash.GET_AMMO_IN_CLIP, player, hash, _clipArg);
+            int clip = _clipArg.GetResult<int>();
             int shots = _lastClip >= 0 && clip < _lastClip && player.IsShooting ? _lastClip - clip : 0;
             _lastClip = clip;
 

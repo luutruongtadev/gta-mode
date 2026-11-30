@@ -1,6 +1,7 @@
 using System;
 using System.Windows.Forms;
 using GTA;
+using GtaMods.Shared;
 using GTA.Math;
 using GTA.Native;
 using LemonUI;
@@ -60,7 +61,7 @@ namespace Trainer
             BuildTeleportMenu();
 
             Tick += GtaMods.Shared.Perf.Wrap(this, "Trainer", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => ResetToggles();
         }
 

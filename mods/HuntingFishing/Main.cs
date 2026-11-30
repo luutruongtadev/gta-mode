@@ -78,7 +78,7 @@ namespace HuntingFishing
             }
 
             Tick += Perf.Wrap(this, "HuntingFishing", OnTick);
-            KeyDown += OnKeyDown;
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) =>
             {
                 _fishing.Stop(null);
