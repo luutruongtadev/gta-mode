@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+Directory.Build.user.props
+*.log

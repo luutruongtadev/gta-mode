@@ -1,0 +1,14 @@
+<Project>
+  <!-- Sau khi build: copy DLL (+ file .ini nếu có) vào dist/ và, nếu đã khai báo GTA5Dir, vào GTA V/scripts -->
+  <Target Name="CopyModOutput" AfterTargets="Build">
+    <ItemGroup>
+      <ModFiles Include="$(TargetPath)" />
+      <ModFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+      <ModFiles Include="$(MSBuildProjectDirectory)\*.ini" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(DistDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ModFiles)" DestinationFolder="$(GTA5Dir)\scripts"
+          SkipUnchangedFiles="true" Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)')" />
+    <Message Importance="high" Text="[$(TargetName)] -> $(GTA5Dir)\scripts" Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)')" />
+  </Target>
+</Project>
