@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>WeaponSystem</AssemblyName>
+    <RootNamespace>WeaponSystem</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- GtaMods.Core.dll phải được copy vào GTA V\scripts cùng mod -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+  </ItemGroup>
+</Project>

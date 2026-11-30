@@ -14,6 +14,7 @@ for proj in "$root"/mods/*/*.csproj; do
   cp "$rel/$name.dll" "$stage/scripts/"
   [[ -f "$rel/$name.ini" ]] && cp "$rel/$name.ini" "$stage/scripts/"
   grep -q 'LemonUI.SHVDN3' "$proj" && cp "$rel/LemonUI.SHVDN3.dll" "$stage/scripts/"
+  grep -q 'GtaMods.Core' "$proj" && cp "$rel/GtaMods.Core.dll" "$stage/scripts/"
   (cd "$stage" && zip -qr "$out/$name.zip" scripts)
   rm -rf "$stage"
   echo "  $name.zip"

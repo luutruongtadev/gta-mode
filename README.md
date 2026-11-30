@@ -23,7 +23,10 @@ mods/
   Economy/                      ví tiền mặt + ngân hàng + ATM
   SmartPolice/                  cảnh sát thông minh: chốt chặn, dải đinh, bộ đàm
   SmartPhone/                   điện thoại: taxi, đồng bọn, xe cá nhân, việc làm
-  WeaponLimit/                  giới hạn vũ khí mang theo, cất vào cốp xe / tủ ở nhà
+  WeaponLimit/                  (CŨ - đã được thay bởi WeaponSystem + TrunkInventory)
+  WeaponSystem/                 quản lý vũ khí: giới hạn, trọng lượng, độ bền, kẹt súng, độ giật, đổi súng
+  TrunkInventory/               kho đồ cốp xe & tủ ở nhà: vũ khí, đạn, tiền, vật phẩm
+core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBus, SaveManager, NpcControl...)
   HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
   VehicleTheft/                 xe đậu bị khóa, đập kính, cạy khóa, câu điện
   QuickMask/                    đeo/tháo mặt nạ nhanh, nối với hệ thống nhận diện
@@ -100,7 +103,9 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM |
 | SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini`, `LemonUI.SHVDN3.dll` | F2 |
-| WeaponLimit | `WeaponLimit.dll`, `WeaponLimit.ini`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
+| ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
+| WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
+| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
@@ -198,7 +203,31 @@ Bấm **F2** để mở điện thoại:
 - **Bản đồ cửa hàng**: hiện các cửa hàng cướp được trên bản đồ.
 - Xem **số dư ngân hàng** (cần mod Economy), giờ và thời tiết.
 
-## Mod: WeaponLimit (giới hạn vũ khí & cốp xe)
+## Mod: WeaponSystem + TrunkInventory (thay cho WeaponLimit)
+
+Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ thuật nằm ở [docs/NEXTGEN_MODULES.md](docs/NEXTGEN_MODULES.md).
+
+**WeaponSystem: quản lý vũ khí**
+- **Giới hạn mang theo**: 1 vũ khí **chính** (súng dài), 2 vũ khí **phụ** (súng ngắn), 1 vũ khí **cận chiến**, 2 loại vũ khí **ném**. Tổng trọng lượng mang theo tối đa **30 kg** (vũ khí + đạn + đồ). Mang quá nặng thì không chạy nước rút được.
+- Nhặt hoặc mua quá giới hạn: vũ khí tự được cất vào cốp chiếc xe bạn vừa đi (nếu ở gần), không thì gửi về tủ ở nhà.
+- **Độ bền**: giảm theo số viên đã bắn. Độ bền dưới 60% thì súng bắt đầu **kẹt** (tỉ lệ tăng dần). Độ bền 0% thì không bắn được nữa.
+- **Bảo dưỡng**: cầm súng, đứng ở cốp xe hoặc ở nhà, bấm **T** và chờ 4 giây. Tốn tiền tùy loại súng và mức hao mòn.
+- **Độ giật**: camera bị đẩy lên mỗi phát bắn, súng càng mòn càng giật mạnh.
+- **Đổi vũ khí**: sau khi đổi súng phải chờ một chút mới bắn được, súng càng nặng chờ càng lâu.
+- Khi ngắm súng, góc phải màn hình hiện độ bền và số kg đang mang.
+- Độ giật và tốc độ đổi súng là **giả lập**. Script không sửa được thông số thật của súng, vì chúng nằm trong file dữ liệu của game.
+
+**TrunkInventory: kho đồ cốp xe**
+- Đứng **sau đuôi xe** bấm **E**: cửa cốp mở ra, cùng menu *Trên người* / *Trong kho*.
+- Cất hoặc lấy được: **vũ khí** (giữ nguyên độ bền), **đạn** theo loại (chọn số lượng), **tiền mặt**, **vật phẩm và chiến lợi phẩm**.
+- **Sức chứa theo loại xe**: siêu xe 20 kg, xe thể thao 30, sedan 60, SUV 90, xe địa hình 120, xe van 200, xe tải 300. Mô tô, thuyền và máy bay không có cốp.
+- Xe bị khóa mà không phải xe của bạn thì không mở được cốp. Dùng VehicleTheft để vào xe trước.
+- Cốp **xe cá nhân** và **xe bạn vừa lái** được lưu qua các lần chơi. Xe bị **phá hủy** thì mất đồ trong cốp (tắt được).
+- **Tủ đồ ở nhà** của Michael, Franklin và Trevor dùng cùng menu này.
+
+**Chuyển từ WeaponLimit**: gỡ `WeaponLimit.dll`. Lần chạy đầu, đồ trong cốp và tủ cũ tự được chuyển sang. Nếu vẫn để WeaponLimit thì nó tự đứng yên.
+
+## Mod: WeaponLimit (CŨ – đã thay thế)
 
 - Trên người chỉ mang được **1 súng dài** (tiểu liên, súng trường, shotgun, bắn tỉa, súng máy, vũ khí hạng nặng), **2 súng ngắn**, **1 vũ khí cận chiến** và **1 loại vũ khí ném**. Các con số này đổi được trong `.ini`.
 - Đứng **sau đuôi xe** bấm **E** để mở cốp: cất hoặc lấy vũ khí, có giữ lại số đạn. Cốp xe lưu theo **biển số**, nên xe cá nhân giữ đồ qua các lần chơi.

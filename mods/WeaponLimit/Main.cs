@@ -55,6 +55,7 @@ namespace WeaponLimit
         private Vehicle _openVehicle;
         private Vector3 _storagePos;
         private int _nextCheck, _nextNearCheck;
+        private bool _retiredNotice;
         private Vehicle _nearTrunk;
         private int _nearHome = -1;
 
@@ -169,6 +170,18 @@ namespace WeaponLimit
 
         private void OnTick(object sender, EventArgs e)
         {
+            // Đã được thay thế bởi WeaponSystem / TrunkInventory (dữ liệu tự chuyển sang) -> đứng yên để không xung đột
+            if (ModBus.HasFlag("WeaponSystem") || ModBus.HasFlag("TrunkInventory"))
+            {
+                if (!_retiredNotice)
+                {
+                    _retiredNotice = true;
+                    Notification.Show("~o~WeaponLimit~s~ da duoc thay the boi WeaponSystem/TrunkInventory. Hay go WeaponLimit.dll.");
+                }
+                if (_menu.Visible) _menu.Visible = false;
+                return;
+            }
+
             _pool.Process();
             Ped player = ModUtil.PlayerPed;
             if (player.IsDead) { if (_menu.Visible) _menu.Visible = false; return; }

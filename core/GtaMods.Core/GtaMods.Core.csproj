@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Thư viện dùng chung (không chứa Script). Phải được copy vào GTA V\scripts cùng các mod dùng nó. -->
+  <PropertyGroup>
+    <AssemblyName>GtaMods.Core</AssemblyName>
+    <RootNamespace>GtaMods.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

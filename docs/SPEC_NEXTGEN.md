@@ -1,6 +1,8 @@
 # Đặc tả: GTA V – Next Generation Gameplay Overhaul (bản nháp)
 
-> Do chủ repo cung cấp. Chủ repo đã **bỏ mục 5.2 (thương tích) và 5.3 (NPC Combat AI)** – không triển khai.
+> Do chủ repo cung cấp. Chủ repo đã **bỏ mục 3 (Advanced NPC AI), 5.2 (thương tích) và 5.3 (NPC Combat AI)** – không triển khai.
+> Phạm vi còn lại: **mục 2 (Core Framework), mục 4 (Vehicle Trunk Inventory), mục 5.1 (Quản lý vũ khí)**.
+> Quyết định kiến trúc (theo đề xuất, chủ repo không phản đối): Core là `GtaMods.Core.dll` dùng chung; module mới thay thế WeaponLimit và chuyển dữ liệu cũ.
 > Áp dụng cùng `docs/PERFORMANCE_GUIDELINES.md`. Thứ tự ưu tiên ở đây: **Ổn định → Hiệu năng → Tương thích → Chiều sâu → Chân thực → Số lượng tính năng.**
 > **Không tự ý bổ sung tính năng ngoài phạm vi được yêu cầu.**
 
@@ -16,19 +18,7 @@ Core Manager · Configuration Manager · Module Manager · Entity Manager · NPC
 - **Quản lý quyền điều khiển NPC** để các module không ghi đè task của nhau.
 - Xử lý lỗi riêng từng module; một module lỗi không làm sập hệ thống.
 
-## 3. Advanced NPC AI
-### 3.1 Tính cách
-Nhút nhát · Can đảm · Hung hăng · Bình tĩnh · Thân thiện · Khó chịu · Tò mò · Ích kỷ · Thích giúp đỡ · Có xu hướng phạm tội. Ảnh hưởng phản ứng với người chơi và môi trường.
-### 3.2 Cảm xúc và hành vi
-Sợ hãi · Tức giận · Hoảng loạn · Nghi ngờ · Tò mò · Thù địch · Thân thiện · Mức độ can đảm · Tinh thần chiến đấu. Phản ứng theo tính cách, hoàn cảnh, mức nguy hiểm – không dùng một hành vi cố định.
-### 3.3 Trí nhớ
-Nhớ người chơi từng giúp / tấn công; tương tác tiêu cực / tích cực; đổi thái độ khi gặp lại; trí nhớ suy giảm theo thời gian. Chỉ lưu NPC quan trọng hoặc từng tương tác.
-### 3.4 Phản ứng nâng cao
-Tự vệ · Đầu hàng · Bỏ chạy · Cầu cứu · Gọi cảnh sát bằng hệ thống gốc · Giúp người bị thương · Nổi nóng khi va chạm giao thông · Phản ứng khi người chơi mang vũ khí · Phản ứng khi chứng kiến đánh nhau · Tò mò trước sự kiện bất thường · Phản ứng với hành vi của NPC khác.
-### 3.5 Tương tác trực tiếp
-Chào hỏi · Trò chuyện · Khiêu khích · Đe dọa · Xin lỗi · Cảm ơn · Hỏi thông tin · Kết thúc tương tác. Dùng hội thoại/giọng/animation có sẵn. Không AI tạo sinh/LLM.
-### 3.6 Hành vi xã hội
-Trò chuyện nhóm · Phản ứng nhóm · Bảo vệ bạn bè · Giúp đỡ nhau · Tụ tập quan sát sự kiện · Nghề nghiệp giả lập · Hành vi theo thời gian & khu vực · Lịch sinh hoạt giản lược. Chỉ tạo hành vi quanh người chơi.
+## ~~3. Advanced NPC AI~~ – đã bỏ theo yêu cầu chủ repo
 
 ## 4. Vehicle Trunk Inventory
 Chỉ kho đồ cốp xe (không nhiên liệu, bảo dưỡng, mòn lốp, lái xe riêng).

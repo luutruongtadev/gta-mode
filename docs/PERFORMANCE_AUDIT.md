@@ -37,6 +37,9 @@
 | WildAnimals | MEDIUM | Spawn thú (tải model), AI thú | Simulation LOD 150ms / 750ms / 2.5s theo khoảng cách; spawn chỉ khi `AmbientAllowed` + còn ngân sách; bỏ LINQ | Tải model lần đầu có thể gây khựng nhẹ (giới hạn của game) |
 | SmartPolice | HIGH → MEDIUM | Chốt chặn: 2 xe + cảnh sát | Balanced 1 chốt × 2 cảnh sát (High: 2 chốt × 4); xin ngân sách; không lập chốt khi Critical; ra lệnh chiến đấu 1 lần/cảnh sát; cập nhật chốt 200ms, dải đinh mỗi frame (1 phép đo khoảng cách); SharedScan | Spawn xe + model cảnh sát có thể khựng 1 frame khi lập chốt |
 | WeaponLimit | MEDIUM → LOW | Kiểm tra vũ khí: trước đây ~400 native + cấp phát mỗi 0.5s | Một lần duyệt mảng vũ khí tính sẵn mỗi 1.5s × tải; cache phân loại; tìm cốp/tủ mỗi 200ms | — |
+| WeaponSystem | LOW–MEDIUM | Đồng bộ vũ khí 1s (~100 native) + 2–3 native/frame khi đi bộ | Mảng vũ khí & phân loại tính sẵn; độ bền ghi theo lô mỗi giây; chỉ đếm đạn khi cầm súng | Bắn tự động liên tục: mỗi frame đọc số đạn trong băng |
+| TrunkInventory | LOW | Tìm cốp xe gần | 200ms qua SharedScan; kiểm tra xe nổ 2s; menu dựng lại chỉ khi thao tác | — |
+| GtaMods.Core | LOW | Ghi file lưu | Debounce 15s, chỉ ghi khi có thay đổi | — |
 | HuntingFishing | LOW | Tìm xác thú | 250ms qua SharedScan, cache hash model; tối thiểu khi câu cá | Minigame câu cá vẽ UI mỗi frame (chỉ khi đang kéo cá) |
 | StoreRobbery | LOW | Xác định thu ngân khi ngắm | Chỉ chạy khi ở trong 40m quanh cửa hàng (kiểm tra 500ms); bỏ LINQ | — |
 | CarryInteract | LOW | Animation khi vác | Kiểm tra animation 300ms | Ngắm súng vào NPC kiểm tra mỗi frame (cần phản hồi tức thì) |
