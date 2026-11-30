@@ -181,6 +181,14 @@ namespace Business
                 s.Reputation = Clamp(s.Reputation - 5, 0, 100);
                 r.Notes.Add("Ket am - cham tra luong");
                 if (s.Loan > 0 && ++s.LoanLate == 3) r.Notes.Add("No vay qua han - ngan hang se cho nguoi toi doi");
+                if (s.Loan > 0 && s.LoanLate >= 7)
+                {
+                    // Quá hạn lâu: ngân hàng phạt 10% và hạ uy tín
+                    s.Loan = (int)(s.Loan * 1.1f);
+                    s.LoanLate = 0;
+                    s.Reputation = Clamp(s.Reputation - 10, 0, 100);
+                    r.Notes.Add($"Ngan hang phat no qua han: no tang len ${s.Loan:N0}");
+                }
             }
             else s.LoanLate = 0;
 

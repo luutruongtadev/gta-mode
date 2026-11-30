@@ -63,7 +63,8 @@ namespace RealisticWanted
             if (player.IsDead) return;
             int now = Game.GameTime;
 
-            if (player.IsShooting) Raise(CrimeType.Shooting, player.Position, null, 2000);
+            // Tự vệ: đang có kẻ cướp / gây rối (do mod khác đánh dấu) ở gần thì nổ súng không bị tính là tội
+            if (player.IsShooting && !GtaMods.Shared.ModBus.AttackerNear(player.Position, 60f)) Raise(CrimeType.Shooting, player.Position, null, 2000);
             if (Function.Call<bool>(Hash.IS_PED_JACKING, player)) Raise(CrimeType.CarJacking, player.Position, null, 5000);
             // VehicleTheft tự báo tội khi đập kính/cạy khóa -> không tính việc chỉ thử mở cửa xe khóa
             if (!GtaMods.Shared.ModBus.HasFlag("VehicleTheft") &&
@@ -77,6 +78,7 @@ namespace RealisticWanted
             foreach (Ped ped in GtaMods.Shared.SharedScan.Peds(GtaMods.Shared.Perf.Radius(80f)))
             {
                 if (ped == null || !ped.Exists() || ped == player || !ped.IsHuman) continue;
+                if (GtaMods.Shared.ModBus.IsAttacker(ped.Handle)) continue; // kẻ tấn công: chống trả là tự vệ
                 bool cop = Util.IsCop(ped);
 
                 if (ped.IsDead)

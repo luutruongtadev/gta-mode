@@ -287,7 +287,43 @@ Khi bạn ở gần cơ sở của mình (dưới khoảng 150m), các con số 
 - **Khách ra vào** nhiều hay ít theo lượng khách tính được. Ngày đông thì khách xếp hàng trước cửa. Khách ở cửa hàng tiện lợi đi ra cầm túi đồ. Cơ sở cao cấp có khách ăn mặc sang và xe sang đỗ trước cửa. Mod ưu tiên mượn người đi đường có sẵn.
 - **Xe hàng tới giao**: xe tải chạy tới, công nhân bê thùng vào. Hàng vào kho ngay khi xe giao xong, không cần chờ hôm sau.
 - **Thợ sửa thiết bị**: khi bạn gọi sửa ở gần cơ sở, xe thợ tới và thợ hàn sửa trước cửa.
-- **Cutscene** khi mua cơ sở: máy quay lia quanh tòa nhà, chủ cũ trao chìa khóa. Bấm SPACE để bỏ qua. Tắt được trong `Business.ini` mục `[Scenes]`.
+
+**Sự kiện tuần & chu kỳ kinh tế:**
+
+| Sự kiện | Bạn thấy gì trước cơ sở |
+|---|---|
+| Lễ hội ẩm thực | Bàn ghế, bếp nướng, xe bán taco, đám đông ăn uống trước nhà hàng |
+| Mùa giải thể thao | Dân hâm mộ cổ vũ, uống bia trước bar (buổi tối) |
+| Du lịch bùng nổ | Xe buýt du lịch đỗ cạnh cơ sở, khách du lịch xem bản đồ, quay phim |
+| Khủng hoảng nguồn cung | Xe hàng không tới, nhân viên đứng ngoài gọi điện giục |
+| Mùa mưa | Thỉnh thoảng trời mưa thật (tắt được: `RainWeather`) |
+| Suy thoái | Người vô gia cư ngồi gần cơ sở, khách thưa hẳn |
+| Tăng trưởng | Khách đông, xe sang đỗ trước cửa |
+
+**Đối thủ & rủi ro thành tình huống thật:**
+
+| Tình huống | Cách xử lý |
+|---|---|
+| **Đối thủ** mở xe bán hàng cạnh cơ sở (biểu tượng đỏ trên bản đồ) | Tới nói chuyện với chủ quầy: **mua lại**, **dọa** (cần vũ khí; có nhân chứng thì bị báo cảnh sát), hoặc **phá quầy** (đập/đốt xe hàng: phạm tội, có thể bị truy nã và bị camera ghi hình). |
+| **Cướp** (khi bạn ở gần) | Hai tên cướp chạy tới, có chấm đỏ trên bản đồ. Hạ gục hoặc chĩa súng dọa chúng chạy thì không mất gì, còn được nhân viên cảm ơn. Không kịp ngăn thì mất một phần tiền trong két. **Chống trả kẻ cướp là tự vệ**: mod truy nã không báo tội. |
+| **Ẩu đả trước bar** (ban đêm) | Có bảo vệ thì bảo vệ ra can. Bạn tự dẹp loạn thì danh tiếng tăng (cũng tính là tự vệ). |
+| Sau vụ cướp / ẩu đả | Có bảo hiểm: người giám định tới chụp ảnh rồi chi tiền. Không có bảo hiểm: cảnh sát tới lập biên bản. |
+| **Thanh tra thuế** (khi bị phát hiện khai gian) | Xe công vụ tới, thanh tra đứng đợi ở cửa. Bạn chọn: nộp phạt, **hối lộ** (60% thành công; thất bại thì bị phạt gấp đôi và bị báo cảnh sát), hoặc từ chối (sau 3 ngày bị cưỡng chế trừ gấp đôi). |
+| **Người đòi nợ** (két âm 3 ngày khi đang vay) | Hai người của ngân hàng tới. Bạn chọn: trả một phần nợ, xin gia hạn (nợ +5%), hoặc đuổi họ đi (đánh nhau, phạm tội). |
+
+**Nhân viên, thiết bị, nâng cấp:**
+- **Đình công**: nhân viên cầm biển đứng trước cửa, la hét. Nói chuyện với họ: tăng lương, hứa hẹn (50% họ tin), hoặc đuổi hết và tuyển người mới.
+- **Thiết bị hỏng**: khói bốc ra trước cửa; gọi thợ thì xe thợ tới hàn sửa.
+- **Nâng cấp hiện ra ngoài đời**:
+  - Camera: cột camera trước cửa. Mod truy nã nhận ra cột camera này, nên kẻ cướp bị ghi hình.
+  - Trang trí: cây cảnh, bàn ghế ngoài trời.
+  - Sân khấu DJ: loa và đèn trước bar.
+  - Quầy vé số: người bán vé số đứng trước cửa hàng (vé $20, có thể trúng tới $5.000).
+- **Quản lý** (nếu thuê) đứng ở cơ sở, bấm E để nghe báo cáo. **Tờ rơi**: một người mặc đồ linh vật đứng vẫy chào khách.
+
+**Cutscene** (bấm SPACE để bỏ qua; tắt trong `Business.ini` mục `[Scenes] Cutscenes`): mua cơ sở (chủ cũ trao chìa khóa), có đủ 3 cơ sở cùng ngành (máy quay lướt qua cả chuỗi), lễ hội, mùa giải, du lịch, khủng hoảng nguồn cung, đối thủ mở quầy, đình công, thanh tra thuế, người đòi nợ. Mỗi loại chiếu đầy đủ một lần; những lần sau chỉ còn cảnh trong game.
+
+Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới cộng 1 xe, nằm trong ngân sách NPC chung. Đi xa thì cảnh tự dọn. Không chạy khi đang làm nhiệm vụ cốt truyện.
 
 ## Mod: StoreRobbery (cướp cửa hàng)
 

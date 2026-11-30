@@ -98,8 +98,8 @@ namespace Business
                          || m.Event == WeekEvent.SportsSeason && d.Type == BizType.Bar;
             _nextArrival = Game.GameTime + 1500;
 
-            // Cao cấp: một chiếc xe sang đỗ trước cửa
-            if (s.Tier == 2 && Perf.CosmeticAllowed && ModUtil.TryGetRoadNode(_custDoor + _custOut * 8f, out Vector3 node, out float h) && node.DistanceTo(_custDoor) < 30f)
+            // Cao cấp / kinh tế tăng trưởng: một chiếc xe sang đỗ trước cửa
+            if ((s.Tier == 2 || m.Cycle == CycleKind.Boom) && Perf.CosmeticAllowed && ModUtil.TryGetRoadNode(_custDoor + _custOut * 8f, out Vector3 node, out float h) && node.DistanceTo(_custDoor) < 30f)
             {
                 _luxCar = ModUtil.SpawnVehicle(LuxuryCars[ModUtil.Rng.Next(LuxuryCars.Length)], node + Vector3.Cross(_custOut, Vector3.WorldUp) * 2.5f, h);
                 if (_luxCar != null) { _luxCar.IsPersistent = true; _luxCar.LockStatus = VehicleLockStatus.CannotEnter; }

@@ -17,13 +17,13 @@
 | 7 | Body System | 0 | 0 | 5 | 5 |
 | 8 | Inventory | 5 | 0 | 3 | 8 |
 | 9 | Criminal System | 4 | 2 | 4 | 10 |
-| 10 | Economy | 5 | 3 | 2 | 10 |
-| 11 | Living World | 1 | 1 | 10 | 12 |
+| 10 | Economy | 6 | 3 | 1 | 10 |
+| 11 | Living World | 1 | 2 | 9 | 12 |
 | 12 | Interaction | 0 | 0 | 7 | 7 |
 | 13 | Companion | 0 | 2 | 6 | 8 |
 | 14 | Phone | 3 | 2 | 0 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **45** | **23** | **84** | **152** |
+| | **Tổng** | **46** | **24** | **82** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -179,8 +179,8 @@
 |---|---|---|---|
 | Tài khoản ngân hàng | 🟢 | ✅ | Economy |
 | Tiền mặt riêng biệt | 🟢 | ✅ | Economy |
-| Giá hàng hóa theo chu kỳ | 🟢 | 🟨 | Business: giá sỉ theo tuần |
-| Hệ thống vay nợ | 🟢 | ⬜ | |
+| Giá hàng hóa theo chu kỳ | 🟢 | ✅ | Business: giá sỉ theo tuần, chu kỳ kinh tế 2 tuần, sự kiện tuần (hiện ra trong thành phố) |
+| Hệ thống vay nợ | 🟢 | 🟨 | Business: vay vốn kinh doanh, lãi ngày, người đòi nợ tới tận nơi – chưa có vay cá nhân |
 | Thuê nhà và trả tiền định kỳ | 🟢 | ⬜ | |
 | Sở hữu bất động sản | 🟡 | 🟨 | Business: mua cơ sở kinh doanh, chung cư cho thuê (chưa có nhà ở cho bản thân) |
 | Quản lý doanh nghiệp | 🟡 | ✅ | Business: cửa hàng, nhà hàng, bar, cho thuê nhà (người thuê NPC), xưởng xe (thợ NPC) |
@@ -192,7 +192,7 @@
 
 | Hạng mục | Mức | TT | Ở đâu / ghi chú |
 |---|---|---|---|
-| Sự kiện ngẫu nhiên theo khu vực | 🟡 | ⬜ | |
+| Sự kiện ngẫu nhiên theo khu vực | 🟡 | 🟨 | Business: lễ hội, mùa giải, du lịch, cướp, ẩu đả, đối thủ quanh cơ sở của bạn |
 | Tai nạn giao thông ngẫu nhiên | 🟡 | ⬜ | |
 | Xe cứu thương phản ứng sự kiện | 🟡 | 🟨 | LivelyNPC (gọi cứu thương khi có xác người) |
 | Cứu hỏa phản ứng sự kiện | 🟡 | ⬜ | |

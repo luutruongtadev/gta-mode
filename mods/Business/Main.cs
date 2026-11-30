@@ -286,6 +286,7 @@ namespace Business
             _lastDay = today;
             SaveAll();
             AnnounceMarket(today);
+            DailyWeather(today);
 
             if (Owned.Count == 0) return;
             int profit = revenue - costs - loss;

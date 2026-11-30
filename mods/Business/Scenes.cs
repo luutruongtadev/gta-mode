@@ -30,6 +30,7 @@ namespace Business
             _scenesOn = Settings.GetValue("Scenes", "Enabled", true);
             _cutscenesOn = Settings.GetValue("Scenes", "Cutscenes", true);
             _customersOn = Settings.GetValue("Scenes", "Customers", true);
+            _instance = this;
         }
 
         // ------------------------------------------------------------------ cutscene
@@ -111,6 +112,21 @@ namespace Business
             if (full)
                 shots.Add(new Shot { From = Cutscene.Orbit(c, 200f, 26f, 16f), To = Cutscene.Orbit(c, 245f, 26f, 19f), LookAt = c, Duration = 4500,
                                      Subtitle = "F9: gia, nhan vien, quang cao, nang cap, vay von. Tin thi truong gui ve dien thoai (F2)." });
+
+            // Thành chuỗi: sở hữu 3 cơ sở cùng ngành -> cảnh lướt qua các cơ sở của bạn (một lần mỗi ngành)
+            var chain = new List<SiteDef>();
+            foreach (SiteDef o in SitesList) if (o.Type == d.Type && Owned.ContainsKey(o.Id)) chain.Add(o);
+            string chainId = "chain_" + d.Type;
+            if (chain.Count >= 3 && FirstTime(chainId))
+            {
+                for (int i = 0; i < chain.Count && i < 4; i++)
+                {
+                    Vector3 p = Pos(chain[i]);
+                    shots.Add(new Shot { From = Cutscene.Orbit(p, 40f + i * 30f, 35f, 28f), To = Cutscene.Orbit(p, 70f + i * 30f, 30f, 24f), LookAt = p, Duration = 2500,
+                                         Subtitle = i == 0 ? $"Chuoi {Sites.TypeName(d.Type)} cua ban: {chain.Count} co so - hang si giam 10%." : chain[i].Name });
+                }
+                MarkSeen(chainId);
+            }
             PlayCutscene("buy", shots);
             if (seller != null && seller.Exists()) { seller.Task.WanderAround(); seller.MarkAsNoLongerNeeded(); }
             Notification.Show($"~g~Ban da mua {d.Name}!~s~ Nhan F9 de quan ly.");
@@ -173,7 +189,7 @@ namespace Business
             if (!e.IsOnScreen) e.Delete(); else e.MarkAsNoLongerNeeded();
         }
 
-        private int SceneSpawnedCount() => (_scene?.PedCount() ?? 0) + SpawnedCustomers();
+        private int SceneSpawnedCount() => (_scene?.PedCount() ?? 0) + SpawnedCustomers() + DressingPeds();
 
         private void UpdateScenes(Ped player)
         {
@@ -218,7 +234,7 @@ namespace Business
             ReportSpawned();
         }
 
-        private bool SceneInteraction(Ped player) => _scene != null && !_scene.Done && _scene.Interact(player);
+        private bool SceneInteraction(Ped player) => (_scene != null && !_scene.Done && _scene.Interact(player)) || DressingInteraction(player);
 
         private static bool IsRetail(SiteDef d) => d.Type == BizType.Store || d.Type == BizType.Restaurant || d.Type == BizType.Bar;
 
@@ -381,10 +397,97 @@ namespace Business
             }
         }
 
+        // ------------------------------------------------------------------ thợ sửa thiết bị
+
+        /// <summary>Xe thợ tới, thợ hàn sửa trước cửa khoảng 20 giây rồi đi; xong thì thiết bị như mới.</summary>
+        private sealed class RepairScene : LiveScene
+        {
+            private Vehicle _van;
+            private Ped _tech;
+            private Vector3 _door, _stop;
+            private int _stage, _until, _start;
+
+            public override bool Start(Ped player)
+            {
+                _door = Pos(Site);
+                if (!ModUtil.TryGetRoadNode(_door + OutDir(_door) * 10f, out _stop, out _) || _stop.DistanceTo(_door) > 45f) return false;
+                Vector3 far = ModUtil.RandomGroundPoint(_stop, 90f, 140f);
+                if (far == Vector3.Zero || !ModUtil.TryGetRoadNode(far, out Vector3 start, out float heading) || !Perf.TryReserveSpawn(1)) return false;
+                _van = AddVehicle("burrito", start, heading);
+                _tech = AddPed("s_m_y_construct_01", start + new Vector3(0, 0, 3f), heading);
+                if (_van == null || _tech == null) return false;
+                _tech.SetIntoVehicle(_van, VehicleSeat.Driver);
+                _tech.BlockPermanentEvents = true;
+                _tech.Task.DriveTo(_van, _stop, 6f, 12f, DrivingStyle.Normal);
+                _start = Game.GameTime;
+                return true;
+            }
+
+            public override void Update(Ped player)
+            {
+                if (!ModUtil.IsAlive(_tech) || _van == null || !_van.Exists()) { Fix(); Done = true; return; }
+                int now = Game.GameTime;
+                switch (_stage)
+                {
+                    case 0:
+                        if (_van.Position.DistanceTo(_stop) < 10f && _van.Speed < 1f || now - _start > 70000)
+                        {
+                            if (_van.Position.DistanceTo(_stop) > 30f && !_van.IsOnScreen) _van.Position = _stop;
+                            _tech.Task.LeaveVehicle(_van, false);
+                            _stage = 1; _until = now + 2500;
+                        }
+                        break;
+                    case 1:
+                        if (now < _until) break;
+                        _tech.Task.GoTo(_door + OutDir(_door) * 1.5f);
+                        _stage = 2; _until = now + 25000;
+                        break;
+                    case 2:
+                        if (_tech.Position.DistanceTo(_door) < 3.5f || now > _until)
+                        {
+                            _tech.Task.StartScenario("WORLD_HUMAN_WELDING", (_door - _tech.Position).ToHeading());
+                            _stage = 3; _until = now + 20000;
+                        }
+                        break;
+                    case 3:
+                        if (now < _until) break;
+                        Fix();
+                        ModUtil.Speak(_tech, "GENERIC_BYE");
+                        _tech.Task.ClearAll();
+                        _tech.Task.EnterVehicle(_van, VehicleSeat.Driver);
+                        _stage = 4; _until = now + 15000;
+                        break;
+                    case 4:
+                        if (_tech.IsInVehicle(_van) || now > _until)
+                        {
+                            _tech.Task.CruiseWithVehicle(_van, 12f, DrivingStyle.Normal);
+                            _stage = 5; _until = now + 10000;
+                        }
+                        break;
+                    case 5:
+                        if (now > _until) Done = true;
+                        break;
+                }
+            }
+
+            private bool _fixed;
+            private void Fix()
+            {
+                if (_fixed) return;
+                _fixed = true;
+                State.Condition = 100; State.Broken = false;
+                M.SaveAll();
+                Notification.Show($"~g~Tho da sua xong thiet bi o {Site.Name}.");
+            }
+
+            public override void End() { Fix(); base.End(); }
+        }
+
         // ------------------------------------------------------------------ dịch vụ dùng chung
 
         internal void RequestRepair(SiteDef d, BizState s)
         {
+            if (_scene is BrokenCrowd && _scene.Site == d) { _scene.End(); _scene = null; }
             if (_scenesOn && Pos(d).DistanceTo(ModUtil.PlayerPed.Position) < 150f && _scene == null && Perf.AmbientAllowed)
             {
                 var sc = new RepairScene { M = this, Site = d, State = s };

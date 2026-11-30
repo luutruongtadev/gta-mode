@@ -161,6 +161,51 @@ namespace GtaMods.Shared
             try { GTA.UI.Notification.Show($"~b~{from}:~s~ {text}"); } catch { /* bỏ qua */ }
         }
 
+        // ---------------------------------------------------------------- tự vệ
+
+        private const string AttackersKey = "GtaMods.Attackers";
+
+        private static HashSet<int> Attackers
+        {
+            get
+            {
+                if (!(AppDomain.CurrentDomain.GetData(AttackersKey) is HashSet<int> set))
+                {
+                    set = new HashSet<int>();
+                    AppDomain.CurrentDomain.SetData(AttackersKey, set);
+                }
+                return set;
+            }
+        }
+
+        /// <summary>
+        /// Đánh dấu NPC do mod tạo ra đang tấn công / cướp (kẻ cướp, kẻ gây rối...). Người chơi chống trả
+        /// (bắn, đánh, hạ gục) những NPC này thì RealisticWanted coi là tự vệ, không báo tội.
+        /// </summary>
+        public static void MarkAttacker(Ped ped)
+        {
+            if (ped == null || !ped.Exists()) return;
+            HashSet<int> set = Attackers;
+            if (set.Count > 32) set.Clear();
+            set.Add(ped.Handle);
+        }
+
+        public static void UnmarkAttacker(Ped ped) { if (ped != null) Attackers.Remove(ped.Handle); }
+
+        public static bool IsAttacker(int handle) => AppDomain.CurrentDomain.GetData(AttackersKey) is HashSet<int> set && set.Contains(handle);
+
+        /// <summary>Có kẻ tấn công còn sống trong bán kính không (để coi việc nổ súng là tự vệ).</summary>
+        public static bool AttackerNear(Vector3 pos, float radius)
+        {
+            if (!(AppDomain.CurrentDomain.GetData(AttackersKey) is HashSet<int> set) || set.Count == 0) return false;
+            foreach (int h in set)
+            {
+                Entity e = Entity.FromHandle(h);
+                if (e != null && e.Exists() && !e.IsDead && e.Position.DistanceTo(pos) < radius) return true;
+            }
+            return false;
+        }
+
         // ---------------------------------------------------------------- mạng xã hội (mod Social)
 
         private const string SocialKey = "GtaMods.Social.Event";
