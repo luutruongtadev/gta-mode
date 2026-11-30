@@ -1,6 +1,6 @@
 # Đặc tả: GTA V – Next Generation Gameplay Overhaul (bản nháp)
 
-> Do chủ repo cung cấp. **Bản nhận được bị cắt ngang ở mục 5.3** – đang chờ phần còn lại.
+> Do chủ repo cung cấp. Chủ repo đã **bỏ mục 5.2 (thương tích) và 5.3 (NPC Combat AI)** – không triển khai.
 > Áp dụng cùng `docs/PERFORMANCE_GUIDELINES.md`. Thứ tự ưu tiên ở đây: **Ổn định → Hiệu năng → Tương thích → Chiều sâu → Chân thực → Số lượng tính năng.**
 > **Không tự ý bổ sung tính năng ngoài phạm vi được yêu cầu.**
 
@@ -38,7 +38,5 @@ Dùng Inventory chung. **Không dùng entity handle làm định danh lưu vĩnh
 ## 5. Advanced Combat System
 ### 5.1 Quản lý vũ khí
 Giới hạn số vũ khí mang · Phân loại chính/phụ/cận chiến · Trọng lượng · Cất trên người · Cất trong cốp · Độ bền · Kẹt súng theo xác suất · Bảo dưỡng · Điều chỉnh độ giật · Điều chỉnh tốc độ chuyển vũ khí · Đạn quản lý qua Inventory.
-### 5.2 Thương tích
-Đầu · Thân · Tay · Chân · Chảy máu theo thời gian · Đau · Giảm tốc độ di chuyển · Giảm ngắm bắn · Giảm khả năng chiến đấu · Bất tỉnh · Băng bó · Thuốc · Điều trị tại bệnh viện · Hồi phục theo thời gian. Chỉ dùng chỉ số + native có sẵn.
-### 5.3 NPC Combat AI
-Tinh thần chiến đấu · Sợ khi bị áp đảo · Đầu hàng · Rút lui · Tìm chỗ nấp · Bảo vệ đồng đội · Phản ứng khi bị thương · Đổi hành vi khi thiếu đạn · Gọi hỗ trợ trong phạm vi hợp lý · Phân biệt NPC dân thường *(bị cắt tại đây)*
+### ~~5.2 Thương tích~~ – đã bỏ theo yêu cầu chủ repo
+### ~~5.3 NPC Combat AI~~ – đã bỏ theo yêu cầu chủ repo
