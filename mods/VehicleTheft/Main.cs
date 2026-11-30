@@ -42,7 +42,7 @@ namespace VehicleTheft
         {
             _smashKey = Settings.GetValue("Keys", "SmashWindow", Keys.N);
             _pickKey = Settings.GetValue("Keys", "Lockpick", Keys.M);
-            _alarmSmashChance = Settings.GetValue("Theft", "AlarmChanceSmash", 60);
+            _alarmSmashChance = Settings.GetValue("Theft", "SmashAlarmChance", 40);
             _pickFailPerSec = Settings.GetValue("Theft", "LockpickFailChancePerSecond", 4);
             _lockMult = Settings.GetValue("Theft", "LockChanceMultiplier", 1f);
 
@@ -179,8 +179,12 @@ namespace VehicleTheft
             v.LockStatus = VehicleLockStatus.CanBeBrokenInto;   // game tự chơi animation đập kính khi vào xe
             player.Task.EnterVehicle(v, VehicleSeat.Driver);
 
-            if (ModUtil.Rng.Next(100) < _alarmSmashChance) TriggerAlarm(v);
-            ModBus.ReportCrime("Dap kinh trom xe", 1, v.Position, false);
+            // Chỉ bị báo án khi còi xe hú (người xung quanh mới để ý)
+            if (ModUtil.Rng.Next(100) < _alarmSmashChance)
+            {
+                TriggerAlarm(v);
+                ModBus.ReportCrime("Dap kinh trom xe", 1, v.Position, false);
+            }
         }
 
         private void Lockpick(Ped player, Vehicle v, CarState st)

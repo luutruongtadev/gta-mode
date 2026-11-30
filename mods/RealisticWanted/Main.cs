@@ -69,11 +69,14 @@ namespace RealisticWanted
             _disableOnMission = Settings.GetValue("General", "DisableDuringMissions", true);
             _showHud = Settings.GetValue("General", "ShowHud", true);
 
-            _witnesses = new WitnessSystem(
-                Settings.GetValue("Witness", "Radius", 45f),
-                Settings.GetValue("Witness", "CallTimeMin", 5000),
-                Settings.GetValue("Witness", "CallTimeMax", 9000),
-                Settings.GetValue("Witness", "IntimidateChance", 70));
+            // Độ khó: GtaMods.ini [Gameplay] WantedDifficulty (chỉnh trong menu F8) > RealisticWanted.ini [Difficulty] Level
+            string level = GtaMods.Shared.Perf.Config("Gameplay", "WantedDifficulty", Settings.GetValue("Difficulty", "Level", "Normal"));
+            //                         bán kính  gọi từ   gọi tới  dọa bỏ gọi  % báo tội nhỏ  phải nhìn thẳng
+            var (radius, cMin, cMax, intim, minor, strict) =
+                level.Equals("Easy", StringComparison.OrdinalIgnoreCase) ? (20f, 12000, 20000, 90, 20, true)
+              : level.Equals("Hard", StringComparison.OrdinalIgnoreCase) ? (45f, 5000, 9000, 70, 100, false)
+              : (30f, 8000, 14000, 80, 35, true);
+            _witnesses = new WitnessSystem(radius, cMin, cMax, intim, minor, strict);
 
             _rememberMs = Settings.GetValue("Identity", "RememberSeconds", 300) * 1000;
             _recognizeDistance = Settings.GetValue("Identity", "RecognizeDistance", 20f);

@@ -51,12 +51,19 @@ namespace RealisticWanted
         /// <summary>Gọi khi có người báo cảnh sát thành công (cảnh sát tận mắt thấy = báo ngay).</summary>
         public event Action<Incident, bool> Reported;
 
-        public WitnessSystem(float radius, int callMin, int callMax, int intimidateChance)
+        private readonly int _minorReportChance;
+        private readonly bool _strictSight;
+
+        /// <param name="minorReportChance">% nhân chứng chịu gọi 911 với tội nhỏ (1 sao, không giết người).</param>
+        /// <param name="strictSight">true: phải quay mặt nhìn thấy; false: đứng gần (&lt;12m) không bị che cũng tính.</param>
+        public WitnessSystem(float radius, int callMin, int callMax, int intimidateChance, int minorReportChance, bool strictSight)
         {
             _radius = radius;
             _callMin = callMin;
             _callMax = Math.Max(callMin, callMax);
             _intimidateChance = intimidateChance;
+            _minorReportChance = minorReportChance;
+            _strictSight = strictSight;
         }
 
         public void OnCrime(string name, int stars, bool isKill, Vector3 pos, Ped victim)
@@ -70,6 +77,7 @@ namespace RealisticWanted
             Current.Stars = Math.Max(Current.Stars, stars);
             if (isKill) Current.Kills++;
 
+            bool minor = stars <= 1 && !isKill;
             bool copSaw = false;
             foreach (Ped ped in GtaMods.Shared.SharedScan.Peds(_radius))
             {
@@ -77,18 +85,20 @@ namespace RealisticWanted
                 if (ped.IsInGroup && player.PedGroup != null && ped.PedGroup == player.PedGroup) continue;
 
                 float d = ped.Position.DistanceTo(player.Position);
-                bool sees = Util.CanSee(ped, player) || (d < 12f && Util.HasLineOfSight(ped, player));
+                bool sees = Util.CanSee(ped, player) || (!_strictSight && d < 12f && Util.HasLineOfSight(ped, player));
                 if (!sees) continue;
 
-                if (Util.IsCop(ped)) { copSaw = true; continue; }
+                if (Util.IsCop(ped)) { copSaw = true; continue; }   // cảnh sát tận mắt thấy: luôn báo (giống game gốc)
                 if (_witnesses.Any(w => w.Ped == ped)) continue;
+                // Tội nhỏ: phần lớn người qua đường không muốn dính vào
+                if (minor && _rng.Next(100) >= _minorReportChance) continue;
 
                 AddWitness(ped, player);
             }
 
             // Nạn nhân còn sống cũng là nhân chứng
             if (victim != null && victim.Exists() && !victim.IsDead && !Util.IsCop(victim) &&
-                _witnesses.All(w => w.Ped != victim))
+                _witnesses.All(w => w.Ped != victim) && (!minor || _rng.Next(100) < Math.Max(_minorReportChance, 50)))
                 AddWitness(victim, player);
 
             if (copSaw) Report(true);

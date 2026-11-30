@@ -47,7 +47,7 @@ namespace SmartPolice
             _roadblockIntervalMs = Settings.GetValue("Roadblock", "IntervalSeconds", 50) * 1000;
             _spikes = Settings.GetValue("Roadblock", "SpikeStrips", true);
             _cordon = Settings.GetValue("Roadblock", "CordonWhenLost", true);
-            _tireShotChance = Settings.GetValue("Tactics", "TireShotChance", 30);
+            _tireShotChance = Settings.GetValue("Tactics", "TireShotChancePercent", 15);
             _dispatch = Settings.GetValue("Tactics", "DispatchRadio", true);
 
             Tick += Perf.Wrap(this, "SmartPolice", OnTick);
@@ -280,7 +280,7 @@ namespace SmartPolice
             foreach (Ped cop in SharedScan.Peds(Perf.Radius(90f)))
             {
                 if (!ModUtil.IsAlive(cop) || !ModUtil.IsCop(cop)) continue;
-                cop.Accuracy = stars <= 1 ? 20 : Math.Min(70, 25 + stars * 9);
+                cop.Accuracy = stars <= 1 ? 10 : Math.Min(50, 10 + stars * 8); // 2 sao 26, 3 sao 34, 5 sao 50
                 if (!_tunedCops.Add(cop.Handle)) continue;
 
                 Function.Call(Hash.SET_PED_COMBAT_ATTRIBUTES, cop, 0, true);   // dùng chỗ nấp

@@ -361,6 +361,16 @@ Nhấn **F3** để mở/đóng menu (đổi phím trong `Trainer.ini`). Dùng p
 
 ## Mod: RealisticWanted
 
+**Độ khó** (chọn trong **F8 → Tính năng → "Do kho truy na"**, bấm **Insert** để áp dụng):
+
+| Mức | Nhân chứng | Gọi 911 sau | Tội nhỏ (cướp xe, trộm xe, đánh người, bắn chỉ thiên) |
+|---|---|---|---|
+| Easy | trong 20m, phải nhìn thẳng vào bạn | 12–20 giây | chỉ 20% người báo |
+| **Normal** (mặc định) | trong 30m, phải nhìn thẳng vào bạn | 8–14 giây | 35% người báo |
+| Hard (bản cũ) | trong 45m | 5–9 giây | ai thấy cũng báo |
+
+Tội nặng (giết người, tấn công cảnh sát) luôn bị báo. Cảnh sát tận mắt thấy thì bị báo ngay, giống game gốc.
+
 Hệ thống truy nã kiểu thực tế, thay cho truy nã mặc định khi chơi tự do (tự tắt khi đang làm nhiệm vụ cốt truyện):
 
 | Tính năng | Cách hoạt động |

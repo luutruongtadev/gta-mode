@@ -106,6 +106,13 @@ namespace GtaMods.Shared
             _presetRadius = SimulationRadius / 75f;
         }
 
+        /// <summary>Đọc một giá trị trong GtaMods.ini (ví dụ [Gameplay] WantedDifficulty).</summary>
+        public static string Config(string section, string key, string fallback)
+        {
+            EnsureLoaded();
+            return _cfg.GetValue(section, key, fallback);
+        }
+
         /// <summary>Module có được bật trong GtaMods.ini [Modules] không (mặc định bật).</summary>
         public static bool ModuleEnabled(string name)
         {

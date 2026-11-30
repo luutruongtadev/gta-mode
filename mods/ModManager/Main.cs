@@ -133,6 +133,15 @@ namespace ModManager
                 _features.Add(item);
             }
 
+            string diff = cfg.GetValue("Gameplay", "WantedDifficulty", "Normal");
+            string[] diffs = { "Easy", "Normal", "Hard" };
+            var diffItem = new NativeListItem<string>("Do kho truy na", "Easy: it ai bao canh sat / Normal / Hard: ai thay cung bao (nhan Insert de ap dung)", diffs)
+            {
+                SelectedIndex = Math.Max(0, Array.FindIndex(diffs, x => x.Equals(diff, StringComparison.OrdinalIgnoreCase)))
+            };
+            diffItem.ItemChanged += (s, e) => { IniEditor.Set(_iniPath, "Gameplay", "WantedDifficulty", diffItem.SelectedItem); NeedReload(); };
+            _features.Add(diffItem);
+
             _perf.Clear();
             string preset = cfg.GetValue("Performance", "Preset", "Balanced");
             var presetItem = new NativeListItem<string>("Preset", "Potato: rat nhe ... High: chi tiet nhat (nhan Insert de ap dung)", Presets)
