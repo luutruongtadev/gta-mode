@@ -93,6 +93,7 @@ namespace LivelyNPC
             if (!hardStop || !Function.Call<bool>(Hash.HAS_ENTITY_COLLIDED_WITH_ANYTHING, v)) return;
 
             AddScene(v.Position, null, 40_000);
+            if (v.Speed < 3f && _lastPlayerVehSpeed >= 0) ModBus.SocialEvent("accident", "Tai nan xe kinh hoang", 1, v.Position, false);
 
             // Tông vào xe có người lái -> road rage
             Vehicle other = World.GetNearbyVehicles(v.Position, 7f).FirstOrDefault(x => x != v && x.Driver != null && x.Driver.Exists() && !x.Driver.IsPlayer);

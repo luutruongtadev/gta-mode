@@ -64,6 +64,7 @@ namespace Business
 
             ModBus.RegisterOwnedCheck(IsOwnedAt);
             ModBus.RegisterBusinessCollectAll(CollectAllSafes);
+            ModBus.RegisterPhoneApp("business", "Kinh doanh", unchecked((int)0xFF1E5AA8), PhoneItems);
 
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
@@ -74,6 +75,7 @@ namespace Business
                 DespawnTenants();
                 DespawnChopCrew();
                 foreach (Blip b in _blips.Values) if (b.Exists()) b.Delete();
+                ModBus.UnregisterPhoneApp("business");
                 Perf.SetSpawned(ModName, 0);
             };
         }
@@ -146,6 +148,30 @@ namespace Business
                 if ((d.Type == BizType.Store || d.Type == BizType.Restaurant) && Pos(d).DistanceTo(pos) < 15f) return true;
             }
             return false;
+        }
+
+        /// <summary>Ứng dụng "Kinh doanh" trong điện thoại F2: tổng quan + chuyển khoản tất cả két về ngân hàng.</summary>
+        private List<Tuple<string, string, Action>> PhoneItems()
+        {
+            EnsureCharacter();
+            var l = new List<Tuple<string, string, Action>>();
+            int total = Owned.Values.Sum(s => Math.Max(0, s.Safe));
+            l.Add(Tuple.Create($"{Owned.Count} co so - ket ${total:N0}", "F9 de quan ly chi tiet", (Action)null));
+            if (total > 0)
+                l.Add(Tuple.Create($"Chuyen khoan tat ca ve ngan hang", $"Phi {Rules.TransferFee * 100:0}% (can Economy)", (Action)(() =>
+                {
+                    int fee = (int)(total * Rules.TransferFee);
+                    if (!ModBus.DepositToBank(total - fee)) { Notification.Show("~o~Can mod Economy de chuyen khoan."); return; }
+                    foreach (BizState s in Owned.Values) if (s.Safe > 0) s.Safe = 0;
+                    SaveAll();
+                    Notification.Show($"~g~Da chuyen ${total - fee:N0}~s~ ve ngan hang (phi ${fee:N0}).");
+                })));
+            foreach (SiteDef d in SitesList)
+            {
+                if (!Owned.TryGetValue(d.Id, out BizState s)) continue;
+                l.Add(Tuple.Create(d.Name, $"Ket ${s.Safe:N0} - danh tieng {s.Reputation} - lai tong ${s.TotalProfit:N0}", (Action)null));
+            }
+            return l;
         }
 
         private int CollectAllSafes()

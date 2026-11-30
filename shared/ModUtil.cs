@@ -22,6 +22,9 @@ namespace GtaMods.Shared
 
         public static bool IsAlive(Entity e) => e != null && e.Exists() && !e.IsDead;
 
+        /// <summary>Người chơi đang đeo mặt nạ (trang phục ô 1).</summary>
+        public static bool PlayerMasked() => Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, Game.Player.Character, 1) > 0;
+
         public static bool CanSee(Ped viewer, Entity target) =>
             Function.Call<bool>(Hash.HAS_ENTITY_CLEAR_LOS_TO_ENTITY_IN_FRONT, viewer, target);
 

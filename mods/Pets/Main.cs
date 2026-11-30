@@ -46,9 +46,11 @@ namespace Pets
             _menu = new NativeMenu("Thu cung", "");
             _pool.Add(_menu);
 
+            ModBus.RegisterPhoneApp("pets", "Thu cung", unchecked((int)0xFFD2691E), PhoneItems);
+
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
-            Aborted += (s, e) => { Save(); SaveManager.Flush(); Despawn(); };
+            Aborted += (s, e) => { ModBus.UnregisterPhoneApp("pets"); Save(); SaveManager.Flush(); Despawn(); };
         }
 
         // ------------------------------------------------------------------ dữ liệu
@@ -383,6 +385,51 @@ namespace Pets
                 _menu.Visible = false;
             };
             _menu.Add(release);
+        }
+
+        /// <summary>Ứng dụng "Thu cung" trong điện thoại F2.</summary>
+        private List<Tuple<string, string, Action>> PhoneItems()
+        {
+            EnsureCharacter();
+            var l = new List<Tuple<string, string, Action>>();
+            if (_pet == null)
+            {
+                l.Add(Tuple.Create("Chua co thu cung", "Vuot ve (E) / cho an (F5) cho meo ngoai duong toi than 50 roi nhan nuoi", (Action)null));
+                return l;
+            }
+            l.Add(Tuple.Create(_pet.Name, _pet.Dead ? "Dang o bac si thu y" : $"Than thiet {_pet.Affection}/100 - doi {_pet.Hunger}/100", (Action)null));
+            if (_pet.Dead) return l;
+            Ped player = ModUtil.PlayerPed;
+            l.Add(Tuple.Create("Goi toi", "Xuat hien / chay toi canh ban", (Action)(() =>
+            {
+                _pet.Mode = PetMode.Follow;
+                if (!ModUtil.IsAlive(_ped)) Spawn(player.Position - player.ForwardVector * 1.5f);
+                else { _ped.Position = player.Position - player.ForwardVector * 1.5f; MakeCompanion(_ped); }
+                Save();
+            })));
+            l.Add(Tuple.Create("Di theo", "Theo ban, tu bao ve ban", (Action)(() =>
+            {
+                if (!Obeys()) return;
+                _pet.Mode = PetMode.Follow;
+                if (ModUtil.IsAlive(_ped)) { _ped.Task.ClearAll(); MakeCompanion(_ped); }
+                Save();
+            })));
+            l.Add(Tuple.Create("Ngoi cho o day", "Dung yen tai cho", (Action)(() =>
+            {
+                if (!Obeys()) return;
+                _pet.Mode = PetMode.Stay;
+                if (ModUtil.IsAlive(_ped)) { _ped.LeaveGroup(); _ped.Task.ClearAll(); _ped.Task.StandStill(-1); }
+                Save();
+            })));
+            l.Add(Tuple.Create("Ve nha", "An di (van giu ho so)", (Action)(() => { _pet.Mode = PetMode.Home; Despawn(); Save(); })));
+            return l;
+        }
+
+        private bool Obeys()
+        {
+            if (_rng.NextDouble() <= PetSim.ObeyChance(_pet)) return true;
+            Notification.Show($"~o~{_pet.Name} khong nghe loi.~s~ (Than thiet thap hoac dang doi)");
+            return false;
         }
 
         private void AddCmd(string title, string desc, Action act, bool needObey = true)

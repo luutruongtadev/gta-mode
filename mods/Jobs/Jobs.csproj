@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Jobs</AssemblyName>
+    <RootNamespace>Jobs</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Cần GtaMods.Core.dll (túi tiền, thống kê). Nhận phi vụ qua điện thoại của mod SmartPhone (hoặc phím End). -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+  </ItemGroup>
+</Project>

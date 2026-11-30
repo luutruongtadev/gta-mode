@@ -16,5 +16,7 @@
     <Compile Include="..\..\mods\BankRobbery\Rules.cs" Link="Linked\BankRules.cs" />
     <Compile Include="..\..\mods\Pets\PetSim.cs" Link="Linked\PetSim.cs" />
     <Compile Include="..\..\mods\XeOm\Rules.cs" Link="Linked\XeOmRules.cs" />
+    <Compile Include="..\..\mods\Social\SocialSim.cs" Link="Linked\SocialSim.cs" />
+    <Compile Include="..\..\mods\Jobs\JobRules.cs" Link="Linked\JobRules.cs" />
   </ItemGroup>
 </Project>

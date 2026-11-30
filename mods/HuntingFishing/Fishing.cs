@@ -240,6 +240,7 @@ namespace HuntingFishing
                 Stop($"~g~Cau duoc {name}!~s~ Nhung ~r~qua nang de mang~s~ ({_inv.WeightText}) va khong co cop xe / thuyen gan -> phai tha ca.");
             else
                 Stop($"~g~Cau duoc {name}!~s~ Gia tri ~g~${value}~s~ -> {(where == "tui" ? $"tui ({_inv.WeightText})" : where)}");
+            if (where != null && _kg >= 30f) ModBus.SocialEvent("catch", $"Ai do vua cau duoc {name}", 2, ModUtil.PlayerPed.Position, false);
         }
 
         public void Stop(string message)

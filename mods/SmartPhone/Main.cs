@@ -8,8 +8,6 @@ using GTA.Math;
 using GTA.Native;
 using GTA.UI;
 using GtaMods.Shared;
-using LemonUI;
-using LemonUI.Menus;
 
 namespace SmartPhone
 {
@@ -21,7 +19,7 @@ namespace SmartPhone
     ///  - Việc làm: giao hàng có giới hạn thời gian.
     ///  - Ngân hàng (cần mod Economy), bản đồ cửa hàng (cho mod StoreRobbery), giờ &amp; thời tiết.
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private enum TaxiState { None, Coming, Waiting, Riding, Arrived }
 
@@ -40,9 +38,6 @@ namespace SmartPhone
         private readonly float _taxiBaseFare, _taxiPerKm;
         private readonly int _crewCost, _maxCrew;
 
-        private readonly ObjectPool _pool = new ObjectPool();
-        private readonly NativeMenu _phone;
-        private NativeItem _bankItem, _infoItem;
         private Prop _phoneProp;
         private readonly TextElement _hud;
 
@@ -75,9 +70,7 @@ namespace SmartPhone
             // Không vượt giới hạn đồng đội chung của preset hiệu năng (Balanced: 2)
             _maxCrew = Math.Min(Settings.GetValue("Crew", "MaxMembers", 2), GtaMods.Shared.Perf.MaxCrew);
 
-            _phone = new NativeMenu("Dien thoai", "iFruit");
-            _pool.Add(_phone);
-            BuildMenu();
+            InitPhone();
 
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, 40f), 0.45f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
@@ -85,56 +78,6 @@ namespace SmartPhone
             Tick += GtaMods.Shared.Perf.Wrap(this, "SmartPhone", OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => { PutAway(); EndTaxi(true); DismissCrew(); EndJob(null); ToggleStoreMap(false); };
-        }
-
-        // ------------------------------------------------------------------ menu
-
-        private void BuildMenu()
-        {
-            _infoItem = new NativeItem("Gio & thoi tiet", "");
-            _phone.Add(_infoItem);
-
-            AddApp("Goi taxi", "Taxi toi don. Dat waypoint truoc de chon diem den.", CallTaxi);
-            AddApp("Huy taxi", "", () => { EndTaxi(false); Notification.Show("Da huy taxi."); });
-            AddApp($"Goi dong bon (${_crewCost}/nguoi)", $"Toi da {_maxCrew} nguoi di theo ban", CallCrew);
-            AddApp("Giai tan dong bon", "", DismissCrew);
-            AddApp("Goi xe ca nhan", "Dua chiec xe ban vua di toi gan day", DeliverLastVehicle);
-            AddApp("Viec lam: giao hang", "Giao goi hang toi dia chi trong thoi gian gioi han", StartJob);
-            AddApp("Huy viec dang lam", "", () => EndJob("~o~Da huy viec."));
-
-            var storeMap = new NativeCheckboxItem("Ban do cua hang", "Hien cac cua hang 24/7, LTD, Rob's Liquor tren ban do", false);
-            storeMap.CheckboxChanged += (s, e) => ToggleStoreMap(storeMap.Checked);
-            _phone.Add(storeMap);
-
-            _bankItem = new NativeItem("Ngan hang", "Can cai mod Economy");
-            _phone.Add(_bankItem);
-
-            _phone.Shown += (s, e) => RefreshInfo();
-        }
-
-        private void AddApp(string title, string desc, Action action)
-        {
-            var item = new NativeItem(title, desc);
-            item.Activated += (s, e) => { _phone.Visible = false; action(); };
-            _phone.Add(item);
-        }
-
-        private void RefreshInfo()
-        {
-            TimeSpan t = World.CurrentTimeOfDay;
-            _infoItem.AltTitle = $"{t.Hours:00}:{t.Minutes:00} - {World.Weather}";
-            int? bank = ModBus.BankBalance;
-            _bankItem.AltTitle = bank.HasValue ? $"${bank.Value:N0}" : "--";
-            _bankItem.Description = bank.HasValue ? "So du tai khoan" : "Can cai mod Economy de dung ngan hang";
-        }
-
-        private void OnKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != _phoneKey) return;
-            if (_phone.Visible) { _phone.Visible = false; return; }
-            if (ModUtil.PlayerPed.IsDead) return;
-            _phone.Visible = true;
-            TakeOut();
         }
 
         private void TakeOut()
@@ -165,8 +108,8 @@ namespace SmartPhone
 
         private void OnTick(object sender, EventArgs e)
         {
-            _pool.Process();
-            if (!_pool.AreAnyVisible && _phoneProp != null) PutAway();
+            UpdatePhone();
+            if (!_open && _phoneProp != null) PutAway();
 
             Ped player = ModUtil.PlayerPed;
             if (player.IsDead)

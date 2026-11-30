@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Social</AssemblyName>
+    <RootNamespace>Social</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Cần GtaMods.Core.dll (lưu theo nhân vật, đọc kho đồ chung). Hiển thị qua điện thoại của mod SmartPhone. -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+  </ItemGroup>
+</Project>

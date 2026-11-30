@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GTA;
 using GTA.Math;
 using GTA.Native;
@@ -110,6 +111,79 @@ namespace GtaMods.Shared
         /// <summary>Nhờ WildAnimals sinh thú. Trả về null nếu chưa cài WildAnimals hoặc sinh thất bại.</summary>
         public static Ped RequestAnimal(string model, Vector3 position) =>
             AppDomain.CurrentDomain.GetData(AnimalKey) is Func<string, Vector3, Ped> f ? f(model, position) : null;
+
+        // ---------------------------------------------------------------- điện thoại (SmartPhone)
+        // Ứng dụng của mod khác: id -> (tên, màu ARGB, hàm trả danh sách mục (tiêu đề, mô tả, hành động)).
+        // Chỉ dùng kiểu của mscorlib nên chia sẻ được giữa các DLL.
+
+        private const string PhoneAppsKey = "GtaMods.Phone.Apps";
+        private const string PhoneInboxKey = "GtaMods.Phone.Inbox";
+
+        public static Dictionary<string, Tuple<string, int, Func<List<Tuple<string, string, Action>>>>> PhoneApps
+        {
+            get
+            {
+                if (!(AppDomain.CurrentDomain.GetData(PhoneAppsKey) is Dictionary<string, Tuple<string, int, Func<List<Tuple<string, string, Action>>>>> d))
+                {
+                    d = new Dictionary<string, Tuple<string, int, Func<List<Tuple<string, string, Action>>>>>();
+                    AppDomain.CurrentDomain.SetData(PhoneAppsKey, d);
+                }
+                return d;
+            }
+        }
+
+        /// <summary>Đăng ký một ứng dụng vào điện thoại F2 (mod SmartPhone). Không cài SmartPhone thì không có tác dụng.</summary>
+        public static void RegisterPhoneApp(string id, string title, int argbColor, Func<List<Tuple<string, string, Action>>> items) =>
+            PhoneApps[id] = Tuple.Create(title, argbColor, items);
+
+        public static void UnregisterPhoneApp(string id) => PhoneApps.Remove(id);
+
+        /// <summary>Hộp thư điện thoại: (thời gian game ms, người gửi, nội dung). Tối đa 30 tin.</summary>
+        public static List<Tuple<int, string, string>> PhoneInbox
+        {
+            get
+            {
+                if (!(AppDomain.CurrentDomain.GetData(PhoneInboxKey) is List<Tuple<int, string, string>> l))
+                {
+                    l = new List<Tuple<int, string, string>>();
+                    AppDomain.CurrentDomain.SetData(PhoneInboxKey, l);
+                }
+                return l;
+            }
+        }
+
+        /// <summary>Gửi tin nhắn vào điện thoại (và hiện thông báo trên màn hình).</summary>
+        public static void PhoneMessage(string from, string text)
+        {
+            var inbox = PhoneInbox;
+            inbox.Insert(0, Tuple.Create(Game.GameTime, from, text));
+            if (inbox.Count > 30) inbox.RemoveAt(inbox.Count - 1);
+            try { GTA.UI.Notification.Show($"~b~{from}:~s~ {text}"); } catch { /* bỏ qua */ }
+        }
+
+        // ---------------------------------------------------------------- mạng xã hội (mod Social)
+
+        private const string SocialKey = "GtaMods.Social.Event";
+        private const string InfamyKey = "GtaMods.Social.Infamy";
+
+        /// <summary>Social đăng ký: (loại, mô tả, mức độ 1-5, vị trí, có bị nhận mặt không) -> có thể thành clip lan truyền.</summary>
+        public static void RegisterSocialHandler(Action<string, string, int, Vector3, bool> handler) => AppDomain.CurrentDomain.SetData(SocialKey, handler);
+
+        /// <summary>Báo một sự kiện đáng chú ý cho mạng xã hội. Không cài Social thì bỏ qua.</summary>
+        public static void SocialEvent(string kind, string text, int intensity, Vector3 pos, bool faceVisible)
+        {
+            if (AppDomain.CurrentDomain.GetData(SocialKey) is Action<string, string, int, Vector3, bool> h)
+            {
+                try { h(kind, text, intensity, pos, faceVisible); } catch { /* không để lỗi lan sang mod gọi */ }
+            }
+        }
+
+        /// <summary>Độ "nổi tiếng xấu" 0-100 (clip phạm tội lộ mặt lan truyền). RealisticWanted dùng để nhận diện từ xa hơn.</summary>
+        public static int Infamy
+        {
+            get => AppDomain.CurrentDomain.GetData(InfamyKey) is int v ? v : 0;
+            set => AppDomain.CurrentDomain.SetData(InfamyKey, value);
+        }
 
         // ---------------------------------------------------------------- cờ "mod X đang chạy"
 

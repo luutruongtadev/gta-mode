@@ -16,14 +16,14 @@
 | 6 | Life Simulation | 0 | 0 | 10 | 10 |
 | 7 | Body System | 0 | 0 | 5 | 5 |
 | 8 | Inventory | 5 | 0 | 3 | 8 |
-| 9 | Criminal System | 2 | 3 | 5 | 10 |
+| 9 | Criminal System | 4 | 2 | 4 | 10 |
 | 10 | Economy | 5 | 3 | 2 | 10 |
 | 11 | Living World | 1 | 1 | 10 | 12 |
 | 12 | Interaction | 0 | 0 | 7 | 7 |
 | 13 | Companion | 0 | 2 | 6 | 8 |
-| 14 | Phone | 0 | 2 | 3 | 5 |
+| 14 | Phone | 3 | 2 | 0 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **36** | **26** | **90** | **152** |
+| | **Tổng** | **41** | **25** | **86** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -163,14 +163,14 @@
 | Hạng mục | Mức | TT | Ở đâu / ghi chú |
 |---|---|---|---|
 | Cướp cửa hàng tự do | 🟡 | ✅ | StoreRobbery |
-| Phi vụ ngẫu nhiên | 🔴 | 🟨 | BankRobbery: cướp ngân hàng Fleeca (phi vụ cố định, chưa ngẫu nhiên) |
+| Phi vụ ngẫu nhiên | 🔴 | ✅ | Jobs: lời mời ngẫu nhiên qua tin nhắn (xe chở tiền, trộm xe theo đơn, đòi nợ); BankRobbery |
 | Thu thập chiến lợi phẩm | 🟢 | ✅ | Thịt, da, cá (HuntingFishing) nằm trong Inventory chung, cất được vào cốp; tiền cướp ví vào ví |
 | Bán vật phẩm tại cửa hàng | 🟢 | 🟨 | HuntingFishing (thịt, da, cá – bán cả hàng trong cốp xe / khoang thuyền đậu gần); chưa có cửa hàng cho vật phẩm khác |
 | Thị trường ngầm giả lập | 🟢 | ⬜ | |
 | Danh tiếng với băng nhóm | 🟢 | ⬜ | |
 | Lãnh thổ băng nhóm | 🟡 | ⬜ | |
 | Xung đột băng nhóm tự phát | 🟡 | ⬜ | |
-| Nhiệm vụ tội phạm ngẫu nhiên | 🟡 | ⬜ | |
+| Nhiệm vụ tội phạm ngẫu nhiên | 🟡 | ✅ | Jobs |
 | Hậu quả khi thất bại | 🟢 | 🟨 | StoreRobbery (báo động, thu ngân phản kháng), bị bắt / phạt |
 
 ## 10. Economy – Kinh tế
@@ -235,10 +235,10 @@
 | Hạng mục | Mức | TT | Ở đâu / ghi chú |
 |---|---|---|---|
 | Ứng dụng quản lý phương tiện | 🟢 | 🟨 | SmartPhone (gọi xe cá nhân) |
-| Ứng dụng ngân hàng | 🟢 | 🟨 | SmartPhone (xem số dư, cần Economy) |
-| Tin nhắn NPC theo sự kiện | 🟢 | ⬜ | |
-| Mạng xã hội giả lập | 🟡 | ⬜ | |
-| Tin tức phản ánh hành động người chơi | 🟢 | ⬜ | |
+| Ứng dụng ngân hàng | 🟢 | ✅ | App Ngân hàng (Economy) trong điện thoại F2 |
+| Tin nhắn NPC theo sự kiện | 🟢 | ✅ | Hộp thư điện thoại: ông trùm (phi vụ), Grab, MXH |
+| Mạng xã hội giả lập | 🟡 | ✅ | Social: clip lan truyền, tai tiếng, đăng bài, người theo dõi, tài trợ |
+| Tin tức phản ánh hành động người chơi | 🟢 | 🟨 | Bảng tin MXH đăng clip về việc bạn làm (chưa có kênh tin tức riêng) |
 
 ## 15. Optimization – Kiểm thử và tối ưu
 

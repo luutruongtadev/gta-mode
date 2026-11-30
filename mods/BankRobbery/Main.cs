@@ -290,6 +290,7 @@ namespace BankRobbery
             _alarm = true;
             if (message != null) Notification.Show("~r~" + message);
             ModBus.ReportCrime("Bao dong cuop ngan hang", BankRules.AlarmStars(_vaultTouched), Counter(_bank), true);
+            ModBus.SocialEvent("heist", "Cuop ngan hang " + _bank.Name, 5, Counter(_bank), !ModUtil.PlayerMasked());
         }
 
         private void OpenVault()

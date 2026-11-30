@@ -192,6 +192,7 @@ namespace StoreRobbery
             // Hành vi cướp bị nhìn thấy -> nhân chứng (RealisticWanted)
             ModBus.ReportCrime("Cuop cua hang", 2, store.Counter, false);
             Notification.Show($"~r~Dang cuop~s~ {store.Name}~n~Giu sung chia vao thu ngan!");
+            ModBus.SocialEvent("robbery", "Cuop " + store.Name, 2, store.Counter, !ModUtil.PlayerMasked());
         }
 
         private void PlayClerkAnim()

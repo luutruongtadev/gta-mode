@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Windows.Forms;
@@ -58,9 +59,12 @@ namespace XeOm
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width - 20f, 200f), 0.36f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Right) { Outline = true };
 
+            // Ứng dụng Grab trong điện thoại F2 (mod SmartPhone)
+            ModBus.RegisterPhoneApp("grab", "Grab", unchecked((int)0xFF00B14F), PhoneItems);
+
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
-            Aborted += (s, e) => { EndJob(null, false); GoOffline(); SaveStats(); SaveManager.Flush(); };
+            Aborted += (s, e) => { ModBus.UnregisterPhoneApp("grab"); EndJob(null, false); GoOffline(); SaveStats(); SaveManager.Flush(); };
         }
 
         // ------------------------------------------------------------------ thống kê
@@ -123,6 +127,25 @@ namespace XeOm
             _todayEarn = 0;
             ScheduleNext();
             Notification.Show($"~g~XE OM: ONLINE~s~~n~Danh gia {AvgRating:0.0}* sau {_trips} chuyen. Cho cuoc...");
+        }
+
+        private List<Tuple<string, string, Action>> PhoneItems()
+        {
+            EnsureCharacter();
+            var l = new List<Tuple<string, string, Action>>();
+            bool online = _stage != Stage.Offline;
+            l.Add(Tuple.Create(online ? "Tat ung dung" : "Bat ung dung (nhan cuoc)",
+                online ? "Dang online" : "Can ngoi tren xe may, khong co xe thi thue Faggio $30",
+                (Action)(() => { if (online) { EndJob("Da tat ung dung.", false); GoOffline(); } else GoOnline(ModUtil.PlayerPed); })));
+            if (_stage == Stage.Offered)
+            {
+                l.Add(Tuple.Create($"Nhan cuoc ${_fare}", $"{(_kind == JobKind.Ride ? "Cho khach" : "Giao do an")} {_km:0.0} km", (Action)AcceptJob));
+                l.Add(Tuple.Create("Bo qua cuoc", "", (Action)(() => { _stage = Stage.Waiting; ScheduleNext(); })));
+            }
+            l.Add(Tuple.Create("Danh gia", $"{AvgRating:0.0} sao sau {_trips} chuyen", (Action)null));
+            l.Add(Tuple.Create("Thu nhap", $"Ca nay ${_todayEarn:N0} - tong ${_totalEarn:N0}", (Action)null));
+            l.Add(Tuple.Create("Gia cuoc hien tai", $"x{XeOmRules.Surge(World.CurrentTimeOfDay.Hours):0.0} (cao diem 7-9h, 11-13h, 17-19h)", (Action)null));
+            return l;
         }
 
         private void GoOffline()
@@ -256,7 +279,7 @@ namespace XeOm
             _offerExpire = Game.GameTime + 12000;
             float toPickup = player.Position.DistanceTo(_pickup) / 1000f;
             string surge = XeOmRules.Surge(World.CurrentTimeOfDay.Hours) > 1f ? " ~y~(gio cao diem)~s~" : "";
-            Notification.Show(_kind == JobKind.Ride
+            ModBus.PhoneMessage("Grab", _kind == JobKind.Ride
                 ? $"~b~CUOC MOI - CHO KHACH~s~{surge}~n~Don cach {toPickup:0.0} km, di {_km:0.0} km~n~Cuoc ~g~${_fare}~s~. ~b~{_acceptKey}~s~ nhan / ~b~{_declineKey}~s~ bo"
                 : $"~b~CUOC MOI - GIAO DO AN~s~{surge}~n~Quan cach {toPickup:0.0} km, giao {_km:0.0} km~n~Cuoc ~g~${_fare}~s~. ~b~{_acceptKey}~s~ nhan / ~b~{_declineKey}~s~ bo");
         }

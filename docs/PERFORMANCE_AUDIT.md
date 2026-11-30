@@ -50,6 +50,9 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | BankRobbery | LOW | Chỉ hoạt động trong 40m quanh ngân hàng (kiểm tra 1s); khi cướp: HUD + phím mỗi frame | Không tạo NPC; dùng người có sẵn trong ngân hàng (giữ quyền qua NpcControl) | — |
 | Pets | LOW | 1 thú cưng; kiểm tra 500ms, bảo vệ chủ 1s | Thú cưng được tính vào ngân sách NPC chung | — |
 | XeOm | LOW | Chỉ chạy khi bật app; cập nhật cuốc 250ms; theo dõi va chạm mỗi frame khi đang chở (2 native) | Tối đa 1 NPC (khách / người nhận đồ) | — |
+| SmartPhone (UI mới) | LOW | Vẽ ~40 phần tử khi mở điện thoại; chữ chỉ dựng lại khi nội dung đổi | Phần tử vẽ tạo sẵn một lần; không vẽ khi đóng | — |
+| Social | LOW | Cập nhật 2s: tăng lượt xem 25 bài | Không tạo NPC | LINQ nhẹ mỗi 2s |
+| Jobs | LOW–MEDIUM | Khi có phi vụ: tối đa 2 NPC + 1 xe; cập nhật 250ms | Lời mời 5-10 phút; NPC trong ngân sách chung | Xe chở tiền + bảo vệ có thể khựng 1 frame khi tạo |
 | GtaMods.Core | LOW | Ghi file lưu | Debounce 15s, chỉ ghi khi có thay đổi | — |
 | HuntingFishing | LOW | Tìm xác thú | 250ms qua SharedScan, cache hash model; tối thiểu khi câu cá | Minigame câu cá vẽ UI mỗi frame (chỉ khi đang kéo cá) |
 | StoreRobbery | LOW | Xác định thu ngân khi ngắm | Chỉ chạy khi ở trong 40m quanh cửa hàng (kiểm tra 500ms); bỏ LINQ | — |

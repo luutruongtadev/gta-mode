@@ -70,6 +70,17 @@ namespace Economy
             ModBus.RegisterBank(() => _bank);
             ModBus.RegisterWithdrawAll(WithdrawAllForUninstall);
             ModBus.RegisterBankOps(PayFromBank, DepositFromMod);
+            ModBus.RegisterPhoneApp("bank", "Ngan hang", unchecked((int)0xFF14705A), () =>
+            {
+                if (CharacterKey() != "Other" && _character != CharacterKey()) LoadCharacter();
+                return new System.Collections.Generic.List<Tuple<string, string, Action>>
+                {
+                    Tuple.Create("So du tai khoan", $"${_bank:N0}", (Action)null),
+                    Tuple.Create("Tien mat trong vi", $"${Game.Player.Money:N0}", (Action)null),
+                    Tuple.Create("Rut / gui tien", "Den ATM bat ky va nhan E", (Action)null),
+                    Tuple.Create("Moi ngay", $"Lai {_interestPercent:0.##}% - chi phi sinh hoat ${_livingCost}", (Action)null),
+                };
+            });
 
             Tick += Perf.Wrap(this, "Economy", OnTick);
             Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); RemoveDroppedBag(); };

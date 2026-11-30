@@ -192,6 +192,7 @@ namespace RealisticWanted
             string who = byCop ? "~b~Canh sat~s~ chung kien" : "~y~Nhan chung~s~ da goi 911";
             string desc = _description == null ? "~g~Khong ro mat (deo mat na)" : "Da co ~r~dac diem nhan dang~s~ cua ban";
             Notification.Show($"{who}: {crimes}~n~{desc}");
+            GtaMods.Shared.ModBus.SocialEvent("crime", crimes, stars, inc.Position, !inc.Masked); // clip lên mạng xã hội
         }
 
         private void OnExternalCrime(string reason, int stars, Vector3 position, bool immediate)
@@ -272,7 +273,9 @@ namespace RealisticWanted
             if (_description == null) return;
             if (!_description.Matches(Appearance.Capture(player))) return;
 
-            foreach (Ped cop in GtaMods.Shared.SharedScan.Peds(_recognizeDistance))
+            // Tai tiếng trên mạng xã hội (mod Social) -> nhận ra từ xa hơn (tới gấp đôi)
+            float range = _recognizeDistance * (1f + Math.Max(0, Math.Min(100, GtaMods.Shared.ModBus.Infamy)) / 100f);
+            foreach (Ped cop in GtaMods.Shared.SharedScan.Peds(range))
             {
                 if (cop == null || !cop.Exists() || cop.IsDead || !Util.IsCop(cop)) continue;
                 if (!Util.CanSee(cop, player)) continue;

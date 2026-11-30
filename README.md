@@ -35,7 +35,9 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
   BankRobbery/                  cướp ngân hàng Fleeca
   Pets/                         thú cưng chó / mèo (F5)
-  XeOm/                         chạy xe ôm công nghệ: chở khách, giao đồ ăn (F6)
+  XeOm/                         chạy xe ôm công nghệ: chở khách, giao đồ ăn (F6 / app Grab)
+  Social/                       mạng xã hội giả lập (app MXH trong điện thoại)
+  Jobs/                         phi vụ ngẫu nhiên qua tin nhắn (app Phi vu)
 shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
 config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
 docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
@@ -107,7 +109,9 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | CarryInteract | `CarryInteract.dll`, `CarryInteract.ini` | J vác · K cướp · L bắt quỳ · Ctrl ngồi thụp |
 | Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM |
 | SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
-| SmartPhone | `SmartPhone.dll`, `SmartPhone.ini`, `LemonUI.SHVDN3.dll` | F2 |
+| SmartPhone | `SmartPhone.dll`, `SmartPhone.ini` | F2 mở điện thoại · mũi tên · Enter · Backspace |
+| Social | `Social.dll`, `GtaMods.Core.dll` | app MXH trong điện thoại |
+| Jobs | `Jobs.dll`, `Jobs.ini`, `GtaMods.Core.dll` | app Phi vu (hoặc End) · giữ E lấy tiền |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
 | TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
@@ -302,15 +306,41 @@ Chạy được với truy nã mặc định lẫn RealisticWanted.
 - Cảnh sát đi bộ **bắn thủng lốp** xe bạn. **Trực thăng bật đèn rọi** ban đêm.
 - Cảnh sát dùng chỗ nấp, áp sát, và bắn chính xác hơn khi số sao tăng.
 
-## Mod: SmartPhone (điện thoại kiểu mới)
+## Mod: SmartPhone (điện thoại F2)
 
-Bấm **F2** để mở điện thoại:
-- **Gọi taxi**: xe tới đón, bấm E để lên. Đặt waypoint để chọn điểm đến. Trong lúc đi bấm E để **bỏ qua chuyến đi**. Cước tính theo km, trừ vào tiền mặt.
-- **Gọi đồng bọn** ($500/người, tối đa 3): người của băng tương ứng với nhân vật bạn đang chơi đi theo và chiến đấu cùng. Có nút giải tán.
-- **Gọi xe cá nhân**: đưa chiếc xe bạn vừa đi tới gần và sửa luôn.
-- **Việc làm: giao hàng**: địa chỉ ngẫu nhiên cách 0,8–2,5 km, có giới hạn thời gian, giao nhanh thì có thưởng thêm.
-- **Bản đồ cửa hàng**: hiện các cửa hàng cướp được trên bản đồ.
-- Xem **số dư ngân hàng** (cần mod Economy), giờ và thời tiết.
+Bấm **F2** để mở một **chiếc điện thoại thật** ở góc phải màn hình.
+- **Điều khiển**: phím mũi tên chọn, **Enter** mở/chạy, **Backspace** quay lại, **F2** cất máy.
+- **Thanh trạng thái**: giờ trong game, số tin nhắn mới (hoặc tiền mặt).
+- **Lưới ứng dụng**. Ứng dụng có sẵn:
+  - **Tin nhắn**: hộp thư từ ông trùm, Grab, mạng xã hội…
+  - **Taxi**: xe tới đón, đặt waypoint để chọn điểm đến, có thể bỏ qua chuyến đi.
+  - **Đồng bọn**: gọi người đi theo và chiến đấu cùng.
+  - **Xe cá nhân**: đưa chiếc xe vừa đi tới gần và sửa luôn.
+  - **Việc làm**: giao hàng có giới hạn thời gian.
+  - **Bản đồ**: hiện các cửa hàng trên bản đồ.
+  - **Cài đặt**: đổi hình nền.
+- **Ứng dụng tự xuất hiện khi cài mod tương ứng**: **Grab** (XeOm), **MXH** (Social), **Phi vu** (Jobs), **Kinh doanh** (Business), **Ngân hàng** (Economy), **Thú cưng** (Pets).
+- Chữ không dấu vì font của game. Biểu tượng là ô màu kèm chữ viết tắt, không thêm file ảnh.
+
+## Mod: Social (mạng xã hội) – app MXH
+
+- **Clip lan truyền**: khi bạn gây chuyện (bị nhân chứng báo, cướp cửa hàng, cướp ngân hàng, cướp xe chở tiền, tai nạn xe), NPC quay clip đăng lên mạng. Lượt xem tăng dần theo giờ trong game.
+- **Tai tiếng**: clip phạm tội **lộ mặt** (không đeo mặt nạ) làm tăng tai tiếng (0–100), mỗi ngày nguội 3. Tai tiếng cao thì cảnh sát (RealisticWanted) **nhận ra bạn từ xa hơn, tới gấp đôi**. Clip lớn có mặt bạn vượt 10 nghìn lượt xem thì có tin nhắn cảnh báo.
+- **Tự đăng bài**: check-in, selfie, khoe xe, khoe chiến lợi phẩm (cá, da thú). Mỗi giờ trong game đăng được 1 bài, lượt thích tăng dần theo thời gian và mang lại **người theo dõi**.
+- **Tài trợ**: từ **1.000 người theo dõi** có tiền tài trợ mỗi ngày ($1 cho mỗi 20 người). Tiền vào ngân hàng nếu cài Economy.
+- **Bảng tin**: có thêm bài của NPC về kẹt xe, thời tiết, khu phố, cảnh sát rượt đuổi…
+
+## Mod: Jobs (phi vụ ngẫu nhiên) – app Phi vu
+
+Cứ 5–10 phút (khi không bị truy nã), **"Ong trum"** nhắn tin mời một phi vụ. Mở **app Phi vu** để nhận. Không cài SmartPhone thì bấm **End**. Lời mời hết hạn sau 3 phút.
+
+| Phi vụ | Cách làm | Thưởng |
+|---|---|---|
+| **Cướp xe chở tiền** | Chặn chiếc xe chở tiền đang chạy (đỏ trên bản đồ). Đụng vào xe là bị báo động 3 sao. Xe dừng thì bảo vệ xuống bắn. Ra đuôi xe **giữ E** để lấy từng túi | 2–4 túi, mỗi túi $6k–12k (4kg/túi). **Thoát truy nã 10 giây** thì đếm thành tiền mặt. Chết hoặc bị bắt thì mất |
+| **Trộm xe theo đơn** | Tới lấy đúng mẫu xe đang đỗ, lái tới điểm hẹn, dừng lại. Phải cắt đuôi cảnh sát trước khi giao | Theo giá trị xe × tình trạng (tối thiểu 30%) |
+| **Đòi nợ** | Tìm con nợ. 30% khả năng con nợ bỏ chạy. **Chĩa súng 2 giây** hoặc **đánh cho dưới 60% máu** thì chịu trả. **Giết con nợ là thất bại** | 50% số nợ ($1,5k–4k) |
+
+Mỗi phi vụ có giới hạn thời gian (6–8 phút thật), tiến độ hiện ở giữa màn hình phía trên. Số phi vụ thành công và tổng tiền được lưu theo từng nhân vật.
 
 ## Mod: WeaponSystem + TrunkInventory (thay cho WeaponLimit)
 
