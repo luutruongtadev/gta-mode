@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>LeonidaHud</AssemblyName>
+    <RootNamespace>LeonidaHud</RootNamespace>
+  </PropertyGroup>
+  <!-- Mod độc lập: không cần GtaMods.Core. Có mod Economy thì đọc số dư ngân hàng qua ModBus. -->
+  <!-- Bộ icon PNG riêng (tools/icons/make_leonida_icons.py) -> scripts\LeonidaHud\ -->
+  <Target Name="CopyLeonidaIcons" AfterTargets="Build">
+    <ItemGroup>
+      <LeonidaIcon Include="$(MSBuildProjectDirectory)\assets\*.png" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LeonidaIcon)" DestinationFolder="$(DistDir)LeonidaHud" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(LeonidaIcon)" DestinationFolder="$(GTA5Dir)\scripts\LeonidaHud" SkipUnchangedFiles="true"
+          Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)')" />
+  </Target>
+</Project>

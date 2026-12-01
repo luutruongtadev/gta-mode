@@ -237,6 +237,7 @@
 | Ứng dụng quản lý phương tiện | 🟢 | 🟨 | SmartPhone (gọi xe cá nhân) |
 | Ứng dụng ngân hàng | 🟢 | ✅ | App Ngân hàng (Economy) trong điện thoại F2 |
 | Tin nhắn NPC theo sự kiện | 🟢 | ✅ | Hộp thư điện thoại: ông trùm (phi vụ), Grab, MXH |
+| Giao diện HUD kiểu GTA 6 | 🟡 | 🟨 | LeonidaHud: tiền ví/ngân hàng, sao + icon nhận diện, thẻ xe, xăng & cây xăng, vòng súng, radio, chỉ đường. Còn thiếu: radar tròn, icon bản đồ mới (cần bộ texture) |
 | Mạng xã hội giả lập | 🟡 | ✅ | Social: NPC quay clip thật (dọa xóa được), tự quay clip dọc chấm độ hot, LIVE có chat + donate, reels toàn màn hình (máy quay tới nơi quay clip), fan xin chụp ảnh, người lạ nhận ra gọi cảnh sát, tai tiếng, tài trợ |
 | Tin tức phản ánh hành động người chơi | 🟢 | 🟨 | Bảng tin MXH đăng clip về việc bạn làm (chưa có kênh tin tức riêng) |
 

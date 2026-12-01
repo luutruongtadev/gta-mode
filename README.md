@@ -41,6 +41,7 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   XeOm/                         chạy xe ôm công nghệ: chở khách, giao đồ ăn (F6 / app Grab)
   Social/                       mạng xã hội giả lập (app MXH trong điện thoại)
   Jobs/                         phi vụ ngẫu nhiên qua tin nhắn (app Phi vu)
+  LeonidaHud/                   HUD phong cách GTA 6: tiền ví/ngân hàng, sao, thẻ xe, xăng, vòng súng, radio
 shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
 config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
 docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
@@ -123,6 +124,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini` | F2 mở điện thoại · mũi tên · Enter · Backspace |
 | Social | `Social.dll`, `Social.ini`, `GtaMods.Core.dll` | app MXH trong điện thoại · Home quay clip / kết thúc live |
 | Jobs | `Jobs.dll`, `Jobs.ini`, `GtaMods.Core.dll` | app Phi vu (hoặc End) · giữ E lấy tiền |
+| LeonidaHud | `LeonidaHud.dll`, `LeonidaHud.ini`, thư mục `LeonidaHud\` (icon) | giữ TAB vòng súng · giữ Q radio · E ở cây xăng · giữ Y xem tiền · Delete bật/tắt |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
 | TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · Page Down tủ đồ ở nhà |
@@ -152,7 +154,7 @@ Tự đóng gói trên máy: `dotnet build -c Release` rồi chạy `./tools/pac
 
 - **Mod không bao giờ sửa, xóa hay ghi đè file của GTA V.** Mọi file mod ghi ra đều nằm trong `GTA V\scripts\` và là file riêng của bộ mod:
   - `GtaMods.ini`: cấu hình.
-  - `GtaMods.save.ini`, `Economy.data.ini`, `QuickMask.data.ini`: dữ liệu kho đồ, ngân hàng, mặt nạ.
+  - `GtaMods.save.ini`, `Economy.data.ini`, `QuickMask.data.ini`, `LeonidaHud.data.ini`: dữ liệu kho đồ, ngân hàng, mặt nạ, ví / ngân hàng hiển thị trên HUD.
   - `GtaMods.log`: nhật ký lỗi.
   - `GtaMods-benchmark-*.txt`: báo cáo benchmark.
 - **Không đụng file save game.** Game tự lưu khi *bạn* lưu, kèm những gì mod đã thay đổi trong lúc chơi: tiền, vũ khí, trang phục.
@@ -655,6 +657,35 @@ Các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua �
 - **Cướp xe đang chạy** (có chìa trong ổ) thì không cần câu điện.
 - Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ và xe do mod khác tạo ra.
 - Khi cài chung với RealisticWanted, chỉ việc đập kính, cạy khóa hỏng hoặc còi hú mới bị tính là tội. Chỉ thử mở cửa xe khóa thì không.
+
+## Mod: LeonidaHud (HUD phong cách GTA 6)
+
+Mod độc lập (không cần `GtaMods.Core`). Code và bộ icon đều tự làm (icon vẽ bằng `tools/icons/make_leonida_icons.py`),
+**không** dùng code hay hình ảnh của mod khác. **Chưa test trong game.**
+
+Cài: chép `LeonidaHud.dll`, `LeonidaHud.ini` và cả thư mục `LeonidaHud\` (icon PNG) vào `GTA V\scripts\`.
+Không chạy chung với mod HUD khác (ví dụ ViceInterface), vì hai HUD sẽ vẽ chồng lên nhau.
+
+| Phần | Mô tả |
+|---|---|
+| Radar | Viền trắng mảnh + lớp phủ màu pastel (`[Radar] Filter`, tắt được). Căn khung bằng `OffsetX/OffsetY/Width/Height`, bật `ShowBoundingBox` để thấy |
+| Tiền | Ví + ngân hàng (vòng quanh icon ví = mức ví / `WalletCap`), báo `+$` / `-$` vài giây, **giữ Y** để xem. Có mod Economy thì dùng số dư ngân hàng thật |
+| Truy nã | 5 sao, quầng đỏ đập theo nhịp khi đang bị đuổi, sao trắng nhấp nháy khi đang trốn (cảnh sát mất dấu) |
+| Icon nhận diện | Cạnh sao: mặt (không đeo mặt nạ), xe (đang ở trong xe), trang phục, vũ khí lộ ra. Đỏ = cảnh sát đang nhận diện được |
+| Súng | Tên súng + đạn trong băng / đạn dự trữ (góc dưới phải) |
+| Vòng đổi súng | **Giữ TAB**: 8 nhóm có icon, rê chuột chọn nhóm, cuộn chuột đổi súng trong nhóm, thả TAB để cầm |
+| Radio | **Giữ Q** trong xe: dải đài radio phía trên, rê chuột / cuộn chọn, thả Q để chuyển (có "Tat radio") |
+| Thẻ xe | Hãng + mẫu xe, hai đồng hồ tròn: máy và xăng (nhấp nháy đỏ khi thấp) |
+| Khi lái | Tên đường + khu, khoảng cách tới điểm đánh dấu; banner rẽ khi chỗ rẽ gần hơn `ShowWithin` mét |
+| Lên xe | Nhắc "F Len xe" ở cửa tài xế khi đứng cạnh xe trống |
+| Xăng | Xe tiêu xăng theo ga, hết xăng thì chết máy (không tiêu trong lúc làm nhiệm vụ). Icon can xăng ở các cây xăng |
+| Cây xăng | Dừng xe cạnh cột bơm: mũi tên lên/xuống chọn, **E** xác nhận: đổ đầy bình, hoặc sửa xe với máy quay bay lên trời (SPACE bỏ qua) |
+
+Ghi chú:
+- Radar tròn, icon bản đồ kiểu mới và màu nhà trên bản đồ **không làm được bằng script**, vì chúng nằm trong texture của game. Phần này sẽ là bộ công cụ texture riêng, cài vào thư mục `mods\` bằng OpenIV.
+- Mã hướng của banner rẽ lấy theo tài liệu native cộng đồng, chưa kiểm chứng.
+- Tọa độ cây xăng là gần đúng. Đổ xăng dựa vào cột bơm thật ở gần, không dựa vào icon.
+- Tiền chia ví / ngân hàng chỉ để hiển thị: GTA V chỉ có một số tiền. Dữ liệu lưu trong `LeonidaHud.data.ini`.
 
 ## Mod: QuickMask (mặt nạ & phụ kiện)
 

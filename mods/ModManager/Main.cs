@@ -47,6 +47,7 @@ namespace ModManager
             ("Social", "Mang xa hoi (app MXH)"),
             ("Jobs", "Phi vu ngau nhien (app Phi vu)"),
             ("SmartPhone", "Dien thoai"),
+            ("LeonidaHud", "HUD kieu GTA 6 (tien, sao, xe, xang, vong sung, radio)"),
             ("Trainer", "Menu trainer"),
             ("PerfMonitor", "Do hieu nang"),
             ("WeaponLimit", "(cu) Gioi han vu khi"),
@@ -59,7 +60,7 @@ namespace ModManager
             ("Kinh te & kinh doanh", new[] { "Economy", "Business", "XeOm", "HuntingFishing" }),
             ("The gioi song dong", new[] { "LivelyNPC", "WildAnimals", "Pets", "Social" }),
             ("Nhan vat & do dac", new[] { "Focus", "WeaponSystem", "TrunkInventory", "Backpack", "CarryInteract", "WeaponLimit" }),
-            ("Tien ich", new[] { "SmartPhone", "Trainer", "PerfMonitor" }),
+            ("Tien ich", new[] { "LeonidaHud", "SmartPhone", "Trainer", "PerfMonitor" }),
         };
 
         /// <summary>Phím tắt của từng mod (bảng tra nhanh trong menu).</summary>
@@ -71,6 +72,7 @@ namespace ModManager
             ("Mang xa hoi", "Home quay clip doc / ket thuc live - app MXH: live, reels"),
             ("Doanh nghiep", "F9 trung tam dieu khien - E tai co so"),
             ("Trainer", "F3"),
+            ("HUD Leonida", "Giu TAB vong sung - giu Q radio (trong xe) - E o cay xang - giu Y xem tien - Delete bat/tat"),
             ("Truy na", "H giu de dau hang"),
             ("Mat na", "O bam: deo/thao - giu O: vong phu kien - Shift+O doi"),
             ("Trom xe", "N dap kinh - M cay khoa"),

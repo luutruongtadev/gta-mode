@@ -32,6 +32,7 @@ internal static class Program
         FocusTests.Run(Check);
         SocialMediaTests.Run(Check);
         GridTests.Run(Check);
+        HudTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

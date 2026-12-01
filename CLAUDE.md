@@ -5,6 +5,7 @@
 - Trước khi push: `dotnet build -c Release` phải thành công (không lỗi, không warning mới),
   `./tools/check-safety.sh` phải đạt và `dotnet run --project tests/GtaMods.Tests` phải đạt.
 - Mod KHÔNG được sửa / xóa file game. Chỉ ghi file của bộ mod trong `scripts\`. Code ghi file mới phải được duyệt và thêm vào danh sách trong `check-safety.sh`.
+- Ngoại lệ (chủ repo đã đồng ý): bộ texture bản đồ / HUD của LeonidaHud được phép đóng gói để cài bằng OpenIV vào thư mục `mods\` (bản sao, không đụng file gốc). Không đưa texture / ảnh của mod người khác vào repo.
 - Không xóa entity của nhiệm vụ / xe cá nhân; module tự dừng khi `ModUtil.ShouldPause()`.
 
 ## Chỉ thị hiệu năng (BẮT BUỘC)
