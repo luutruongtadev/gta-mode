@@ -58,6 +58,34 @@ namespace GtaMods.Core
             Drops.Add(new Drop { Stack = stack, Pos = pos, Expire = Game.GameTime + lifetimeMs, Label = Inventory.DisplayName(stack) });
         }
 
+        /// <summary>Các chồng đồ đang nằm dưới đất trong bán kính (cho bảng "Mặt đất" của kho dạng lưới).</summary>
+        public static void NearStacks(Vector3 pos, float radius, List<ItemStack> into)
+        {
+            foreach (Drop d in Drops) if (d.Pos.DistanceTo(pos) < radius) into.Add(d.Stack);
+        }
+
+        /// <summary>
+        /// Nhặt (một phần) chồng đồ dưới đất: trả về chồng đã lấy ra, null nếu không còn.
+        /// Lấy hết thì vật thể biến mất; lấy một phần thì phần còn lại vẫn nằm đó.
+        /// </summary>
+        public static ItemStack Take(ItemStack stack, int amount)
+        {
+            int i = Drops.FindIndex(d => d.Stack == stack);
+            if (i < 0 || amount <= 0) return null;
+            Drop drop = Drops[i];
+            if (amount < stack.Quantity)
+            {
+                var part = new ItemStack { Id = stack.Id, Quantity = amount };
+                foreach (var kv in stack.Data) part.Data[kv.Key] = kv.Value;
+                stack.Quantity -= amount;
+                drop.Label = Inventory.DisplayName(stack);
+                return part;
+            }
+            RemoveAt(i);
+            if (_near == drop) _near = null;
+            return stack;
+        }
+
         /// <summary>Tạo vật phẩm mới rồi đặt xuống đất (giá trị, tên riêng trong data).</summary>
         public static void Spawn(string itemId, Vector3 pos, Dictionary<string, string> data = null, int lifetimeMs = 600000)
         {

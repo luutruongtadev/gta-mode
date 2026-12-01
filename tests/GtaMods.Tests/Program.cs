@@ -31,6 +31,7 @@ internal static class Program
         ValuablesTests.Run(Check);
         FocusTests.Run(Check);
         SocialMediaTests.Run(Check);
+        GridTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

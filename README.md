@@ -385,6 +385,9 @@ Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới c�
 - Sức chứa mới tự áp dụng cho mọi mod dùng kho đồ chung: săn bắn & câu cá, cốp xe, cướp ngân hàng, phi vụ…
 - **Cất túi vào cốp xe hoặc tủ ở nhà** (menu TrunkInventory): túi được tháo ra và nằm trong kho. Chọn túi trong kho để lấy ra đeo lại.
 - **Giữ I: vòng túi đồ** kiểu vòng đổi súng: các món trong túi xếp quanh vòng, có trọng lượng, giá trị, đánh dấu đồ "nóng". Thả I để chọn một món, rồi chọn **Vứt xuống** (món đồ rơi xuống đất thành vật thể thật) hoặc **Xem**.
+- **Bấm nhanh I: túi đồ dạng ô lưới** (giữ I vẫn là vòng túi đồ): bên trái là túi, bên phải là **Mat dat** (đồ trong 3m quanh bạn).
+  - Kéo món đồ ra Mat dat hoặc ra **ngoài cửa sổ** để vứt xuống đường; kéo đồ dưới đất vào túi để nhặt.
+  - **Shift** khi thả: một nửa chồng. **Ctrl**: 1 cái. Thả vào ô khác để tự sắp xếp (được lưu lại).
 - **Nhặt đồ**: đồ nằm dưới đất có **mũi tên vàng** phía trên. Đứng cạnh, bấm **E** để cúi nhặt vào túi. Túi đầy thì không nhặt được. Đồ rơi tồn tại khoảng 10 phút.
 
 ## Mod: Focus (kỹ năng tập trung)
@@ -570,7 +573,16 @@ Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ
 - Độ giật và tốc độ đổi súng là **giả lập**. Script không sửa được thông số thật của súng, vì chúng nằm trong file dữ liệu của game.
 
 **TrunkInventory: kho đồ cốp xe**
-- Đứng **sau đuôi xe** bấm **E**: cửa cốp mở ra, cùng menu *Trên người* / *Trong kho*.
+- Đứng **sau đuôi xe** bấm **E**: cửa cốp mở ra, kèm **kho dạng ô lưới, kéo thả bằng chuột** gồm 3 bảng: **TREN NGUOI**, **COP XE / TU DO**, **MAT DAT**.
+  - Giữ chuột trái trên một món rồi kéo sang bảng khác: từ người sang kho là cất, từ kho sang người là lấy.
+  - Kéo sang **Mat dat**, hoặc kéo ra **ngoài cửa sổ**, là **vứt xuống đường**: món đồ thành vật thể thật, bấm E để nhặt lại.
+  - Đồ dưới đất quanh bạn (4m) hiện ở bảng Mat dat; kéo vào người hoặc kho để nhặt.
+  - Vũ khí, đạn, tiền mặt và túi đang đeo không vứt ra đường được.
+  - **Shift** khi thả: chuyển một nửa chồng (đạn, tiền, thịt…). **Ctrl**: chuyển 1 cái. **Chuột phải**: chuyển nhanh. **Lăn chuột**: cuộn bảng.
+  - Thả vào ô khác trong cùng bảng để **tự sắp xếp**; vị trí được lưu cùng món đồ.
+  - Không dùng chuột: mũi tên chọn ô (sang trái / phải hết hàng thì qua bảng bên cạnh), **Enter** nhấc / đặt, **Space** chuyển nhanh, **Backspace** đóng.
+  - Ô có màu theo loại: đỏ là vũ khí, cam là đạn, xanh lá là tiền / chiến lợi phẩm, vàng là đồ quý. Rê chuột lên ô để xem tên, trọng lượng, giá trị, độ bền, đồ "nóng".
+  - Muốn dùng lại menu danh sách cũ thì đặt `GridUI=false` trong `TrunkInventory.ini`.
 - Cất hoặc lấy được: **vũ khí** (giữ nguyên độ bền), **đạn** theo loại (chọn số lượng), **tiền mặt**, **vật phẩm và chiến lợi phẩm**.
 - **Sức chứa theo loại xe**: siêu xe 20 kg, xe thể thao 30, sedan 60, SUV 90, xe địa hình 120, xe van 200, xe tải 300. Mô tô, thuyền và máy bay không có cốp.
 - Xe bị khóa mà không phải xe của bạn thì không mở được cốp. Dùng VehicleTheft để vào xe trước.

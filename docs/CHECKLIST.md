@@ -156,7 +156,7 @@
 | Nhặt và vứt vật phẩm | 🟡 | ✅ | `Core.WorldItems`: đồ rơi thành vật thể thật + mũi tên, E để nhặt; vứt từ vòng túi đồ (Backpack) |
 | Vật phẩm tiêu hao | 🟢 | ⬜ | |
 | Menu tương tác nhanh | 🟢 | ✅ | `shared/Radial.cs`: vòng túi đồ (giữ I), vòng phụ kiện (giữ O) |
-| Chuyển vật phẩm giữa các kho | 🟢 | ✅ | `Inventory.Move/MoveStack` + menu TrunkInventory |
+| Chuyển vật phẩm giữa các kho | 🟢 | ✅ | `Inventory.Move/MoveStack` + kho dạng ô lưới kéo thả (người / cốp / tủ / mặt đất), tách chồng, tự sắp xếp |
 
 ## 9. Criminal System – Tội phạm
 

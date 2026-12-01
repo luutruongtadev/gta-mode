@@ -20,7 +20,7 @@ namespace Backpack
     ///  - F7: đeo / đổi / tháo túi. Túi hiện trên người (ẩn khi ngồi xe).
     ///  - Mọi mod dùng kho đồ chung (săn bắn, cốp xe, cướp...) tự nhận sức chứa mới qua GtaMods.Core.Carry.
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private const string ModName = "Backpack";
         private const string SaveSection = "Backpack";
@@ -86,6 +86,7 @@ namespace Backpack
             };
             _pool.Add(_menu);
 
+            InitGrid();
             ModBus.RegisterPhoneApp("backpack", "Tui do", unchecked((int)0xFFB8701A), PhoneItems);
             // Cất túi vào cốp xe / tủ đồ (mod TrunkInventory) và lấy lại
             Carry.TakeOffBag = TakeOffForStorage;
@@ -112,7 +113,7 @@ namespace Backpack
                 Carry.GiveBag = null;
                 ModBus.UnregisterPhoneApp("backpack");
                 ModBus.SetFlag("Backpack", false);
-                _wheel.Close(false); _actions.Close(false);
+                _wheel.Close(false); _actions.Close(false); _grid.Close();
                 WorldItems.Shutdown();
                 SaveManager.Flush();
             };
@@ -156,7 +157,9 @@ namespace Backpack
             EnsureCharacter();
             SaveManager.Tick();
             Ped player = ModUtil.PlayerPed;
-            WorldItems.Update();
+            if (_grid.Visible) { UpdateGrid(player); return; }
+            if (!GridUI.AnyOpen) WorldItems.Update(); // cốp xe dạng lưới đang mở: không nhắc "E nhat"
+
 
             // Vòng túi đồ (giữ I) và vòng hành động (Enter / chuột trái để chọn, Backspace / chuột phải để bỏ)
             if (_wheel.Visible) { if (player.IsDead || ModUtil.ShouldPause()) _wheel.Close(false); else _wheel.Draw(); }
@@ -192,7 +195,8 @@ namespace Backpack
                 else if (e.KeyCode == Keys.Right || e.KeyCode == Keys.Down) m.Step(1);
                 return;
             }
-            if (e.KeyCode == _wheelKey && !_pool.AreAnyVisible && !ModUtil.PlayerPed.IsDead && !ModUtil.ShouldPause()) { OpenWheel(); return; }
+            if (_grid.Visible || GridUI.AnyOpen) return;
+            if (e.KeyCode == _wheelKey && !_pool.AreAnyVisible && !ModUtil.PlayerPed.IsDead && !ModUtil.ShouldPause()) { _wheelAt = Environment.TickCount; OpenWheel(); return; }
             if (e.KeyCode != _menuKey) return;
             if (_pool.AreAnyVisible) { _pool.HideAll(); return; }
             OpenMenu(atShop: false);
@@ -200,7 +204,10 @@ namespace Backpack
 
         private void OnKeyUp(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == _wheelKey && _wheel.Visible) _wheel.Close(true);
+            if (e.KeyCode != _wheelKey || !_wheel.Visible) return;
+            // Bấm nhanh I (dưới 0,25 giây): mở túi dạng ô lưới; giữ rồi thả: chọn món trên vòng
+            if (Environment.TickCount - _wheelAt < 250) { _wheel.Close(false); OpenGrid(); }
+            else _wheel.Close(true);
         }
 
         // ------------------------------------------------------------------ vòng túi đồ
@@ -223,7 +230,7 @@ namespace Backpack
             _wheel.Items.Clear();
             BagType worn = BagRules.ById(_worn);
             _wheel.Title = $"TUI DO  {c.Weight:0.#}/{c.MaxWeight:0} KG";
-            _wheel.Footer = "Chuot / mui ten: chon   -   Tha phim " + _wheelKey + ": chon mon" + (worn != null ? $"   -   Dang deo {worn.Name}" : "");
+            _wheel.Footer = "Chuot / mui ten: chon   -   Tha phim " + _wheelKey + ": chon mon   -   Bam nhanh " + _wheelKey + ": xem dang luoi, keo tha" + (worn != null ? $"   -   Dang deo {worn.Name}" : "");
             int shown = 0;
             foreach (ItemStack s in c.Items)
             {

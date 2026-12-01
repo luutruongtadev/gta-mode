@@ -22,7 +22,7 @@ namespace TrunkInventory
     ///  - Xe bị phá hủy: mất đồ trong cốp (tùy cấu hình).
     ///  - Tủ đồ ở nhà Michael / Franklin / Trevor dùng cùng menu.
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private const string ModName = "TrunkInventory";
         private static readonly int[] AmmoAmounts = { 10, 50, 100, 250 };
@@ -58,6 +58,8 @@ namespace TrunkInventory
             _trunkKey = Settings.GetValue("Keys", "Trunk", System.Windows.Forms.Keys.E);
             _homeRadius = Settings.GetValue("Inventory", "HomeRadius", 25f);
             _animations = Settings.GetValue("Inventory", "Animations", true);
+            _gridOn = Settings.GetValue("Inventory", "GridUI", true);
+            InitGrid();
 
             _menu = new NativeMenu("Cop xe", "");
             _pool.Add(_menu);
@@ -66,7 +68,7 @@ namespace TrunkInventory
             ModBus.SetFlag(ModName, true);
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
-            Aborted += (s, e) => { CloseStorage(); ModBus.SetFlag(ModName, false); SaveManager.Flush(); };
+            Aborted += (s, e) => { _grid.Close(); CloseStorage(); ModBus.SetFlag(ModName, false); SaveManager.Flush(); };
         }
 
         private Container PlayerContainer() =>
@@ -81,6 +83,14 @@ namespace TrunkInventory
             Migration.RunOnce();
             if (ModUtil.Every(ref _nextSave, 1000)) SaveManager.Tick();
 
+            if (_grid.Visible)
+            {
+                bool far = player.Position.DistanceTo(_openPos) > 3.5f || player.IsInVehicle() || player.IsDead ||
+                           (_openVehicle != null && (!_openVehicle.Exists() || _openVehicle.IsDead));
+                if (far) _grid.Close();
+                else UpdateGrid();
+                return;
+            }
             if (_menu.Visible)
             {
                 bool tooFar = player.Position.DistanceTo(_openPos) > 3.5f || player.IsInVehicle() || player.IsDead ||
@@ -97,7 +107,7 @@ namespace TrunkInventory
                 bool useE = _trunkKey == System.Windows.Forms.Keys.E;
                 string key = useE ? "~INPUT_CONTEXT~" : _trunkKey.ToString();
                 ModUtil.HelpText(Trunks.IsBoat(_nearTrunk) ? $"Nhan {key} de mo khoang thuyen" : $"Nhan {key} de mo cop xe");
-                if (useE && Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(_nearTrunk);
+                if (useE && !GridUI.AnyOpen && Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(_nearTrunk);
             }
 
             // Tủ đồ ở nhà: bấm phím riêng ở bất kỳ đâu trong nhà (không cần đứng đúng chỗ); nhắc một lần khi về nhà
@@ -129,7 +139,7 @@ namespace TrunkInventory
         private void OnKeyDown(object sender, System.Windows.Forms.KeyEventArgs e)
         {
             Ped player = ModUtil.PlayerPed;
-            if (_menu.Visible || player.IsDead || player.IsInVehicle() || ModUtil.ShouldPause()) return;
+            if (_menu.Visible || _grid.Visible || GridUI.AnyOpen || player.IsDead || player.IsInVehicle() || ModUtil.ShouldPause()) return;
             if (e.KeyCode == _trunkKey && _trunkKey != System.Windows.Forms.Keys.E && _nearTrunk != null && _nearTrunk.Exists())
             {
                 OpenTrunk(_nearTrunk);
@@ -203,6 +213,7 @@ namespace TrunkInventory
         {
             _storage = storage;
             _storageName = name;
+            if (_gridOn) { OpenGrid(); return; }
             Rebuild();
             _menu.Visible = true;
         }
