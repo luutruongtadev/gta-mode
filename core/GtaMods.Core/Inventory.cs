@@ -268,6 +268,10 @@ namespace GtaMods.Core
             Register(new ItemDef { Id = MeatId, Name = "Thit", Category = ItemCategory.Loot, Weight = 3f, Stackable = false });
             Register(new ItemDef { Id = PeltId, Name = "Da thu", Category = ItemCategory.Loot, Weight = 2f, Stackable = false });
             Register(new ItemDef { Id = FishId, Name = "Ca", Category = ItemCategory.Loot, Weight = 1f, Stackable = false });
+            // Túi đeo đã tháo ra cất vào cốp / tủ (mod Backpack)
+            Register(new ItemDef { Id = "bag:1", Name = "Tui deo cheo", Category = ItemCategory.Misc, Weight = 0.5f, Stackable = false });
+            Register(new ItemDef { Id = "bag:2", Name = "Balo", Category = ItemCategory.Misc, Weight = 1f, Stackable = false });
+            Register(new ItemDef { Id = "bag:3", Name = "Tui xach lon", Category = ItemCategory.Misc, Weight = 1.5f, Stackable = false });
         }
 
         /// <summary>Đăng ký (một lần) định nghĩa cho vũ khí và loại đạn của nó.</summary>
@@ -289,6 +293,17 @@ namespace GtaMods.Core
     {
         public static float BonusKg { get; private set; }
         public static string BagName { get; private set; } = "";
+
+        /// <summary>Mod Backpack đăng ký: tháo túi đang đeo (để cất vào kho) -> mã túi, 0 nếu không tháo được.</summary>
+        public static Func<int> TakeOffBag;
+        /// <summary>Mod Backpack đăng ký: nhận lại túi (lấy từ kho ra) và đeo nếu được.</summary>
+        public static Func<int, bool> GiveBag;
+
+        public static bool IsBagItem(string id, out int bagId)
+        {
+            bagId = 0;
+            return id != null && id.StartsWith("bag:", StringComparison.Ordinal) && int.TryParse(id.Substring(4), NumberStyles.Integer, CultureInfo.InvariantCulture, out bagId);
+        }
 
         public static void SetBonus(float kg, string bagName)
         {

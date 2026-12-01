@@ -72,7 +72,7 @@ namespace ModManager
             ("Trom xe", "N dap kinh - M cay khoa"),
             ("Vac / tuong tac", "J vac - K cuop - L bat quy - Ctrl ngoi thup"),
             ("San ban & cau ca", "E lot da - U cau ca - B coi goi thu - I tui do"),
-            ("Kho do", "E sau duoi xe / o nha - T bao duong vu khi"),
+            ("Kho do", "E sau duoi xe - F4 tu do o nha - T bao duong vu khi"),
             ("Tui deo", "F7 deo / doi / thao tui - E o tiem quan ao"),
             ("Ngan hang", "E o ATM - app Ngan hang (F2)"),
             ("Xe om", "F6 bat app - Y nhan / N bo cuoc"),

@@ -115,7 +115,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Jobs | `Jobs.dll`, `Jobs.ini`, `GtaMods.Core.dll` | app Phi vu (hoặc End) · giữ E lấy tiền |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
-| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe / ở nhà |
+| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · F4 tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
@@ -379,6 +379,7 @@ Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới c�
 - Đang mang nặng hơn sức chứa của túi mới (hoặc của lúc không đeo túi) thì không đổi/tháo được. Cất bớt đồ vào cốp xe hoặc tủ ở nhà trước.
 - Túi **hiện trên người** nhân vật (ẩn khi ngồi xe). Nếu túi hiện lệch hoặc xuyên vào người, chỉnh vị trí trong `Backpack.ini` (`X Y Z`, `RotX RotY RotZ`) rồi bấm Insert.
 - Sức chứa mới tự áp dụng cho mọi mod dùng kho đồ chung: săn bắn & câu cá, cốp xe, cướp ngân hàng, phi vụ…
+- **Cất túi vào cốp xe hoặc tủ ở nhà** (menu TrunkInventory): túi được tháo ra và nằm trong kho. Chọn túi trong kho để lấy ra đeo lại.
 
 ## Mod: StoreRobbery (cướp cửa hàng)
 
@@ -440,9 +441,10 @@ Chạy được với truy nã mặc định lẫn RealisticWanted.
 ## Mod: SmartPhone (điện thoại F2)
 
 Bấm **F2** để mở một **chiếc điện thoại thật** ở góc phải màn hình.
-- **Điều khiển**: phím mũi tên chọn, **Enter** mở/chạy, **Backspace** quay lại, **F2** cất máy.
-- **Thanh trạng thái**: giờ trong game, số tin nhắn mới (hoặc tiền mặt).
-- **Lưới ứng dụng**. Ứng dụng có sẵn:
+- **Điều khiển**: phím mũi tên chọn, **Enter** mở/chạy, **Backspace** quay lại, **F2** cất máy. Có âm thanh bấm phím như điện thoại gốc.
+- **Màn hình chính**: thanh trạng thái (giờ, sóng, pin), đồng hồ lớn, ngày và khu vực bạn đang đứng, thẻ hiện tiền mặt và số dư ngân hàng, lưới ứng dụng 4 cột. Ứng dụng có tin mới hiện chấm đỏ kèm số.
+- **Trong ứng dụng**: thanh tiêu đề màu theo app, danh sách dạng thẻ, mục bấm được có dấu `>`, tiêu đề nhóm, thanh cuộn khi danh sách dài.
+- **Ứng dụng có sẵn**:
   - **Tin nhắn**: hộp thư từ ông trùm, Grab, mạng xã hội…
   - **Taxi**: xe tới đón, đặt waypoint để chọn điểm đến, có thể bỏ qua chuyến đi.
   - **Đồng bọn**: gọi người đi theo và chiến đấu cùng.
@@ -493,7 +495,9 @@ Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ
 - **Sức chứa theo loại xe**: siêu xe 20 kg, xe thể thao 30, sedan 60, SUV 90, xe địa hình 120, xe van 200, xe tải 300. Mô tô, thuyền và máy bay không có cốp.
 - Xe bị khóa mà không phải xe của bạn thì không mở được cốp. Dùng VehicleTheft để vào xe trước.
 - Cốp **xe cá nhân** và **xe bạn vừa lái** được lưu qua các lần chơi. Xe bị **phá hủy** thì mất đồ trong cốp (tắt được).
-- **Tủ đồ ở nhà** của Michael, Franklin và Trevor dùng cùng menu này.
+- **Tủ đồ ở nhà** của Michael, Franklin và Trevor: bấm **F4** ở bất kỳ đâu trong hoặc gần nhà (trong khoảng 25m). Lúc về tới nhà có thông báo nhắc phím. Đổi phím và bán kính trong `TrunkInventory.ini`.
+- **Động tác**: mở cốp thì nhân vật quay mặt vào cốp, cúi lục đồ; mỗi lần cất hoặc lấy một món có động tác đặt đồ vào. Tắt được bằng `Animations=false`.
+- **Cất túi đang đeo vào cốp / tủ** (cần mod Backpack): tháo túi ra cất trong kho, lúc cần thì lấy ra đeo lại.
 
 **Chuyển từ WeaponLimit**: gỡ `WeaponLimit.dll`. Lần chạy đầu, đồ trong cốp và tủ cũ tự được chuyển sang. Nếu vẫn để WeaponLimit thì nó tự đứng yên.
 

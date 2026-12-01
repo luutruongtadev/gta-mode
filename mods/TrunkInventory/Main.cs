@@ -43,7 +43,10 @@ namespace TrunkInventory
         private GTA.Math.Vector3 _openPos;
 
         private Vehicle _nearTrunk;
-        private int _nearHome = -1;
+        private int _nearHome = -1, _announcedHome = -1;
+        private readonly System.Windows.Forms.Keys _homeKey, _trunkKey;
+        private readonly float _homeRadius;
+        private readonly bool _animations;
         private int _nextNearCheck, _nextDestroyCheck, _nextSave;
         private readonly HashSet<int> _destroyedHandled = new HashSet<int>();
 
@@ -51,6 +54,10 @@ namespace TrunkInventory
         {
             _defaultCarryKg = Settings.GetValue("Inventory", "CarryWeightKgWithoutWeaponSystem", 30f);
             _loseOnDestroy = Features.Feature(ModName, "LoseItemsOnDestroy") && Settings.GetValue("Inventory", "LoseItemsOnDestroy", true);
+            _homeKey = Settings.GetValue("Keys", "HomeLocker", System.Windows.Forms.Keys.F4);
+            _trunkKey = Settings.GetValue("Keys", "Trunk", System.Windows.Forms.Keys.E);
+            _homeRadius = Settings.GetValue("Inventory", "HomeRadius", 25f);
+            _animations = Settings.GetValue("Inventory", "Animations", true);
 
             _menu = new NativeMenu("Cop xe", "");
             _pool.Add(_menu);
@@ -58,6 +65,7 @@ namespace TrunkInventory
 
             ModBus.SetFlag(ModName, true);
             Tick += Perf.Wrap(this, ModName, OnTick);
+            KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) => { CloseStorage(); ModBus.SetFlag(ModName, false); SaveManager.Flush(); };
         }
 
@@ -86,19 +94,19 @@ namespace TrunkInventory
 
             if (_nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle())
             {
-                ModUtil.HelpText(Trunks.IsBoat(_nearTrunk) ? "Nhan ~INPUT_CONTEXT~ de mo khoang thuyen" : "Nhan ~INPUT_CONTEXT~ de mo cop xe");
-                if (Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(_nearTrunk);
+                bool useE = _trunkKey == System.Windows.Forms.Keys.E;
+                string key = useE ? "~INPUT_CONTEXT~" : _trunkKey.ToString();
+                ModUtil.HelpText(Trunks.IsBoat(_nearTrunk) ? $"Nhan {key} de mo khoang thuyen" : $"Nhan {key} de mo cop xe");
+                if (useE && Game.IsControlJustPressed(GTA.Control.Context)) OpenTrunk(_nearTrunk);
             }
-            else if (_nearHome >= 0 && !player.IsInVehicle())
+
+            // Tủ đồ ở nhà: bấm phím riêng ở bất kỳ đâu trong nhà (không cần đứng đúng chỗ); nhắc một lần khi về nhà
+            if (_nearHome >= 0 && _nearHome != _announcedHome)
             {
-                ModUtil.HelpText("Nhan ~INPUT_CONTEXT~ de mo tu do");
-                if (Game.IsControlJustPressed(GTA.Control.Context))
-                {
-                    _openVehicle = null;
-                    _openPos = player.Position;
-                    Open(Trunks.HomeContainer(), Trunks.Homes[_nearHome].Name);
-                }
+                _announcedHome = _nearHome;
+                Notification.Show($"~b~{Trunks.Homes[_nearHome].Name}:~s~ nhan ~y~{_homeKey}~s~ de mo tu do.");
             }
+            else if (_nearHome < 0) _announcedHome = -1;
 
             if (_loseOnDestroy && ModUtil.Every(ref _nextDestroyCheck, 2000)) CheckDestroyed();
         }
@@ -108,13 +116,60 @@ namespace TrunkInventory
             _nearTrunk = null;
             _nearHome = -1;
             if (player.IsInVehicle()) return;
+            for (int i = 0; i < Trunks.Homes.Length; i++)
+                if (Trunks.Homes[i].Pos.DistanceTo(player.Position) < _homeRadius) { _nearHome = i; break; }
             foreach (Vehicle v in SharedScan.Vehicles(6f))
             {
                 if (!Trunks.HasTrunk(v)) continue;
                 if (Trunks.TrunkPosition(v).DistanceTo(player.Position) < Trunks.AccessRadius(v)) { _nearTrunk = v; return; }
             }
-            for (int i = 0; i < Trunks.Homes.Length; i++)
-                if (Trunks.Homes[i].Pos.DistanceTo(player.Position) < 2.5f) { _nearHome = i; return; }
+            if (_nearHome >= 0) return;
+        }
+
+        private void OnKeyDown(object sender, System.Windows.Forms.KeyEventArgs e)
+        {
+            Ped player = ModUtil.PlayerPed;
+            if (_menu.Visible || player.IsDead || player.IsInVehicle() || ModUtil.ShouldPause()) return;
+            if (e.KeyCode == _trunkKey && _trunkKey != System.Windows.Forms.Keys.E && _nearTrunk != null && _nearTrunk.Exists())
+            {
+                OpenTrunk(_nearTrunk);
+                return;
+            }
+            if (e.KeyCode == _homeKey)
+            {
+                FindNearStorage(player);
+                if (_nearHome < 0) { Notification.Show("Tu do chi mo duoc khi ban o trong / gan nha cua nhan vat."); return; }
+                _openVehicle = null;
+                _openPos = player.Position;
+                Open(Trunks.HomeContainer(), Trunks.Homes[_nearHome].Name);
+            }
+        }
+
+        // ------------------------------------------------------------------ động tác
+
+        /// <summary>Đứng quay mặt vào cốp, cúi lục đồ (lặp) trong lúc menu mở.</summary>
+        private void StartRummage(Vehicle v)
+        {
+            if (!_animations) return;
+            Ped p = ModUtil.PlayerPed;
+            if (v != null) p.Heading = (Trunks.TrunkPosition(v) - p.Position).ToHeading();
+            if (ModUtil.RequestAnimDict("mini@repair", 500))
+                p.Task.PlayAnimation("mini@repair", "fixing_a_ped", 4f, -1, AnimationFlags.Loop);
+        }
+
+        private void StopRummage()
+        {
+            Ped p = ModUtil.PlayerPed;
+            if (_animations && p.Exists() && ModUtil.IsPlayingAnim(p, "mini@repair", "fixing_a_ped")) p.Task.ClearAll();
+        }
+
+        /// <summary>Động tác đặt / lấy một món đồ (thân trên, chạy chồng lên động tác lục cốp).</summary>
+        private void PlaceAnimation()
+        {
+            if (!_animations) return;
+            Ped p = ModUtil.PlayerPed;
+            if (ModUtil.RequestAnimDict("mp_common", 300))
+                p.Task.PlayAnimation("mp_common", "givetake1_a", 8f, 1200, AnimationFlags.UpperBodyOnly | AnimationFlags.Secondary);
         }
 
         private void CheckDestroyed()
@@ -141,6 +196,7 @@ namespace TrunkInventory
             _openVehicle = v;
             _openPos = ModUtil.PlayerPed.Position;
             Open(Trunks.ContainerFor(v), Trunks.StorageName(v));
+            StartRummage(v);
         }
 
         private void Open(Container storage, string name)
@@ -157,6 +213,7 @@ namespace TrunkInventory
                 _openVehicle.Doors[VehicleDoorIndex.Trunk].Close(false);
             _openVehicle = null;
             _storage = null;
+            StopRummage();
         }
 
         // ------------------------------------------------------------------ menu
@@ -193,6 +250,14 @@ namespace TrunkInventory
                 AddAmountItem($"Cat {Inventory.NameOf(Inventory.AmmoItemId(type))}", $"Dang co {have} vien", AmmoAmounts, have, n => StoreAmmo(type, n));
             }
 
+            // Túi đang đeo (mod Backpack): tháo ra cất vào kho
+            if (Carry.TakeOffBag != null && Carry.BonusKg > 0)
+            {
+                var bagItem = new NativeItem($"Cat {Carry.BagName} vao kho", $"Thao tui dang deo (+{Carry.BonusKg:0} kg) va cat vao day. Do dang mang phai vua suc chua khi khong deo tui.");
+                bagItem.Activated += (o, e) => StoreBag();
+                _menu.Add(bagItem);
+            }
+
             if (Game.Player.Money > 0)
                 AddAmountItem("Cat tien mat", $"Dang co ${Game.Player.Money:N0}", CashAmounts, Game.Player.Money, StoreCash);
 
@@ -227,6 +292,13 @@ namespace TrunkInventory
                 else if (s.Id == Inventory.CashId)
                 {
                     AddAmountItem("Lay tien mat", $"Trong kho ${s.Quantity:N0}", CashAmounts, s.Quantity, TakeCash);
+                }
+                else if (Carry.IsBagItem(s.Id, out int bagId))
+                {
+                    var item = new NativeItem($"Lay va deo {Inventory.NameOf(s.Id)}", Carry.GiveBag != null ? "Deo tui vao nguoi (tang suc chua)." : "Can cai mod Backpack.")
+                    { AltTitle = "Tui", Enabled = Carry.GiveBag != null };
+                    item.Activated += (o, e) => TakeBag(stack, bagId);
+                    _menu.Add(item);
                 }
                 else
                 {
@@ -283,6 +355,7 @@ namespace TrunkInventory
 
         private void StoreWeapon(uint hash)
         {
+            PlaceAnimation();
             Ped player = ModUtil.PlayerPed;
             Container me = PlayerContainer();
             string id = Inventory.WeaponItemId(hash);
@@ -299,6 +372,7 @@ namespace TrunkInventory
 
         private void TakeWeapon(ItemStack stack, uint hash)
         {
+            PlaceAnimation();
             Ped player = ModUtil.PlayerPed;
             Container me = PlayerContainer();
             string reason = player.Weapons.HasWeapon((WeaponHash)hash) ? "Ban da co vu khi nay" : WeaponRules.Check(hash);
@@ -313,6 +387,7 @@ namespace TrunkInventory
 
         private void StoreAmmo(uint ammoType, int n)
         {
+            PlaceAnimation();
             Ped player = ModUtil.PlayerPed;
             string id = Inventory.AmmoItemId(ammoType);
             int have = Function.Call<int>(Hash.GET_PED_AMMO_BY_TYPE, player, ammoType);
@@ -327,6 +402,7 @@ namespace TrunkInventory
 
         private void TakeAmmo(uint ammoType, int n)
         {
+            PlaceAnimation();
             Ped player = ModUtil.PlayerPed;
             Container me = PlayerContainer();
             string id = Inventory.AmmoItemId(ammoType);
@@ -342,6 +418,7 @@ namespace TrunkInventory
 
         private void StoreCash(int n)
         {
+            PlaceAnimation();
             n = Math.Min(n, Game.Player.Money);
             if (n <= 0) return;
             Game.Player.Money -= n;
@@ -351,13 +428,37 @@ namespace TrunkInventory
 
         private void TakeCash(int n)
         {
+            PlaceAnimation();
             n = Inventory.Remove(_storage, Inventory.CashId, n);
             Game.Player.Money += n;
             Rebuild();
         }
 
+        private void StoreBag()
+        {
+            string probe = "bag:2";
+            if (!_storage.CanFit(probe, 1)) { Notification.Show("~r~Kho khong du cho."); return; }
+            int id = Carry.TakeOffBag?.Invoke() ?? 0;
+            if (id <= 0) return;
+            Inventory.Add(_storage, "bag:" + id, 1);
+            PlaceAnimation();
+            Notification.Show($"Da cat {Inventory.NameOf("bag:" + id)} vao {_storageName}.");
+            Rebuild();
+        }
+
+        private void TakeBag(ItemStack stack, int bagId)
+        {
+            if (Carry.GiveBag == null) return;
+            if (Carry.BonusKg > 0) { Notification.Show("Dang deo mot tui khac. Cat tui do vao kho truoc."); return; }
+            if (!Inventory.RemoveStack(_storage, stack)) return;
+            Carry.GiveBag(bagId);
+            PlaceAnimation();
+            Rebuild();
+        }
+
         private void MoveOther(Container from, Container to, ItemStack s)
         {
+            PlaceAnimation();
             ItemDef def = Inventory.Def(s.Id);
             bool ok = def != null && !def.Stackable ? Inventory.MoveStack(from, to, s) : Inventory.Move(from, to, s.Id, s.Quantity) > 0;
             if (!ok) Notification.Show("~r~Khong du cho (qua nang).");

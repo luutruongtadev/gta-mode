@@ -81,6 +81,9 @@ namespace Backpack
             _pool.Add(_menu);
 
             ModBus.RegisterPhoneApp("backpack", "Tui do", unchecked((int)0xFFB8701A), PhoneItems);
+            // Cất túi vào cốp xe / tủ đồ (mod TrunkInventory) và lấy lại
+            Carry.TakeOffBag = TakeOffForStorage;
+            Carry.GiveBag = id => { EnsureCharacter(); if (BagRules.ById(id) == null) return false; _owned.Add(id); Wear(id); Save(); return true; };
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) =>
@@ -88,6 +91,8 @@ namespace Backpack
                 Save();
                 RemoveProp();
                 Carry.SetBonus(0f, "");
+                Carry.TakeOffBag = null;
+                Carry.GiveBag = null;
                 ModBus.UnregisterPhoneApp("backpack");
                 SaveManager.Flush();
             };
@@ -237,6 +242,26 @@ namespace Backpack
             Save();
             BagType b = BagRules.ById(id);
             Notification.Show(b == null ? $"Da thao tui. Suc chua: {cap:0} kg." : $"Da deo {b.Name}. Suc chua: {cap:0} kg.");
+        }
+
+        /// <summary>Tháo túi để cất vào kho: túi rời khỏi người (không còn trong danh sách túi đang có) cho tới khi lấy ra.</summary>
+        private int TakeOffForStorage()
+        {
+            EnsureCharacter();
+            if (_worn == 0) return 0;
+            Container c = PlayerBag();
+            float baseKg = c.MaxWeight - Carry.BonusKg;
+            if (!BagRules.CanSwitch(c.Weight, baseKg, 0, out float cap))
+            {
+                Notification.Show($"~o~Trong tui con nhieu do~s~ ({c.Weight:0.#} kg > {cap:0} kg khi khong deo tui). Cat bot do vao kho truoc.");
+                return 0;
+            }
+            int id = _worn;
+            _owned.Remove(id);
+            _worn = 0;
+            Apply();
+            Save();
+            return id;
         }
 
         private static bool Pay(int amount)
