@@ -98,6 +98,14 @@ Lệnh trên tạo `mods/TenMod/` (gồm `Main.cs`, `TenMod.csproj`, `TenMod.ini
 - Lỗi được ghi vào `ScriptHookVDotNet.log` trong thư mục GTA V.
 - Có thể bật console của SHVDN bằng phím **F4** (chạy lệnh C# trực tiếp).
 
+**Sửa lỗi: mọi mod đều báo `Could not load type 'GTA.Script' from assembly 'ScriptHookVDotNet, Version=3.x...'`**
+- Lỗi do bản cài ScriptHookVDotNet trong thư mục GTA V, không phải do mod: có một file **`ScriptHookVDotNet.dll`** không đúng. Thường là file `.asi` bị đổi đuôi, hoặc bản rất cũ do mod khác chép vào. SHVDN coi nó là thư viện v3, nên mọi mod (kể cả LemonUI) không tìm thấy `GTA.Script`.
+- Cách sửa:
+  1. Thoát game. Chuyển `ScriptHookVDotNet.dll` ra khỏi thư mục GTA V (để sang thư mục sao lưu, đừng xóa hẳn).
+  2. Tải lại ScriptHookVDotNet bản mới nhất từ trang GitHub chính thức, chép đè **`ScriptHookVDotNet.asi`, `ScriptHookVDotNet2.dll`, `ScriptHookVDotNet3.dll`, `ScriptHookVDotNet.ini`**.
+  3. Kiểm tra có `ScriptHookV.dll` và `dinput8.dll` (Script Hook V của Alexander Blade, đúng bản game).
+- Log báo thiếu `ScriptHookVDotNet.ini` thì chỉ cần chép file đó vào; nó chứa phím reload (Insert) và phím console (F4).
+
 ## Danh sách mod & file cần cài
 
 Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đó vào `GTA V\scripts`. Cài nhiều mod thì chúng tự phối hợp với nhau (ví dụ cướp cửa hàng sẽ báo vào hệ thống nhân chứng của RealisticWanted).
@@ -117,7 +125,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Jobs | `Jobs.dll`, `Jobs.ini`, `GtaMods.Core.dll` | app Phi vu (hoặc End) · giữ E lấy tiền |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
-| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · F4 tủ đồ ở nhà |
+| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · Page Down tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · giữ O vòng phụ kiện · Shift+O đổi mặt nạ |
@@ -587,7 +595,7 @@ Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ
 - **Sức chứa theo loại xe**: siêu xe 20 kg, xe thể thao 30, sedan 60, SUV 90, xe địa hình 120, xe van 200, xe tải 300. Mô tô, thuyền và máy bay không có cốp.
 - Xe bị khóa mà không phải xe của bạn thì không mở được cốp. Dùng VehicleTheft để vào xe trước.
 - Cốp **xe cá nhân** và **xe bạn vừa lái** được lưu qua các lần chơi. Xe bị **phá hủy** thì mất đồ trong cốp (tắt được).
-- **Tủ đồ ở nhà** của Michael, Franklin và Trevor: bấm **F4** ở bất kỳ đâu trong hoặc gần nhà (trong khoảng 25m). Lúc về tới nhà có thông báo nhắc phím. Đổi phím và bán kính trong `TrunkInventory.ini`.
+- **Tủ đồ ở nhà** của Michael, Franklin và Trevor: bấm **Page Down** ở bất kỳ đâu trong hoặc gần nhà (trong khoảng 25m; không dùng F4 vì F4 là phím console của ScriptHookVDotNet). Lúc về tới nhà có thông báo nhắc phím. Đổi phím và bán kính trong `TrunkInventory.ini`.
 - **Động tác**: mở cốp thì nhân vật quay mặt vào cốp, cúi lục đồ; mỗi lần cất hoặc lấy một món có động tác đặt đồ vào. Tắt được bằng `Animations=false`.
 - **Cất túi đang đeo vào cốp / tủ** (cần mod Backpack): tháo túi ra cất trong kho, lúc cần thì lấy ra đeo lại.
 

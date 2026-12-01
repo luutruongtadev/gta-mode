@@ -54,7 +54,7 @@ namespace TrunkInventory
         {
             _defaultCarryKg = Settings.GetValue("Inventory", "CarryWeightKgWithoutWeaponSystem", 30f);
             _loseOnDestroy = Features.Feature(ModName, "LoseItemsOnDestroy") && Settings.GetValue("Inventory", "LoseItemsOnDestroy", true);
-            _homeKey = Settings.GetValue("Keys", "HomeLocker", System.Windows.Forms.Keys.F4);
+            _homeKey = Settings.GetValue("Keys", "HomeLocker", System.Windows.Forms.Keys.PageDown);
             _trunkKey = Settings.GetValue("Keys", "Trunk", System.Windows.Forms.Keys.E);
             _homeRadius = Settings.GetValue("Inventory", "HomeRadius", 25f);
             _animations = Settings.GetValue("Inventory", "Animations", true);
