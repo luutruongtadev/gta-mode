@@ -147,12 +147,27 @@ namespace RealisticWanted
             if (Game.Player.WantedLevel > 0) Game.Player.WantedLevel = 0;
 
             _witnesses.Update();
+            PublishFocusHints();
 
             // Hồ sơ truy nã còn hiệu lực: vùng đỏ, mức nghi ngờ khi gặp cảnh sát
             TickProfileClean(player);
         }
 
-        private void TickWanted(Ped player)
+        // Chế độ Tập trung (mod Focus): đánh dấu người đang gọi 911
+        private readonly System.Collections.Generic.List<GtaMods.Core.FocusHint> _hints = new System.Collections.Generic.List<GtaMods.Core.FocusHint>();
+        private int _nextHints;
+
+        private void PublishFocusHints()
+        {
+            if (!GtaMods.Core.FocusHints.Active || !ModUtil.Every(ref _nextHints, 300)) return;
+            _hints.Clear();
+            foreach (Witness w in _witnesses.Active)
+                if (w.Ped != null && w.Ped.Exists() && !w.Ped.IsDead)
+                    _hints.Add(new GtaMods.Core.FocusHint { Entity = w.Ped, Kind = GtaMods.Core.HintKind.Witness, Label = w.Intimidated ? "Da bi doa" : "DANG GOI 911" });
+            GtaMods.Core.FocusHints.Publish("RealisticWanted", _hints);
+        }
+
+                private void TickWanted(Ped player)
         {
             Util.SetMaxWanted(5);
 

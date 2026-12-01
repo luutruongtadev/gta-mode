@@ -29,6 +29,7 @@ internal static class Program
         WantedTests.Run(Check);
         BackpackTests.Run(Check);
         ValuablesTests.Run(Check);
+        FocusTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

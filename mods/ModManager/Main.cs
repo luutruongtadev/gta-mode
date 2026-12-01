@@ -42,6 +42,7 @@ namespace ModManager
             ("Pets", "Thu cung cho / meo"),
             ("Backpack", "Tui deo, vong tui do, nhat / vut do"),
             ("Valuables", "Do quy, cho den, cuop Vangelico, dot nhap nha"),
+            ("Focus", "Ky nang tap trung: cham thoi gian, doc the gioi, ban lien tiep"),
             ("XeOm", "Xe om cong nghe (app Grab)"),
             ("Social", "Mang xa hoi (app MXH)"),
             ("Jobs", "Phi vu ngau nhien (app Phi vu)"),
@@ -57,7 +58,7 @@ namespace ModManager
             ("Canh sat & toi pham", new[] { "RealisticWanted", "SmartPolice", "StoreRobbery", "BankRobbery", "Valuables", "VehicleTheft", "QuickMask", "Jobs" }),
             ("Kinh te & kinh doanh", new[] { "Economy", "Business", "XeOm", "HuntingFishing" }),
             ("The gioi song dong", new[] { "LivelyNPC", "WildAnimals", "Pets", "Social" }),
-            ("Nhan vat & do dac", new[] { "WeaponSystem", "TrunkInventory", "Backpack", "CarryInteract", "WeaponLimit" }),
+            ("Nhan vat & do dac", new[] { "Focus", "WeaponSystem", "TrunkInventory", "Backpack", "CarryInteract", "WeaponLimit" }),
             ("Tien ich", new[] { "SmartPhone", "Trainer", "PerfMonitor" }),
         };
 
@@ -65,6 +66,7 @@ namespace ModManager
         private static readonly (string Mod, string Keys)[] KeyHelp =
         {
             ("Bo mod (menu nay)", "F8"),
+            ("Tap trung", "Giu X - ngam ke dich de danh dau - ban de ban lien tiep"),
             ("Dien thoai", "F2 mo - mui ten - Enter - Backspace"),
             ("Doanh nghiep", "F9 trung tam dieu khien - E tai co so"),
             ("Trainer", "F3"),

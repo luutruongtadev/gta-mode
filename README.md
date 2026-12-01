@@ -34,6 +34,7 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
   Backpack/                     túi đeo, vòng xem túi đồ (giữ I), nhặt / vứt đồ trong thế giới
   Valuables/                    đồ quý & chợ đen: lục soát, cướp Vangelico, đột nhập nhà giàu, bán đồ
+  Focus/                        kỹ năng tập trung: chậm thời gian, "đọc" thế giới, đánh dấu & bắn liên tiếp (giữ X)
   Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
   BankRobbery/                  cướp ngân hàng Fleeca
   Pets/                         thú cưng chó / mèo (F5)
@@ -127,6 +128,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
 | Backpack | `Backpack.dll`, `Backpack.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | giữ I vòng túi đồ · F7 đeo / đổi / tháo túi · E nhặt đồ |
+| Focus | `Focus.dll`, `Focus.ini`, `GtaMods.Core.dll` | giữ X tập trung · ngắm để đánh dấu · bóp cò bắn liên tiếp |
 | Valuables | `Valuables.dll`, `Valuables.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lục soát / đập tủ kính / bán đồ · giữ E phá két · app Chợ đen |
 | *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
 
@@ -384,6 +386,33 @@ Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới c�
 - **Cất túi vào cốp xe hoặc tủ ở nhà** (menu TrunkInventory): túi được tháo ra và nằm trong kho. Chọn túi trong kho để lấy ra đeo lại.
 - **Giữ I: vòng túi đồ** kiểu vòng đổi súng: các món trong túi xếp quanh vòng, có trọng lượng, giá trị, đánh dấu đồ "nóng". Thả I để chọn một món, rồi chọn **Vứt xuống** (món đồ rơi xuống đất thành vật thể thật) hoặc **Xem**.
 - **Nhặt đồ**: đồ nằm dưới đất có **mũi tên vàng** phía trên. Đứng cạnh, bấm **E** để cúi nhặt vào túi. Túi đầy thì không nhặt được. Đồ rơi tồn tại khoảng 10 phút.
+
+## Mod: Focus (kỹ năng tập trung)
+
+**Giữ X** để tập trung. Dùng được cho mọi nhân vật, khi đi bộ, lái xe hay đánh nhau. Phím này không trùng với kỹ năng đặc biệt Caps Lock của game.
+- **Thời gian chậm lại**, màn hình đổi tông kèm hiệu ứng "focus" của game.
+- **Thanh năng lượng** ở dưới màn hình: dùng thì cạn, thả phím 2 giây thì hồi dần.
+- **"Đọc" thế giới**: dấu màu trên đầu người và vật, ở gần thì có thêm chữ:
+
+| Màu | Là gì |
+|---|---|
+| Vàng | Người **đang nhìn bạn** (nhân chứng tiềm năng), người **đang gọi 911** (RealisticWanted) |
+| Xanh dương / đỏ | **Cảnh sát**; chuyển đỏ khi họ **đang thấy bạn** |
+| Đỏ | **Kẻ địch** có vũ khí, chủ nhà đang thức (đột nhập) |
+| Xanh lá | **Người giàu**, lục soát được đồ giá trị (Valuables) |
+| Tím | **Camera an ninh**, kèm vạch chỉ hướng camera quay |
+| Cam | **Đồ rơi**, **tủ kính** Vangelico, **két sắt** nhà giàu |
+
+- **Đánh dấu mục tiêu**: đang tập trung thì ngắm vào kẻ địch khoảng 0,35 giây để đánh dấu (chữ **X** đỏ trên đầu). Bóp cò (hoặc thả X) thì nhân vật **bắn lần lượt từng mục tiêu** vào đầu.
+- **Lên cấp** (tối đa cấp 5, lưu riêng từng nhân vật): mỗi giây tập trung được 1 XP, mỗi mục tiêu đánh dấu bị hạ được 5 XP.
+
+| Cấp | Năng lượng | Tốc độ thời gian | Thấy xa | Đánh dấu tối đa |
+|---|---|---|---|---|
+| 1 | 100 (~8 giây) | ×0,45 | 40m | 2 |
+| 3 | 150 | ×0,35 | 70m | 3 |
+| 5 | 200 (~33 giây) | ×0,25 | 100m | 4 |
+
+Tắt từng phần trong `Focus.ini`: đánh dấu mục tiêu, dấu màu, hiệu ứng màn hình.
 
 ## Mod: Valuables (đồ quý & chợ đen)
 

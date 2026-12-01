@@ -207,6 +207,7 @@ namespace Valuables
             Ped player = ModUtil.PlayerPed;
             if (player.IsDead || ModUtil.ShouldPause()) { if (_searchTarget != null) EndSearch(false); return; }
 
+            PublishFocusHints(player);
             UpdateHeist(player);
             UpdateBurglary(player);
             UpdateMeet(player);
@@ -266,7 +267,23 @@ namespace Valuables
             if (_searched.Count > 300) _searched.Clear();
         }
 
-        // ------------------------------------------------------------------ lục soát
+        // ------------------------------------------------------------------ gợi ý cho chế độ Tập trung (mod Focus)
+
+        private readonly List<FocusHint> _hints = new List<FocusHint>();
+        private int _nextHints;
+
+        private void PublishFocusHints(Ped player)
+        {
+            if (!FocusHints.Active || !ModUtil.Every(ref _nextHints, 500)) return;
+            _hints.Clear();
+            if (HeistOpen && _vangelico.Pos.DistanceTo(player.Position) < 80f)
+                for (int i = 0; i < Cases.Length; i++) if (!_smashed[i]) _hints.Add(new FocusHint { Pos = Cases[i] + new Vector3(0, 0, 1f), Kind = HintKind.Loot, Label = "Tu kinh" });
+            if (_safe != null && _safe.Exists() && !_safeOpen) _hints.Add(new FocusHint { Entity = _safe, Kind = HintKind.Loot, Label = "Ket sat" });
+            if (ModUtil.IsAlive(_owner)) _hints.Add(new FocusHint { Entity = _owner, Kind = HintKind.Enemy, Label = "Chu nha" });
+            FocusHints.Publish(ModName, _hints);
+        }
+
+                // ------------------------------------------------------------------ lục soát
 
         private void StartSearch(Ped player, Ped target, bool dead)
         {
@@ -299,7 +316,7 @@ namespace Valuables
             _searchTarget = null;
             if (!done || t == null || !t.Exists()) return;
             bool dead = t.IsDead;
-            bool rich = RichModels.Contains(t.Model.Hash);
+            bool rich = WorldTypes.IsRich(t);
             List<string> loot = ValuableRules.Loot(rich ? "rich" : "person", Rng);
             Vector3 at = t.Position + t.ForwardVector * 0.6f;
             foreach (string id in loot) Drop(id, at, hot: true);

@@ -35,6 +35,13 @@ namespace GtaMods.Core
 
         public static int Count => Drops.Count;
 
+        /// <summary>Vị trí và tên các món đồ đang nằm dưới đất (cho chế độ Tập trung).</summary>
+        public static void CopyTo(List<FocusHint> into, Vector3 near, float radius)
+        {
+            foreach (Drop d in Drops)
+                if (d.Pos.DistanceTo(near) < radius) into.Add(new FocusHint { Pos = d.Pos, Label = d.Label, Kind = HintKind.Loot });
+        }
+
         /// <summary>
         /// Mod Valuables đăng ký: rải đồ quý theo bảng ("vault", "debtor"...) quanh vị trí. Mod khác (cướp ngân hàng, phi vụ)
         /// gọi qua đây; không cài Valuables thì không có gì xảy ra.

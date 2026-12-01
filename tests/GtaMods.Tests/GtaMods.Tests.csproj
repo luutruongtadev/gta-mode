@@ -23,5 +23,6 @@
     <Compile Include="..\..\mods\RealisticWanted\Profile.cs" Link="Linked\WantedProfile.cs" />
     <Compile Include="..\..\mods\Backpack\BagRules.cs" Link="Linked\BagRules.cs" />
     <Compile Include="..\..\mods\Valuables\ValuableRules.cs" Link="Linked\ValuableRules.cs" />
+    <Compile Include="..\..\mods\Focus\FocusRules.cs" Link="Linked\FocusRules.cs" />
   </ItemGroup>
 </Project>
