@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Backpack</AssemblyName>
+    <RootNamespace>Backpack</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Cần GtaMods.Core.dll (kho đồ chung) và LemonUI.SHVDN3.dll trong GTA V\scripts -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+    <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
+  </ItemGroup>
+</Project>

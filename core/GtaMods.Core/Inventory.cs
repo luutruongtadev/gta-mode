@@ -94,6 +94,8 @@ namespace GtaMods.Core
         /// <summary>Lấy (hoặc tạo) kho. Kho bền vững được nạp từ file lần đầu.</summary>
         public static Container Get(string id, float maxWeight, bool persistent)
         {
+            // Kho trên người: cộng thêm sức chứa của túi đang đeo (mod Backpack)
+            if (id.StartsWith("player:", StringComparison.Ordinal)) maxWeight += Carry.BonusKg;
             if (Containers.TryGetValue(id, out Container c))
             {
                 c.MaxWeight = maxWeight;
@@ -276,6 +278,25 @@ namespace GtaMods.Core
             if (ammoType == 0) return;
             string aid = AmmoItemId(ammoType);
             if (!Defs.ContainsKey(aid)) Register(new ItemDef { Id = aid, Name = ammoName, Category = ItemCategory.Ammo, Weight = ammoWeight, Stackable = true });
+        }
+    }
+
+    /// <summary>
+    /// Túi đang đeo (mod Backpack): cộng thêm sức chứa cho kho trên người của nhân vật hiện tại.
+    /// Mọi mod lấy kho người chơi qua Inventory.Get đều tự nhận sức chứa mới; không cài Backpack thì BonusKg = 0.
+    /// </summary>
+    public static class Carry
+    {
+        public static float BonusKg { get; private set; }
+        public static string BagName { get; private set; } = "";
+
+        public static void SetBonus(float kg, string bagName)
+        {
+            float delta = kg - BonusKg;
+            BonusKg = Math.Max(0f, kg);
+            BagName = bagName ?? "";
+            Container c = Inventory.TryGetLoaded(Inventory.PlayerContainerId(Character.Current));
+            if (c != null && Math.Abs(delta) > 0.001f) c.MaxWeight = Math.Max(0f, c.MaxWeight + delta);
         }
     }
 

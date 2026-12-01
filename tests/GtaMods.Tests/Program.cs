@@ -27,6 +27,7 @@ internal static class Program
         BusinessEconomyTests.Run(Check);
         SupplyTests.Run(Check);
         WantedTests.Run(Check);
+        BackpackTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

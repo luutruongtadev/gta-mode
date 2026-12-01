@@ -48,6 +48,7 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | TrunkInventory | LOW | Tìm cốp xe gần | 200ms qua SharedScan; kiểm tra xe nổ 2s; menu dựng lại chỉ khi thao tác | — |
 | Business | LOW–MEDIUM | Tính toán 1 lần / ngày trong game (kể cả chuỗi cung ứng: sản xuất, tuyến xe, hợp đồng – vài chục phép tính); tìm cơ sở gần mỗi 300ms (33 điểm); khi ở gần cơ sở (<70m): khách ra vào 250ms (tối đa 6, mượn người có sẵn), 1 cảnh lớn tối đa 4 NPC + 1 xe (<150m), đồ trang trí + tối đa 3 NPC thường trực (<80m); cutscene chặn tick trong lúc chiếu (không tính vào đo thời gian) | Mọi NPC trong ngân sách chung; khách ưu tiên mượn người có sẵn; cảnh "trang trí" (khách, đồ vật, suy thoái) tắt khi Stressed; cảnh có xe chạy tới chỉ khi AmbientAllowed | Spawn NPC / xe khi tới gần có thể khựng 1 frame |
 | BankRobbery | LOW | Chỉ hoạt động trong 40m quanh ngân hàng (kiểm tra 1s); khi cướp: HUD + phím mỗi frame | Không tạo NPC; dùng người có sẵn trong ngân hàng (giữ quyền qua NpcControl) | — |
+| Backpack | LOW | Kiểm tra túi trên người và tiệm quần áo gần (13 điểm) mỗi 500ms | Không tạo NPC; 1 vật thể gắn trên người, xóa khi lên xe | — |
 | Pets | LOW | 1 thú cưng; kiểm tra 500ms, bảo vệ chủ 1s | Thú cưng được tính vào ngân sách NPC chung | — |
 | XeOm | LOW | Chỉ chạy khi bật app; cập nhật cuốc 250ms; theo dõi va chạm mỗi frame khi đang chở (2 native) | Tối đa 1 NPC (khách / người nhận đồ) | — |
 | SmartPhone (UI mới) | LOW | Vẽ ~40 phần tử khi mở điện thoại; chữ chỉ dựng lại khi nội dung đổi | Phần tử vẽ tạo sẵn một lần; không vẽ khi đóng | — |

@@ -32,6 +32,7 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   QuickMask/                    đeo/tháo mặt nạ nhanh, nối với hệ thống nhận diện
   PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
+  Backpack/                     túi đeo: tăng sức chứa đồ mang theo (F7)
   Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
   BankRobbery/                  cướp ngân hàng Fleeca
   Pets/                         thú cưng chó / mèo (F5)
@@ -124,6 +125,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Pets | `Pets.dll`, `Pets.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F5 ra lệnh · E vuốt ve |
 | Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
+| Backpack | `Backpack.dll`, `Backpack.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F7 đeo / đổi / tháo túi · E ở tiệm quần áo |
 | *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
 
 Mọi phím và thông số đều đổi được trong file `.ini` của từng mod.
@@ -361,6 +363,22 @@ Khi bạn ở gần cơ sở của mình (dưới khoảng 150m), các con số 
 **Cutscene** (bấm SPACE để bỏ qua; tắt trong `Business.ini` mục `[Scenes] Cutscenes`): mua cơ sở (chủ cũ trao chìa khóa), có đủ 3 cơ sở cùng ngành (máy quay lướt qua cả chuỗi), lễ hội, mùa giải, du lịch, khủng hoảng nguồn cung, đối thủ mở quầy, đình công, thanh tra thuế, người đòi nợ. Mỗi loại chiếu đầy đủ một lần; những lần sau chỉ còn cảnh trong game.
 
 Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới cộng 1 xe, nằm trong ngân sách NPC chung. Đi xa thì cảnh tự dọn. Không chạy khi đang làm nhiệm vụ cốt truyện.
+
+## Mod: Backpack (túi đeo)
+
+Đeo túi thì mang được nhiều đồ hơn: thịt, da, cá, đồ cướp, túi tiền, vũ khí…
+
+| Túi | Sức chứa thêm | Giá |
+|---|---|---|
+| Túi đeo chéo | +8 kg | $150 |
+| Balo | +15 kg | $400 |
+| Túi xách lớn (kiểu đi cướp) | +30 kg | $1.200 |
+
+- **Mua**: tới cửa tiệm quần áo (Binco, Discount Store, Suburban, Ponsonbys), bấm **E**. Hoặc đặt online trong app **"Tui do"** (F2), thêm $50 phí giao và giao ngay.
+- **F7**: đeo, đổi, tháo túi. Menu hiện số kg đang mang trên sức chứa. Túi đã mua thì giữ mãi; mỗi nhân vật có túi riêng.
+- Đang mang nặng hơn sức chứa của túi mới (hoặc của lúc không đeo túi) thì không đổi/tháo được. Cất bớt đồ vào cốp xe hoặc tủ ở nhà trước.
+- Túi **hiện trên người** nhân vật (ẩn khi ngồi xe). Nếu túi hiện lệch hoặc xuyên vào người, chỉnh vị trí trong `Backpack.ini` (`X Y Z`, `RotX RotY RotZ`) rồi bấm Insert.
+- Sức chứa mới tự áp dụng cho mọi mod dùng kho đồ chung: săn bắn & câu cá, cốp xe, cướp ngân hàng, phi vụ…
 
 ## Mod: StoreRobbery (cướp cửa hàng)
 

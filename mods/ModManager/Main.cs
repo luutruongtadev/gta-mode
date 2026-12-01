@@ -40,6 +40,7 @@ namespace ModManager
             ("Business", "Kinh doanh (cua hang, nha hang, bar, cho thue, xuong xe)"),
             ("BankRobbery", "Cuop ngan hang Fleeca"),
             ("Pets", "Thu cung cho / meo"),
+            ("Backpack", "Tui deo: tang suc chua do mang theo"),
             ("XeOm", "Xe om cong nghe (app Grab)"),
             ("Social", "Mang xa hoi (app MXH)"),
             ("Jobs", "Phi vu ngau nhien (app Phi vu)"),
@@ -55,7 +56,7 @@ namespace ModManager
             ("Canh sat & toi pham", new[] { "RealisticWanted", "SmartPolice", "StoreRobbery", "BankRobbery", "VehicleTheft", "QuickMask", "Jobs" }),
             ("Kinh te & kinh doanh", new[] { "Economy", "Business", "XeOm", "HuntingFishing" }),
             ("The gioi song dong", new[] { "LivelyNPC", "WildAnimals", "Pets", "Social" }),
-            ("Nhan vat & do dac", new[] { "WeaponSystem", "TrunkInventory", "CarryInteract", "WeaponLimit" }),
+            ("Nhan vat & do dac", new[] { "WeaponSystem", "TrunkInventory", "Backpack", "CarryInteract", "WeaponLimit" }),
             ("Tien ich", new[] { "SmartPhone", "Trainer", "PerfMonitor" }),
         };
 
@@ -72,6 +73,7 @@ namespace ModManager
             ("Vac / tuong tac", "J vac - K cuop - L bat quy - Ctrl ngoi thup"),
             ("San ban & cau ca", "E lot da - U cau ca - B coi goi thu - I tui do"),
             ("Kho do", "E sau duoi xe / o nha - T bao duong vu khi"),
+            ("Tui deo", "F7 deo / doi / thao tui - E o tiem quan ao"),
             ("Ngan hang", "E o ATM - app Ngan hang (F2)"),
             ("Xe om", "F6 bat app - Y nhan / N bo cuoc"),
             ("Thu cung", "F5 ra lenh - E vuot ve"),
