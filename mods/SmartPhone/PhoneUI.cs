@@ -93,7 +93,7 @@ namespace SmartPhone
             _back = Text(new PointF(_x + 12, _y + Bar + 6), 0.5f, Alignment.Left);
             _back.Caption = "<";
             _headerText = Text(new PointF(_x + 32, _y + Bar + 8), 0.44f, Alignment.Left);
-            _hint = Text(new PointF(_x + W / 2, _y + H - 30), 0.22f, Alignment.Center);
+            _hint = Text(new PointF(_x + W / 2, _y + H - 26), 0.22f, Alignment.Center);
             _hint.Color = Color.FromArgb(190, 220, 220, 220);
             _empty = Text(new PointF(_x + W / 2, _y + 160), 0.3f, Alignment.Center);
 
@@ -312,17 +312,17 @@ namespace SmartPhone
                 _bank.Caption = bank.HasValue ? $"NH  ~g~${bank.Value:N0}" : "";
 
                 float gridW = Cols * Tile + (Cols - 1) * Gap;
-                float left = _x + (W - gridW) / 2f, top = _y + 174f;
+                float left = _x + (W - gridW) / 2f, top = _y + 176f;
                 for (int i = 0; i < _apps.Count; i++)
                 {
-                    float tx = left + (i % Cols) * (Tile + Gap), ty = top + (i / Cols) * (Tile + 26f);
+                    float tx = left + (i % Cols) * (Tile + Gap), ty = top + (i / Cols) * (Tile + 22f);
                     bool sel = i == _sel;
                     _tileBg[i].Position = new PointF(tx, ty);
                     _tileBg[i].Color = sel ? Lighten(_apps[i].Color) : _apps[i].Color;
                     _tileShine[i].Position = new PointF(tx, ty);
                     _tileIcon[i].Position = new PointF(tx + Tile / 2, ty + 10);
                     _tileIcon[i].Caption = Abbrev(_apps[i].Title);
-                    _tileLabel[i].Position = new PointF(tx + Tile / 2, ty + Tile + 2);
+                    _tileLabel[i].Position = new PointF(tx + Tile / 2, ty + Tile + 4);
                     _tileLabel[i].Caption = Fit(_apps[i].Title, 10);
                     _tileLabel[i].Color = sel ? Color.FromArgb(255, 255, 220, 90) : Color.White;
                     string count = _apps[i].Id == "msg" && unread > 0 ? (unread > 9 ? "9+" : unread.ToString()) : "";
