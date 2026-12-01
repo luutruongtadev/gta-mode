@@ -379,6 +379,8 @@ namespace Jobs
                 ModBus.ReportCrime("Doi no bang vu luc", 1, debtor.Position, false);
                 int cut = JobRules.DebtCut(_debt);
                 Game.Player.Money += cut;
+                // Có mod Valuables: con nợ nộp thêm đồng hồ / nhẫn (rơi xuống đất để nhặt)
+                GtaMods.Core.WorldItems.SpawnLoot?.Invoke("debtor", debtor.Position + debtor.ForwardVector * 0.6f);
                 Succeed(cut, $"Doi duoc ${_debt:N0}. Phan cua may ${cut:N0}.");
             }
         }

@@ -319,7 +319,10 @@ namespace RealisticWanted
             Ped player = Game.Player.Character;
 
             bool knownCamera = reason != null && (reason.IndexOf("cua hang", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                                  reason.IndexOf("ngan hang", StringComparison.OrdinalIgnoreCase) >= 0);
+                                                  reason.IndexOf("ngan hang", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                                  reason.IndexOf("trang suc", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                                  reason.IndexOf("dot nhap", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                                  reason.IndexOf("cam do", StringComparison.OrdinalIgnoreCase) >= 0);
             bool seen = knownCamera;
             if (!seen)
                 foreach (Prop cam in World.GetNearbyProps(pos, 30f, _cctvModels))

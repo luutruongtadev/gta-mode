@@ -15,15 +15,15 @@
 | 5 | Combat System | 6 | 1 | 8 | 15 |
 | 6 | Life Simulation | 0 | 0 | 10 | 10 |
 | 7 | Body System | 0 | 0 | 5 | 5 |
-| 8 | Inventory | 5 | 0 | 3 | 8 |
-| 9 | Criminal System | 4 | 2 | 4 | 10 |
+| 8 | Inventory | 7 | 0 | 1 | 8 |
+| 9 | Criminal System | 6 | 1 | 3 | 10 |
 | 10 | Economy | 6 | 3 | 1 | 10 |
 | 11 | Living World | 1 | 2 | 9 | 12 |
 | 12 | Interaction | 0 | 0 | 7 | 7 |
 | 13 | Companion | 0 | 2 | 6 | 8 |
 | 14 | Phone | 3 | 2 | 0 | 5 |
 | 15 | Optimization | 3 | 2 | 2 | 7 |
-| | **Tổng** | **46** | **24** | **82** | **152** |
+| | **Tổng** | **50** | **23** | **79** | **152** |
 
 ## 1. Core Framework – Nền tảng
 
@@ -153,9 +153,9 @@
 | Giới hạn trọng lượng | 🟢 | ✅ | `Container.MaxWeight` |
 | Kho đồ riêng cho từng xe | 🟡 | ✅ | TrunkInventory |
 | Kho đồ tại nhà | 🟢 | ✅ | TrunkInventory (tủ đồ ở nhà) |
-| Nhặt và vứt vật phẩm | 🟡 | ⬜ | |
+| Nhặt và vứt vật phẩm | 🟡 | ✅ | `Core.WorldItems`: đồ rơi thành vật thể thật + mũi tên, E để nhặt; vứt từ vòng túi đồ (Backpack) |
 | Vật phẩm tiêu hao | 🟢 | ⬜ | |
-| Menu tương tác nhanh | 🟢 | ⬜ | |
+| Menu tương tác nhanh | 🟢 | ✅ | `shared/Radial.cs`: vòng túi đồ (giữ I), vòng phụ kiện (giữ O) |
 | Chuyển vật phẩm giữa các kho | 🟢 | ✅ | `Inventory.Move/MoveStack` + menu TrunkInventory |
 
 ## 9. Criminal System – Tội phạm
@@ -165,8 +165,8 @@
 | Cướp cửa hàng tự do | 🟡 | ✅ | StoreRobbery |
 | Phi vụ ngẫu nhiên | 🔴 | ✅ | Jobs: lời mời ngẫu nhiên qua tin nhắn (xe chở tiền, trộm xe theo đơn, đòi nợ); BankRobbery |
 | Thu thập chiến lợi phẩm | 🟢 | ✅ | Thịt, da, cá (HuntingFishing) nằm trong Inventory chung, cất được vào cốp; tiền cướp ví vào ví |
-| Bán vật phẩm tại cửa hàng | 🟢 | 🟨 | HuntingFishing (thịt, da, cá – bán cả hàng trong cốp xe / khoang thuyền đậu gần); chưa có cửa hàng cho vật phẩm khác |
-| Thị trường ngầm giả lập | 🟢 | ⬜ | |
+| Bán vật phẩm tại cửa hàng | 🟢 | ✅ | HuntingFishing (thịt, da, cá); Valuables (tiệm cầm đồ, tiệm vàng); Business (chợ đầu mối) |
+| Thị trường ngầm giả lập | 🟢 | ✅ | Valuables: tay buôn chợ đen (hẹn đêm, cảnh sát chìm, bẫy cướp), đồ "nóng" |
 | Danh tiếng với băng nhóm | 🟢 | ⬜ | |
 | Lãnh thổ băng nhóm | 🟡 | ⬜ | |
 | Xung đột băng nhóm tự phát | 🟡 | ⬜ | |

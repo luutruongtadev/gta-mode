@@ -22,5 +22,6 @@
     <Compile Include="..\..\mods\Jobs\JobRules.cs" Link="Linked\JobRules.cs" />
     <Compile Include="..\..\mods\RealisticWanted\Profile.cs" Link="Linked\WantedProfile.cs" />
     <Compile Include="..\..\mods\Backpack\BagRules.cs" Link="Linked\BagRules.cs" />
+    <Compile Include="..\..\mods\Valuables\ValuableRules.cs" Link="Linked\ValuableRules.cs" />
   </ItemGroup>
 </Project>

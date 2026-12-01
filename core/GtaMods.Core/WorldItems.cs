@@ -35,6 +35,12 @@ namespace GtaMods.Core
 
         public static int Count => Drops.Count;
 
+        /// <summary>
+        /// Mod Valuables đăng ký: rải đồ quý theo bảng ("vault", "debtor"...) quanh vị trí. Mod khác (cướp ngân hàng, phi vụ)
+        /// gọi qua đây; không cài Valuables thì không có gì xảy ra.
+        /// </summary>
+        public static Action<string, Vector3> SpawnLoot;
+
         /// <summary>Đặt một chồng vật phẩm xuống đất tại vị trí.</summary>
         public static void Place(ItemStack stack, Vector3 pos, int lifetimeMs = 600000)
         {

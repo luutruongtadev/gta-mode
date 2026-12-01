@@ -304,6 +304,8 @@ namespace BankRobbery
                 door.Heading = _vaultDoorHeading - 100f; // xoay mở, sẽ trả về khi xong
             }
             Notification.Show("~g~Ket da mo!~s~ Lay tui tien roi chay.");
+            // Có mod Valuables: thỏi vàng, kim cương nằm trong két (vật thể thật, nhặt bằng E)
+            GtaMods.Core.WorldItems.SpawnLoot?.Invoke("vault", Vault(_bank));
         }
 
         private void RestoreVaultDoor()

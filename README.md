@@ -29,10 +29,11 @@ mods/
 core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBus, SaveManager, NpcControl...)
   HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
   VehicleTheft/                 xe đậu bị khóa, đập kính, cạy khóa, câu điện
-  QuickMask/                    đeo/tháo mặt nạ nhanh, nối với hệ thống nhận diện
+  QuickMask/                    mặt nạ đeo thật + vòng phụ kiện (giữ O), nối với hệ thống nhận diện
   PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
-  Backpack/                     túi đeo: tăng sức chứa đồ mang theo (F7)
+  Backpack/                     túi đeo, vòng xem túi đồ (giữ I), nhặt / vứt đồ trong thế giới
+  Valuables/                    đồ quý & chợ đen: lục soát, cướp Vangelico, đột nhập nhà giàu, bán đồ
   Business/                     kinh doanh: cửa hàng, nhà hàng, bar, cho thuê nhà, xưởng xe (F9)
   BankRobbery/                  cướp ngân hàng Fleeca
   Pets/                         thú cưng chó / mèo (F5)
@@ -118,14 +119,15 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · F4 tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
-| QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · Shift+O đổi mặt nạ |
+| QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · giữ O vòng phụ kiện · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
 | BankRobbery | `BankRobbery.dll`, `BankRobbery.ini`, `GtaMods.Core.dll` | chĩa súng trong Fleeca · giữ E ở quầy / két · PageUp đặt vị trí |
 | XeOm | `XeOm.dll`, `XeOm.ini`, `GtaMods.Core.dll` | F6 bật app · Y nhận / N bỏ cuốc · E giao đồ ăn |
 | Pets | `Pets.dll`, `Pets.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F5 ra lệnh · E vuốt ve |
 | Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
-| Backpack | `Backpack.dll`, `Backpack.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F7 đeo / đổi / tháo túi · E ở tiệm quần áo |
+| Backpack | `Backpack.dll`, `Backpack.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | giữ I vòng túi đồ · F7 đeo / đổi / tháo túi · E nhặt đồ |
+| Valuables | `Valuables.dll`, `Valuables.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lục soát / đập tủ kính / bán đồ · giữ E phá két · app Chợ đen |
 | *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
 
 Mọi phím và thông số đều đổi được trong file `.ini` của từng mod.
@@ -380,6 +382,35 @@ Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới c�
 - Túi **hiện trên người** nhân vật (ẩn khi ngồi xe). Nếu túi hiện lệch hoặc xuyên vào người, chỉnh vị trí trong `Backpack.ini` (`X Y Z`, `RotX RotY RotZ`) rồi bấm Insert.
 - Sức chứa mới tự áp dụng cho mọi mod dùng kho đồ chung: săn bắn & câu cá, cốp xe, cướp ngân hàng, phi vụ…
 - **Cất túi vào cốp xe hoặc tủ ở nhà** (menu TrunkInventory): túi được tháo ra và nằm trong kho. Chọn túi trong kho để lấy ra đeo lại.
+- **Giữ I: vòng túi đồ** kiểu vòng đổi súng: các món trong túi xếp quanh vòng, có trọng lượng, giá trị, đánh dấu đồ "nóng". Thả I để chọn một món, rồi chọn **Vứt xuống** (món đồ rơi xuống đất thành vật thể thật) hoặc **Xem**.
+- **Nhặt đồ**: đồ nằm dưới đất có **mũi tên vàng** phía trên. Đứng cạnh, bấm **E** để cúi nhặt vào túi. Túi đầy thì không nhặt được. Đồ rơi tồn tại khoảng 10 phút.
+
+## Mod: Valuables (đồ quý & chợ đen)
+
+**Đồ quý**: kim cương, nhẫn vàng, dây chuyền, đồng hồ đắt tiền, thỏi vàng, ví tiền, điện thoại, laptop, tranh nghệ thuật, tượng cổ. Mỗi món có giá trị riêng và nằm trong kho đồ chung, nên cất được vào túi, cốp xe, tủ ở nhà. Tranh và tượng nặng 6–8 kg, cần túi to hoặc xe. **Mọi đồ rơi ra đều là vật thể thật dưới đất**; bấm E để nhặt.
+
+**Kiếm đồ ở đâu:**
+
+| Nguồn | Cách làm |
+|---|---|
+| **Lục soát người** | Chĩa súng vào ai đó rồi bấm **E**: họ giơ tay, bạn lục soát, đồ rơi xuống chân họ. Hoặc đứng cạnh xác người rồi bấm E (quỳ xuống lục). Người ăn mặc sang (Vinewood, doanh nhân, golf) có đồ giá trị hơn nhiều. Lục soát người sống là phạm tội. |
+| **Cướp tiệm trang sức Vangelico** (Rockford Hills) | Cầm vũ khí, đứng cạnh tủ kính bấm **E**: đập kính (động tác và mảnh kính vỡ), trang sức rơi ra trên mặt tủ. Tủ đầu tiên vỡ thì **chuông báo động hú**, nhân viên và khách ngồi thụp; khoảng 25 giây sau cảnh sát biết (3 sao). Cướp xong phải chờ 2 ngày trong game tiệm mới có hàng lại. |
+| **Đột nhập nhà giàu** (22h–5h) | Trong sân có **két sắt**, laptop trên bàn, tranh hoặc tượng. **Giữ E khoảng 8 giây** để phá két; két mở thì vàng, kim cương, đồng hồ rơi ra. **Thanh tiếng ồn**: chạy, nổ súng, phá két làm chủ nhà thức dậy, cầm súng ra và gọi cảnh sát. 30% nhà có chuông báo động. |
+| **Két ngân hàng** (BankRobbery) | Mở két xong, ngoài túi tiền còn có thỏi vàng và kim cương nằm trong két. |
+| **Phi vụ đòi nợ** (Jobs) | Con nợ nộp thêm đồng hồ hoặc nhẫn. |
+
+**Bán ở đâu** (app **"Cho den"** trên điện thoại F2 chỉ đường):
+
+| Nơi | Giá | Ghi chú |
+|---|---|---|
+| **Tiệm cầm đồ** (4 tiệm, biểu tượng vàng trên bản đồ, chủ tiệm đứng ở cửa) | 45% | Đồ nóng chỉ được 70% của mức đó, và 50% chủ tiệm báo cảnh sát |
+| **Tay buôn chợ đen** (hẹn qua app, chỉ ban đêm 20h–5h, điểm hẹn đổi mỗi lần) | 68% | Tới nơi thấy xe tải mở cửa sau, tay buôn và vệ sĩ. Nhận đồ nóng. **10% là cảnh sát chìm** (mất hàng, bị truy nã 2 sao), **7% là bẫy cướp** (vệ sĩ nổ súng; chống trả là tự vệ). |
+| **Tiệm vàng Vangelico** (nói chuyện với nhân viên, cất vũ khí đi) | 90% | Chỉ nhận trang sức, vàng, kim cương, đồng hồ **sạch** |
+
+- **Đồ "nóng"**: đồ vừa cướp bị đánh dấu nóng trong 2 ngày trong game (vòng túi đồ hiện chữ đỏ). Đợi hết nóng rồi bán thì an toàn hơn.
+- **Giá vàng và kim cương** tăng 15% khi kinh tế suy thoái.
+- Camera an ninh (RealisticWanted) ghi hình bạn khi cướp tiệm trang sức, đột nhập, bán đồ ở tiệm cầm đồ.
+- **Vị trí tiệm cầm đồ, điểm hẹn, nhà giàu, tủ kính là ước lượng.** Đứng đúng chỗ rồi vào app "Cho den" → "Dat lai vi tri dia diem gan nhat".
 
 ## Mod: StoreRobbery (cướp cửa hàng)
 
@@ -556,9 +587,15 @@ Các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua �
 - Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ và xe do mod khác tạo ra.
 - Khi cài chung với RealisticWanted, chỉ việc đập kính, cạy khóa hỏng hoặc còi hú mới bị tính là tội. Chỉ thử mở cửa xe khóa thì không.
 
-## Mod: QuickMask (đeo mặt nạ nhanh)
+## Mod: QuickMask (mặt nạ & phụ kiện)
 
-- **O**: đeo hoặc tháo mặt nạ, có animation, kể cả khi đang lái xe. **Shift+O**: đổi sang mặt nạ khác.
+- **Mặt nạ đeo thật trên mặt nhân vật.** Michael, Franklin, Trevor không có mặt nạ trong bộ quần áo, nên mod **gắn mặt nạ thật lên đầu**. Có 5 loại: đặc nhiệm, chống đạn, cứu hỏa, motocross, Bugstar. Nhân vật khác vẫn dùng mặt nạ trong bộ quần áo.
+- **Bấm O**: đeo hoặc tháo mặt nạ, có động tác đưa tay lên mặt, kể cả khi đang lái xe. **Shift+O**: đổi sang mặt nạ khác.
+- **Giữ O: vòng phụ kiện** kiểu vòng đổi súng (thời gian chậm lại). Rê chuột hoặc dùng mũi tên để chọn, thả O để chọn. Các mục: đeo/tháo mặt nạ, đổi mặt nạ, **mũ, kính, khuyên tai, đồng hồ, vòng tay** (tháo ra thì nhớ để đeo lại), **túi** (mod Backpack).
+- **Mặt nạ lệch hoặc xuyên vào đầu?** Giữ O → "Chinh vi tri mat na":
+  - Mũi tên: chỉnh X/Y. PgUp/PgDn: chỉnh Z.
+  - NumPad 4/6, 8/2, 7/9: xoay. Giữ Shift để chỉnh bước lớn.
+  - Enter: lưu (vào `QuickMask.data.ini`). Backspace: hủy.
 - Mặt nạ mua ở cửa hàng được tự nhớ làm mặt nạ mặc định của từng nhân vật.
 - **Kết hợp RealisticWanted**:
   - Gây án khi đang đeo mặt nạ thì nhân chứng **không tả được mặt**: giảm 1 sao, và sau đó không bị cảnh sát nhớ mặt.
