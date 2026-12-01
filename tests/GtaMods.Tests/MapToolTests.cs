@@ -1,0 +1,71 @@
+using System;
+using System.IO;
+using LeonidaMapTool;
+
+// Test công cụ texture bản đồ: đọc DDS (DXT1/3/5, không nén), ghi lại, mặt nạ radar, đổi màu, pastel.
+// File mẫu trong fixtures/ tạo bằng Pillow; giá trị mong đợi lấy từ bộ giải mã của Pillow.
+internal static class MapToolTests
+{
+    private static string Fixture(string name)
+    {
+        string dir = AppContext.BaseDirectory;
+        for (int i = 0; i < 8 && dir != null; i++)
+        {
+            string p = Path.Combine(dir, "tests", "GtaMods.Tests", "fixtures", name);
+            if (File.Exists(p)) return p;
+            p = Path.Combine(dir, "fixtures", name);
+            if (File.Exists(p)) return p;
+            dir = Path.GetDirectoryName(dir);
+        }
+        return Path.Combine("tests", "GtaMods.Tests", "fixtures", name);
+    }
+
+    private static bool Near(Image32 img, int x, int y, int r, int g, int b, int a, int tol = 6)
+    {
+        int o = (y * img.Width + x) * 4;
+        return Math.Abs(img.Rgba[o] - r) <= tol && Math.Abs(img.Rgba[o + 1] - g) <= tol && Math.Abs(img.Rgba[o + 2] - b) <= tol && Math.Abs(img.Rgba[o + 3] - a) <= tol;
+    }
+
+    public static void Run(Action<bool, string> check)
+    {
+        Console.WriteLine("Cong cu texture ban do (LeonidaMapTool):");
+        Image32 d1 = Dds.Load(Fixture("t_DXT1.dds")), d3 = Dds.Load(Fixture("t_DXT3.dds")), d5 = Dds.Load(Fixture("t_DXT5.dds")), raw = Dds.Load(Fixture("t_rgba.dds"));
+        check(d1.Width == 64 && d1.Height == 32, "doc kich thuoc DDS");
+        check(Near(d1, 0, 0, 0, 0, 49, 255) && Near(d1, 50, 20, 200, 170, 101, 255) && Near(d1, 63, 31, 252, 243, 206, 255), "giai DXT1 dung nhu Pillow");
+        check(Near(d3, 50, 20, 200, 170, 101, 136) && Near(d3, 10, 5, 38, 48, 49, 255), "giai DXT3 (alpha 4 bit)");
+        check(Near(d5, 50, 20, 200, 170, 101, 128) && Near(d5, 63, 31, 252, 243, 206, 128), "giai DXT5 (alpha noi suy)");
+        check(Near(raw, 10, 5, 40, 40, 50, 255, 0) && Near(raw, 50, 20, 200, 160, 200, 128, 0), "doc DDS khong nen chinh xac");
+
+        var ms = new MemoryStream();
+        raw.Mips = 4;
+        Dds.Write(raw, ms);
+        ms.Position = 0;
+        Image32 back = Dds.Read(ms);
+        bool same = back.Width == raw.Width && back.Height == raw.Height && back.Mips == 4;
+        for (int i = 0; same && i < raw.Rgba.Length; i++) same = raw.Rgba[i] == back.Rgba[i];
+        check(same, "ghi A8R8G8B8 + mip roi doc lai: giong het");
+        check(ms.Length == 128 + 64 * 32 * 4 + 32 * 16 * 4 + 16 * 8 * 4 + 8 * 4 * 4, "du chuoi mip trong file");
+        check(Dds.MaxMips(256, 128) == 9 && Dds.MaxMips(1, 1) == 1, "so mip toi da");
+
+        Image32 m = Recolor.Mask(128, 128, "rounded", 0.2f);
+        check(m.Rgba[3] == 0 && m.Rgba[(64 * 128 + 64) * 4 + 3] == 255 && m.Rgba[(64 * 128 + 1) * 4 + 3] > 200, "mat na bo goc: goc trong suot, giua va canh dac");
+        Image32 c = Recolor.Mask(128, 128, "circle", 0f);
+        check(c.Rgba[(64 * 128 + 1) * 4 + 3] > 100 && c.Rgba[(10 * 128 + 10) * 4 + 3] == 0 && c.Rgba[(64 * 128 + 64) * 4] == 255, "mat na tron: ngoai vong trong suot, RGB = alpha");
+
+        var pal = new Palette { LandMax = 0.2f, BuildingMax = 0.42f, Building = new Rgb(255, 120, 190), Detail = 0f };
+        check(pal.Classify(30, 30, 30) == Palette.Kind.Land && pal.Classify(80, 80, 80) == Palette.Kind.Building &&
+              pal.Classify(200, 200, 200) == Palette.Kind.Road && pal.Classify(30, 60, 120) == Palette.Kind.Water, "phan lop dat / nha / duong / nuoc");
+        byte r = 80, g = 80, b = 80;
+        pal.Apply(ref r, ref g, ref b);
+        check(r == 255 && g == 120 && b == 190, "nha doi sang mau hong");
+        r = 200; g = 200; b = 200;
+        pal.Apply(ref r, ref g, ref b);
+        check(r == 200 && g == 200 && b == 200, "lop khong dat mau thi giu nguyen");
+
+        var icon = new Image32(1, 2);
+        icon.Rgba[0] = 220; icon.Rgba[1] = 30; icon.Rgba[2] = 40; icon.Rgba[3] = 255;
+        icon.Rgba[4] = 255; icon.Rgba[5] = 255; icon.Rgba[6] = 255; icon.Rgba[7] = 255;
+        Recolor.Pastel(icon, 1f);
+        check(icon.Rgba[1] > 60 && icon.Rgba[0] > icon.Rgba[1] && icon.Rgba[4] == 255, "pastel: mau nhat hon nhung giu sac, trang giu nguyen");
+    }
+}

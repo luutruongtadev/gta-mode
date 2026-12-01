@@ -1,6 +1,6 @@
 <Project>
   <!-- Sau khi build: copy DLL (+ file .ini nếu có) vào dist/ và, nếu đã khai báo GTA5Dir, vào GTA V/scripts -->
-  <Target Name="CopyModOutput" AfterTargets="Build">
+  <Target Name="CopyModOutput" AfterTargets="Build" Condition="'$(MSBuildProjectName)' != 'LeonidaMapTool'">
     <ItemGroup>
       <ModFiles Include="$(TargetPath)" />
       <ModFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />

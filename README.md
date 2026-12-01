@@ -42,6 +42,7 @@ core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBu
   Social/                       mạng xã hội giả lập (app MXH trong điện thoại)
   Jobs/                         phi vụ ngẫu nhiên qua tin nhắn (app Phi vu)
   LeonidaHud/                   HUD phong cách GTA 6: tiền ví/ngân hàng, sao, thẻ xe, xăng, vòng súng, radio
+tools/LeonidaMapTool/           công cụ PC: tô màu texture bản đồ, mặt nạ radar bo góc / tròn, icon pastel
 shared/Perf.cs, SharedScan.cs   Core hiệu năng dùng chung (preset, adaptive, ngân sách NPC, quét chung)
 config/GtaMods.ini              cấu hình chung: preset hiệu năng, giới hạn, bật/tắt module
 docs/                           chỉ thị hiệu năng + báo cáo rà soát từng mod
@@ -682,7 +683,7 @@ Không chạy chung với mod HUD khác (ví dụ ViceInterface), vì hai HUD s�
 | Cây xăng | Dừng xe cạnh cột bơm: mũi tên lên/xuống chọn, **E** xác nhận: đổ đầy bình, hoặc sửa xe với máy quay bay lên trời (SPACE bỏ qua) |
 
 Ghi chú:
-- Radar tròn, icon bản đồ kiểu mới và màu nhà trên bản đồ **không làm được bằng script**, vì chúng nằm trong texture của game. Phần này sẽ là bộ công cụ texture riêng, cài vào thư mục `mods\` bằng OpenIV.
+- Radar bo góc / tròn, nhà màu hồng trên radar và icon bản đồ pastel **không làm được bằng script**, vì chúng nằm trong texture của game. Dùng công cụ `LeonidaMapTool.exe` (gói `LeonidaMapTool.zip`): xuất texture gốc bằng OpenIV, công cụ tạo bản mới, rồi nhập lại vào bản sao trong `mods\`. Hướng dẫn từng bước: [docs/LEONIDA_TEXTURES.md](docs/LEONIDA_TEXTURES.md).
 - Mã hướng của banner rẽ lấy theo tài liệu native cộng đồng, chưa kiểm chứng.
 - Tọa độ cây xăng là gần đúng. Đổ xăng dựa vào cột bơm thật ở gần, không dựa vào icon.
 - Tiền chia ví / ngân hàng chỉ để hiển thị: GTA V chỉ có một số tiền. Dữ liệu lưu trong `LeonidaHud.data.ini`.

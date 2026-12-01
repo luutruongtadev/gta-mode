@@ -33,6 +33,7 @@ internal static class Program
         SocialMediaTests.Run(Check);
         GridTests.Run(Check);
         HudTests.Run(Check);
+        MapToolTests.Run(Check);
 
         Console.WriteLine();
         Console.WriteLine($"KET QUA: {_pass} dat, {_fail} loi");

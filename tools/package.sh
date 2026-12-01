@@ -21,6 +21,14 @@ for proj in "$root"/mods/*/*.csproj; do
   rm -rf "$stage"
   echo "  $name.zip"
 done
+# Công cụ texture bản đồ của LeonidaHud (chạy trên PC, không chép vào scripts\)
+if [[ -f "$rel/LeonidaMapTool/LeonidaMapTool.exe" ]]; then
+  stage="$(mktemp -d)"; mkdir -p "$stage/LeonidaMapTool"
+  cp "$rel/LeonidaMapTool/"* "$stage/LeonidaMapTool/"
+  cp "$root/docs/LEONIDA_TEXTURES.md" "$stage/LeonidaMapTool/HUONG_DAN.md"
+  (cd "$stage" && zip -qr "$out/LeonidaMapTool.zip" LeonidaMapTool); rm -rf "$stage"
+  echo "  LeonidaMapTool.zip"
+fi
 # File cấu hình chung riêng một gói (không nhét vào từng mod để tránh ghi đè bản bạn đã chỉnh)
 stage="$(mktemp -d)"; mkdir -p "$stage/scripts"
 cp "$root/config/GtaMods.ini" "$stage/scripts/"

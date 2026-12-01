@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace LeonidaMapTool
+{
+    /// <summary>Màu RGB đơn giản.</summary>
+    internal struct Rgb
+    {
+        public byte R, G, B;
+        public Rgb(int r, int g, int b) { R = Clamp(r); G = Clamp(g); B = Clamp(b); }
+        public static byte Clamp(int v) => (byte)(v < 0 ? 0 : v > 255 ? 255 : v);
+        public override string ToString() => R + "," + G + "," + B;
+
+        public static bool TryParse(string s, out Rgb c)
+        {
+            c = default;
+            if (string.IsNullOrWhiteSpace(s)) return false;
+            string[] p = s.Split(',');
+            if (p.Length != 3) return false;
+            if (!int.TryParse(p[0].Trim(), out int r) || !int.TryParse(p[1].Trim(), out int g) || !int.TryParse(p[2].Trim(), out int b)) return false;
+            c = new Rgb(r, g, b);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Bảng màu bản đồ. Mỗi điểm ảnh được xếp vào một lớp theo độ sáng (và nước theo sắc xanh):
+    /// tối nhất = đất / nền, trung bình = nhà, sáng = đường. Lớp nào có màu đích thì đổi sang màu đó
+    /// (giữ chi tiết sáng tối của ảnh gốc theo Detail), lớp không đặt màu thì giữ nguyên.
+    /// Ngưỡng tùy ảnh gốc -> chạy "analyze" để xem phân bố độ sáng rồi chỉnh trong LeonidaMap.ini.
+    /// </summary>
+    internal sealed class Palette
+    {
+        public float LandMax = 0.20f, BuildingMax = 0.42f; // ngưỡng độ sáng 0..1
+        public int WaterBlueMargin = 18;                    // B lớn hơn R và G ít nhất bấy nhiêu -> nước
+        public Rgb? Land, Building, Road, Water;
+        public float Detail = 0.6f;                         // 0 = màu phẳng, 1 = giữ hết sáng tối gốc
+        public float Strength = 1f;                         // 0..1 trộn với màu gốc
+
+        public static Palette FromIni(IDictionary<string, string> ini)
+        {
+            var p = new Palette();
+            p.LandMax = GetF(ini, "LandMax", p.LandMax);
+            p.BuildingMax = GetF(ini, "BuildingMax", p.BuildingMax);
+            p.WaterBlueMargin = (int)GetF(ini, "WaterBlueMargin", p.WaterBlueMargin);
+            p.Detail = GetF(ini, "Detail", p.Detail);
+            p.Strength = GetF(ini, "Strength", p.Strength);
+            p.Land = GetC(ini, "Land"); p.Building = GetC(ini, "Building"); p.Road = GetC(ini, "Road"); p.Water = GetC(ini, "Water");
+            return p;
+        }
+
+        private static float GetF(IDictionary<string, string> ini, string k, float def) =>
+            ini.TryGetValue(k, out string v) && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : def;
+
+        private static Rgb? GetC(IDictionary<string, string> ini, string k) =>
+            ini.TryGetValue(k, out string v) && Rgb.TryParse(v, out Rgb c) ? c : (Rgb?)null;
+
+        public enum Kind { Land, Building, Road, Water }
+
+        public static float Luma(int r, int g, int b) => (0.299f * r + 0.587f * g + 0.114f * b) / 255f;
+
+        public Kind Classify(int r, int g, int b)
+        {
+            if (b - r >= WaterBlueMargin && b - g >= WaterBlueMargin / 2) return Kind.Water;
+            float l = Luma(r, g, b);
+            if (l <= LandMax) return Kind.Land;
+            if (l <= BuildingMax) return Kind.Building;
+            return Kind.Road;
+        }
+
+        /// <summary>Đổi màu một điểm ảnh (alpha giữ nguyên).</summary>
+        public void Apply(ref byte r, ref byte g, ref byte b)
+        {
+            Kind k = Classify(r, g, b);
+            Rgb? target = k == Kind.Land ? Land : k == Kind.Building ? Building : k == Kind.Road ? Road : Water;
+            if (target == null) return;
+            float l = Luma(r, g, b);
+            float lo = k == Kind.Land ? 0f : k == Kind.Building ? LandMax : k == Kind.Road ? BuildingMax : 0f;
+            float hi = k == Kind.Land ? LandMax : k == Kind.Building ? BuildingMax : k == Kind.Road ? 1f : 1f;
+            float mid = (lo + hi) / 2f, span = Math.Max(0.05f, hi - lo);
+            float shade = 1f + Detail * (l - mid) / span; // sáng hơn / tối hơn giữa lớp
+            Rgb t = target.Value;
+            int nr = (int)(t.R * shade), ng = (int)(t.G * shade), nb = (int)(t.B * shade);
+            r = Rgb.Clamp((int)(r + (nr - r) * Strength));
+            g = Rgb.Clamp((int)(g + (ng - g) * Strength));
+            b = Rgb.Clamp((int)(b + (nb - b) * Strength));
+        }
+
+        public void Apply(Image32 img)
+        {
+            byte[] p = img.Rgba;
+            for (int i = 0; i < p.Length; i += 4) Apply(ref p[i], ref p[i + 1], ref p[i + 2]);
+        }
+    }
+
+    internal static class Recolor
+    {
+        /// <summary>Kiểu pastel: giảm độ bão hòa một chút và kéo về trắng (cho icon bản đồ).</summary>
+        public static void Pastel(Image32 img, float amount)
+        {
+            amount = Math.Max(0f, Math.Min(1f, amount));
+            byte[] p = img.Rgba;
+            for (int i = 0; i < p.Length; i += 4)
+            {
+                if (p[i + 3] == 0) continue;
+                int r = p[i], g = p[i + 1], b = p[i + 2];
+                int grey = (r + g + b) / 3;
+                // giữ màu đen / trắng (viền, ký hiệu) - chỉ làm nhạt phần có màu
+                int max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+                if (max - min < 24) continue;
+                float sat = 1f - amount * 0.35f;
+                r = (int)(grey + (r - grey) * sat); g = (int)(grey + (g - grey) * sat); b = (int)(grey + (b - grey) * sat);
+                r += (int)((255 - r) * amount * 0.45f); g += (int)((255 - g) * amount * 0.45f); b += (int)((255 - b) * amount * 0.45f);
+                p[i] = Rgb.Clamp(r); p[i + 1] = Rgb.Clamp(g); p[i + 2] = Rgb.Clamp(b);
+            }
+        }
+
+        /// <summary>
+        /// Mặt nạ radar: trắng đục bên trong hình, trong suốt bên ngoài (cạnh mềm 1.5 điểm ảnh).
+        /// shape: "rounded" (chữ nhật bo góc, radius = tỉ lệ cạnh ngắn) hoặc "circle".
+        /// Ghi cả RGB = alpha để đúng dù game đọc kênh màu hay kênh alpha.
+        /// </summary>
+        public static Image32 Mask(int w, int h, string shape, float radius)
+        {
+            var img = new Image32(w, h);
+            bool circle = string.Equals(shape, "circle", StringComparison.OrdinalIgnoreCase);
+            float rad = circle ? Math.Min(w, h) / 2f : Math.Max(0f, Math.Min(0.5f, radius)) * Math.Min(w, h);
+            float cx = w / 2f, cy = h / 2f;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float px = x + 0.5f, py = y + 0.5f, d;
+                    if (circle) d = (float)Math.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy)) - rad;
+                    else
+                    {
+                        // khoảng cách có dấu tới chữ nhật bo góc
+                        float qx = Math.Abs(px - cx) - (w / 2f - rad), qy = Math.Abs(py - cy) - (h / 2f - rad);
+                        float ox = Math.Max(qx, 0f), oy = Math.Max(qy, 0f);
+                        d = (float)Math.Sqrt(ox * ox + oy * oy) + Math.Min(Math.Max(qx, qy), 0f) - rad;
+                    }
+                    float a = 0.5f - d / 1.5f;
+                    byte v = Rgb.Clamp((int)(Math.Max(0f, Math.Min(1f, a)) * 255f));
+                    int o = (y * w + x) * 4;
+                    img.Rgba[o] = img.Rgba[o + 1] = img.Rgba[o + 2] = v;
+                    img.Rgba[o + 3] = v;
+                }
+            img.Mips = Dds.MaxMips(w, h);
+            return img;
+        }
+
+        /// <summary>Phân bố độ sáng (16 khoảng) - dùng để chọn ngưỡng LandMax / BuildingMax.</summary>
+        public static int[] LumaHistogram(Image32 img, int buckets)
+        {
+            var h = new int[buckets];
+            byte[] p = img.Rgba;
+            for (int i = 0; i < p.Length; i += 4)
+            {
+                if (p[i + 3] < 16) continue;
+                int k = (int)(Palette.Luma(p[i], p[i + 1], p[i + 2]) * buckets);
+                h[Math.Min(buckets - 1, k)]++;
+            }
+            return h;
+        }
+    }
+}

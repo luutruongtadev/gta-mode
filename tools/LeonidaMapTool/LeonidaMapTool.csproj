@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Công cụ chạy trên PC (Windows): tô màu texture bản đồ / tạo mặt nạ radar cho LeonidaHud. KHÔNG phải mod trong game. -->
+  <PropertyGroup>
+    <AssemblyName>LeonidaMapTool</AssemblyName>
+    <RootNamespace>LeonidaMapTool</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <Target Name="CopyMapTool" AfterTargets="Build">
+    <ItemGroup>
+      <MapToolFiles Include="$(TargetPath);$(MSBuildProjectDirectory)\LeonidaMap.ini" />
+    </ItemGroup>
+    <Copy SourceFiles="@(MapToolFiles)" DestinationFolder="$(DistDir)LeonidaMapTool" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
