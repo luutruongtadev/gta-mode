@@ -44,7 +44,10 @@ namespace Backpack
             new Vector3(-1450.7f, -237.3f, 49.8f),  // Ponsonbys Morningwood
         };
 
-        private readonly Keys _menuKey;
+        private readonly Keys _menuKey, _wheelKey;
+        private readonly RadialMenu _wheel = new RadialMenu { Title = "TUI DO" };
+        private readonly RadialMenu _actions = new RadialMenu { Title = "LAM GI?" };
+        private ItemStack _picked;
         private readonly bool _showProp;
         private readonly float _defaultCarryKg;
         private readonly ObjectPool _pool = new ObjectPool();
@@ -52,7 +55,7 @@ namespace Backpack
 
         private string _character;
         private readonly HashSet<int> _owned = new HashSet<int>();
-        private int _worn;
+        private int _worn, _lastWorn;
         private Prop _prop;
         private int _propBag;
         private bool _nearShop;
@@ -61,6 +64,9 @@ namespace Backpack
         public Main()
         {
             _menuKey = Settings.GetValue("Keys", "Menu", Keys.F7);
+            _wheelKey = Settings.GetValue("Keys", "BagWheel", Keys.I);
+            _wheel.Confirmed = it => { _picked = it.Tag as ItemStack; if (_picked != null) OpenActions(); };
+            _actions.Confirmed = DoAction;
             _showProp = Settings.GetValue("General", "ShowBagOnBody", true);
             _defaultCarryKg = Settings.GetValue("General", "BaseCarryKg", 30f);
             foreach (BagType b in BagRules.All)
@@ -83,17 +89,31 @@ namespace Backpack
             ModBus.RegisterPhoneApp("backpack", "Tui do", unchecked((int)0xFFB8701A), PhoneItems);
             // Cất túi vào cốp xe / tủ đồ (mod TrunkInventory) và lấy lại
             Carry.TakeOffBag = TakeOffForStorage;
+            // Vòng phụ kiện (QuickMask): đeo / tháo túi nhanh, nhớ túi vừa tháo
+            ModBus.RegisterAction("Backpack.Toggle", () =>
+            {
+                EnsureCharacter();
+                if (_worn != 0) { _lastWorn = _worn; Wear(0); }
+                else if (_owned.Contains(_lastWorn)) Wear(_lastWorn);
+                else foreach (int id in _owned) { Wear(id); break; }
+            });
             Carry.GiveBag = id => { EnsureCharacter(); if (BagRules.ById(id) == null) return false; _owned.Add(id); Wear(id); Save(); return true; };
+            ModBus.SetFlag("Backpack", true);
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
+            KeyUp += Perf.WrapKey(GetType().Namespace, OnKeyUp);
             Aborted += (s, e) =>
             {
                 Save();
                 RemoveProp();
                 Carry.SetBonus(0f, "");
                 Carry.TakeOffBag = null;
+                ModBus.RegisterAction("Backpack.Toggle", null);
                 Carry.GiveBag = null;
                 ModBus.UnregisterPhoneApp("backpack");
+                ModBus.SetFlag("Backpack", false);
+                _wheel.Close(false); _actions.Close(false);
+                WorldItems.Shutdown();
                 SaveManager.Flush();
             };
         }
@@ -136,6 +156,16 @@ namespace Backpack
             EnsureCharacter();
             SaveManager.Tick();
             Ped player = ModUtil.PlayerPed;
+            WorldItems.Update();
+
+            // Vòng túi đồ (giữ I) và vòng hành động (Enter / chuột trái để chọn, Backspace / chuột phải để bỏ)
+            if (_wheel.Visible) { if (player.IsDead || ModUtil.ShouldPause()) _wheel.Close(false); else _wheel.Draw(); }
+            if (_actions.Visible)
+            {
+                _actions.Draw();
+                if (Function.Call<bool>(Hash.IS_DISABLED_CONTROL_JUST_PRESSED, 0, 24) || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_JUST_PRESSED, 0, 201)) _actions.Close(true);
+                else if (Function.Call<bool>(Hash.IS_DISABLED_CONTROL_JUST_PRESSED, 0, 25) || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_JUST_PRESSED, 0, 202)) _actions.Close(false);
+            }
 
             if (ModUtil.Every(ref _nextCheck, 500))
             {
@@ -155,9 +185,101 @@ namespace Backpack
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
+            if (_wheel.Visible || _actions.Visible)
+            {
+                RadialMenu m = _actions.Visible ? _actions : _wheel;
+                if (e.KeyCode == Keys.Left || e.KeyCode == Keys.Up) m.Step(-1);
+                else if (e.KeyCode == Keys.Right || e.KeyCode == Keys.Down) m.Step(1);
+                return;
+            }
+            if (e.KeyCode == _wheelKey && !_pool.AreAnyVisible && !ModUtil.PlayerPed.IsDead && !ModUtil.ShouldPause()) { OpenWheel(); return; }
             if (e.KeyCode != _menuKey) return;
             if (_pool.AreAnyVisible) { _pool.HideAll(); return; }
             OpenMenu(atShop: false);
+        }
+
+        private void OnKeyUp(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == _wheelKey && _wheel.Visible) _wheel.Close(true);
+        }
+
+        // ------------------------------------------------------------------ vòng túi đồ
+
+        private static string IconOf(ItemStack s)
+        {
+            if (s.Id.StartsWith("val:")) return "$$";
+            if (s.Id == Inventory.MeatId) return "Th";
+            if (s.Id == Inventory.PeltId) return "Da";
+            if (s.Id == Inventory.FishId) return "Ca";
+            if (s.Id.StartsWith("bag:")) return "Tu";
+            if (s.Id.StartsWith("loot:cashbag")) return "$";
+            string n = Inventory.DisplayName(s);
+            return n.Length >= 2 ? n.Substring(0, 2) : n;
+        }
+
+        private void OpenWheel()
+        {
+            Container c = PlayerBag();
+            _wheel.Items.Clear();
+            BagType worn = BagRules.ById(_worn);
+            _wheel.Title = $"TUI DO  {c.Weight:0.#}/{c.MaxWeight:0} KG";
+            _wheel.Footer = "Chuot / mui ten: chon   -   Tha phim " + _wheelKey + ": chon mon" + (worn != null ? $"   -   Dang deo {worn.Name}" : "");
+            int shown = 0;
+            foreach (ItemStack s in c.Items)
+            {
+                if (Inventory.IsWeaponItem(s.Id, out _) || Inventory.IsAmmoItem(s.Id, out _) || s.Id == Inventory.CashId) continue;
+                if (shown == 12) break;
+                int value = Inventory.ValueOf(s);
+                bool hot = s.Data.TryGetValue("hot", out string h) && long.TryParse(h, out long until) && until > GameMinute();
+                _wheel.Items.Add(new RadialItem
+                {
+                    Title = Fit(Inventory.DisplayName(s), 14),
+                    Sub = $"{Inventory.StackWeight(s):0.##} kg" + (value > 0 ? $"  -  ~${value:N0}" : "") + (s.Quantity > 1 ? $"  -  x{s.Quantity}" : "") + (hot ? "  -  ~r~DO NONG~s~" : ""),
+                    Icon = IconOf(s),
+                    Color = s.Id.StartsWith("val:") ? Color.FromArgb(255, 150, 110, 20) : s.Id.StartsWith("loot:") ? Color.FromArgb(255, 40, 120, 60) : Color.FromArgb(255, 70, 80, 100),
+                    Tag = s,
+                });
+                shown++;
+            }
+            _wheel.Open();
+        }
+
+        private static long GameMinute() => (long)(World.CurrentDate - new DateTime(2000, 1, 1)).TotalMinutes;
+
+        private static string Fit(string s, int max) => s.Length <= max ? s : s.Substring(0, max - 2) + "..";
+
+        private void OpenActions()
+        {
+            _actions.Items.Clear();
+            _actions.Title = Fit(Inventory.DisplayName(_picked), 22).ToUpperInvariant();
+            _actions.Footer = "Chuot / mui ten: chon   -   Enter / chuot trai: lam   -   Backspace / chuot phai: thoi";
+            _actions.Items.Add(new RadialItem { Title = "Vut xuong", Sub = "Dat mon nay xuong dat truoc mat (nhat lai duoc trong vai phut).", Icon = "v", Tag = "drop", Color = Color.FromArgb(255, 150, 60, 50) });
+            _actions.Items.Add(new RadialItem { Title = "Xem", Sub = "Xem chi tiet mon do.", Icon = "?", Tag = "info", Color = Color.FromArgb(255, 50, 90, 150) });
+            _actions.Items.Add(new RadialItem { Title = "Thoi", Sub = "", Icon = "x", Tag = "cancel" });
+            _actions.Open();
+        }
+
+        private void DoAction(RadialItem it)
+        {
+            ItemStack s = _picked;
+            _picked = null;
+            if (s == null) return;
+            Container c = PlayerBag();
+            switch (it.Tag as string)
+            {
+                case "drop":
+                    if (!Inventory.RemoveStack(c, s)) return;
+                    Ped p = ModUtil.PlayerPed;
+                    if (ModUtil.RequestAnimDict("pickup_object", 300)) p.Task.PlayAnimation("pickup_object", "putdown_low", 8f, 1000, AnimationFlags.None);
+                    WorldItems.Place(s, p.Position + p.ForwardVector * 0.8f);
+                    Notification.Show($"Da vut {Inventory.DisplayName(s)} xuong dat.");
+                    break;
+                case "info":
+                    int value = Inventory.ValueOf(s);
+                    Notification.Show($"~b~{Inventory.DisplayName(s)}~s~~n~{Inventory.StackWeight(s):0.##} kg" + (value > 0 ? $", gia tri khoang ${value:N0}" : "") +
+                                      (s.Quantity > 1 ? $", so luong {s.Quantity}" : ""));
+                    break;
+            }
         }
 
         // ------------------------------------------------------------------ túi hiện trên người

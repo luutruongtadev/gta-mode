@@ -59,7 +59,8 @@ namespace RealisticWanted
         /// <summary>Đang đeo mặt nạ (component 1 khác 0) thì nhân chứng không tả được mặt.</summary>
         public static bool IsMasked(Ped ped)
         {
-            return Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, ped, 1) > 0;
+            // QuickMask đặt cờ khi đeo mặt nạ dạng vật thể (nhân vật cốt truyện không có mặt nạ trong bộ quần áo)
+            return (ped == Game.Player.Character && GtaMods.Shared.ModBus.HasFlag("MaskWorn")) || Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, ped, 1) > 0;
         }
 
         public bool SameOutfit(Appearance other)

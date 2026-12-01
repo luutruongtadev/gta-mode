@@ -15,6 +15,7 @@ namespace GtaMods.Core
         public ItemCategory Category;
         public float Weight;        // kg mỗi đơn vị
         public bool Stackable;
+        public string Model;        // vật thể hiện ra khi nằm dưới đất (null = túi giấy)
     }
 
     /// <summary>Một chồng vật phẩm. Vật phẩm không xếp chồng (vũ khí) có Quantity = 1 và dữ liệu riêng (độ bền...).</summary>

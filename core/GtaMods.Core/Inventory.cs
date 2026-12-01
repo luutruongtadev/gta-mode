@@ -176,7 +176,16 @@ namespace GtaMods.Core
             return removed;
         }
 
-        public static bool RemoveStack(Container c, ItemStack s)
+        /// <summary>Thêm nguyên một chồng (giữ dữ liệu riêng: tên, giá trị, "nóng"...). Xếp chồng thì gộp số lượng.</summary>
+        public static void AddStack(Container c, ItemStack s)
+        {
+            ItemDef def = Def(s.Id);
+            ItemStack same = def != null && def.Stackable ? c.Find(s.Id) : null;
+            if (same != null) same.Quantity += s.Quantity; else c.Items.Add(s);
+            Changed(c);
+        }
+
+                public static bool RemoveStack(Container c, ItemStack s)
         {
             bool ok = c.Items.Remove(s);
             if (ok) Changed(c);

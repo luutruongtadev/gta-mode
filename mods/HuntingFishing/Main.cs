@@ -126,7 +126,7 @@ namespace HuntingFishing
             if (ModUtil.PlayerPed.IsDead || ModUtil.ShouldPause()) return;
             if (e.KeyCode == _fishKey) _fishing.OnKey();
             else if (e.KeyCode == _callKey && !_fishing.Active) _hunting.UseCall();
-            else if (e.KeyCode == _bagKey) ToggleBag();
+            else if (e.KeyCode == _bagKey && !ModBus.HasFlag("Backpack")) ToggleBag(); // có Backpack: phím I mở vòng túi đồ của Backpack
         }
 
         // ------------------------------------------------------------------ túi đồ & cửa hàng

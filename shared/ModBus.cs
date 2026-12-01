@@ -233,7 +233,19 @@ namespace GtaMods.Shared
         // ---------------------------------------------------------------- cờ "mod X đang chạy"
 
         /// <summary>Đánh dấu một mod đang chạy, để mod khác điều chỉnh hành vi (tránh xử lý trùng).</summary>
-        public static void SetFlag(string modName, bool on) => AppDomain.CurrentDomain.SetData("GtaMods.Flag." + modName, on ? (object)true : null);
+        /// <summary>Hành động có tên do một mod đăng ký, mod khác gọi được (vd. "Backpack.Toggle" đeo / tháo túi).</summary>
+        public static void RegisterAction(string name, Action action) => AppDomain.CurrentDomain.SetData("GtaMods.Action." + name, action);
+
+        public static bool HasAction(string name) => AppDomain.CurrentDomain.GetData("GtaMods.Action." + name) is Action;
+
+        public static bool InvokeAction(string name)
+        {
+            if (!(AppDomain.CurrentDomain.GetData("GtaMods.Action." + name) is Action a)) return false;
+            a();
+            return true;
+        }
+
+                public static void SetFlag(string modName, bool on) => AppDomain.CurrentDomain.SetData("GtaMods.Flag." + modName, on ? (object)true : null);
 
         public static bool HasFlag(string modName) => AppDomain.CurrentDomain.GetData("GtaMods.Flag." + modName) is bool b && b;
 
