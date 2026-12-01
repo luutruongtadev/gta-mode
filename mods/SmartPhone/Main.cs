@@ -71,6 +71,8 @@ namespace SmartPhone
             _maxCrew = Math.Min(Settings.GetValue("Crew", "MaxMembers", 2), GtaMods.Shared.Perf.MaxCrew);
 
             InitPhone();
+            // Mod khác (MXH...) đóng điện thoại trước khi mở màn hình riêng của mình
+            GtaMods.Shared.ModBus.RegisterAction("Phone.Close", () => { if (_open) ClosePhone(); });
 
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, 40f), 0.45f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };

@@ -15,6 +15,10 @@ namespace Social
         public long Views, Likes;
         public int AgeMinutes;        // tuổi bài (phút trong game)
         public bool AboutPlayer;      // clip có bạn lộ mặt
+        public float X, Y, Z;         // nơi quay clip (0 = không có) - xem reels thì máy quay bay tới đây
+        public int Filmers;           // số người quay (càng nhiều góc quay càng lan nhanh)
+
+        public bool HasPlace => X != 0f || Y != 0f;
     }
 
     /// <summary>Luật mạng xã hội - code thuần (không gọi hàm GTA), có test tự động.</summary>
@@ -30,7 +34,7 @@ namespace Social
                 double fresh = p.AgeMinutes < 720 ? Math.Exp(-p.AgeMinutes / 240.0) : 0.02;
                 double rate = p.Kind == PostKind.Mine
                     ? (5 + followers * 0.004) * fresh
-                    : p.Kind == PostKind.Viral ? 40 * p.Intensity * p.Intensity * fresh
+                    : p.Kind == PostKind.Viral ? 40 * p.Intensity * p.Intensity * fresh * ClipRules.FilmerBoost(p.Filmers)
                     : 3 * fresh;
                 long add = (long)(rate * (0.6 + rng.NextDouble() * 0.8));
                 p.Views += add;
@@ -72,7 +76,9 @@ namespace Social
                 if (sb.Length > 0) sb.Append('^');
                 sb.Append(E(p.Author)).Append('~').Append(E(p.Text)).Append('~').Append((int)p.Kind).Append('~').Append(p.Intensity)
                   .Append('~').Append(p.Views.ToString(CultureInfo.InvariantCulture)).Append('~').Append(p.Likes.ToString(CultureInfo.InvariantCulture))
-                  .Append('~').Append(p.AgeMinutes).Append('~').Append(p.AboutPlayer ? "1" : "0");
+                  .Append('~').Append(p.AgeMinutes).Append('~').Append(p.AboutPlayer ? "1" : "0")
+                  .Append('~').Append(p.X.ToString("0.#", CultureInfo.InvariantCulture)).Append('~').Append(p.Y.ToString("0.#", CultureInfo.InvariantCulture))
+                  .Append('~').Append(p.Z.ToString("0.#", CultureInfo.InvariantCulture)).Append('~').Append(p.Filmers);
             }
             return sb.ToString();
         }
@@ -90,8 +96,16 @@ namespace Social
                 int.TryParse(f[2], out int kind);
                 int.TryParse(f[3], out int intensity);
                 int.TryParse(f[6], out int age);
-                list.Add(new Post { Author = U(f[0]), Text = U(f[1]), Kind = (PostKind)Math.Max(0, Math.Min(2, kind)), Intensity = Math.Max(1, Math.Min(5, intensity)),
-                                    Views = Math.Max(0, views), Likes = Math.Max(0, likes), AgeMinutes = Math.Max(0, age), AboutPlayer = f[7] == "1" });
+                var post = new Post { Author = U(f[0]), Text = U(f[1]), Kind = (PostKind)Math.Max(0, Math.Min(2, kind)), Intensity = Math.Max(1, Math.Min(5, intensity)),
+                                      Views = Math.Max(0, views), Likes = Math.Max(0, likes), AgeMinutes = Math.Max(0, age), AboutPlayer = f[7] == "1" };
+                if (f.Length >= 12) // bản cũ không có vị trí / số người quay
+                {
+                    float.TryParse(f[8], NumberStyles.Float, CultureInfo.InvariantCulture, out post.X);
+                    float.TryParse(f[9], NumberStyles.Float, CultureInfo.InvariantCulture, out post.Y);
+                    float.TryParse(f[10], NumberStyles.Float, CultureInfo.InvariantCulture, out post.Z);
+                    int.TryParse(f[11], out post.Filmers);
+                }
+                list.Add(post);
             }
             return list;
         }

@@ -19,6 +19,7 @@
     <Compile Include="..\..\mods\Pets\PetSim.cs" Link="Linked\PetSim.cs" />
     <Compile Include="..\..\mods\XeOm\Rules.cs" Link="Linked\XeOmRules.cs" />
     <Compile Include="..\..\mods\Social\SocialSim.cs" Link="Linked\SocialSim.cs" />
+    <Compile Include="..\..\mods\Social\SocialRules.cs" Link="Linked\SocialRules.cs" />
     <Compile Include="..\..\mods\Jobs\JobRules.cs" Link="Linked\JobRules.cs" />
     <Compile Include="..\..\mods\RealisticWanted\Profile.cs" Link="Linked\WantedProfile.cs" />
     <Compile Include="..\..\mods\Backpack\BagRules.cs" Link="Linked\BagRules.cs" />

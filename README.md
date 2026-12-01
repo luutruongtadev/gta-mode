@@ -113,7 +113,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM |
 | SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini` | F2 mở điện thoại · mũi tên · Enter · Backspace |
-| Social | `Social.dll`, `GtaMods.Core.dll` | app MXH trong điện thoại |
+| Social | `Social.dll`, `Social.ini`, `GtaMods.Core.dll` | app MXH trong điện thoại · Home quay clip / kết thúc live |
 | Jobs | `Jobs.dll`, `Jobs.ini`, `GtaMods.Core.dll` | app Phi vu (hoặc End) · giữ E lấy tiền |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
@@ -522,6 +522,26 @@ Bấm **F2** để mở một **chiếc điện thoại thật** ở góc phải
 - **Tự đăng bài**: check-in, selfie, khoe xe, khoe chiến lợi phẩm (cá, da thú). Mỗi giờ trong game đăng được 1 bài, lượt thích tăng dần theo thời gian và mang lại **người theo dõi**.
 - **Tài trợ**: từ **1.000 người theo dõi** có tiền tài trợ mỗi ngày ($1 cho mỗi 20 người). Tiền vào ngân hàng nếu cài Economy.
 - **Bảng tin**: có thêm bài của NPC về kẹt xe, thời tiết, khu phố, cảnh sát rượt đuổi…
+
+### Kiểu GTA 6: mọi thứ diễn ra trong thế giới game
+
+- **Người đi đường quay bạn thật**: vụ ồn ào gần bạn (cướp, truy đuổi, tai nạn, bay xe, phóng trên 200 km/h giữa phố đông) → tối đa 3 NPC đứng lại **giơ điện thoại quay về phía bạn**, có **chấm đỏ + chữ REC** trên đầu (Focus thấy "DANG QUAY CLIP"). Khoảng 12–16 giây sau họ đăng lên MXH; **nhiều góc quay** thì clip lan nhanh hơn (tối đa ×2).
+  - **Chĩa súng** vào người đang quay → họ xóa clip và bỏ chạy. Dọa hết thì không có clip.
+- **Tự quay clip dọc** (phím **Home** hoặc app MXH → "Quay clip doc"): nhân vật cầm điện thoại, màn hình thành **khung dọc 9:16** có REC, đồng hồ, thanh 60 giây, **độ hot**.
+  - Các pha được cộng điểm, có chữ "+ ..." bật lên: phóng nhanh, **bay xe** (tính theo số giây bay), cảnh sát đuổi, bắn nhau, đâm xe, siêu xe, giờ vàng / hoàng hôn, **view đẹp** (bảng Vinewood, cầu tàu Del Perro, bãi biển Vespucci, đỉnh Chiliad, đài thiên văn, Maze Bank, sân bay, đập Land Act, cảng).
+  - Dừng quay: clip được đăng kèm **caption + hashtag tự sinh**, độ hot 1–5. Clip dưới 5 giây bị bỏ; clip dài mà lê thê thì bị chấm thấp hơn.
+  - **Clip có cảnh sát đuổi mà lộ mặt = tự tố mình**: tai tiếng tăng.
+- **Phát trực tiếp (LIVE)**: góc phải có huy hiệu LIVE, số người xem, tiền donate, thanh "hype". Góc trái là **khung chat chạy liên tục**, phản ứng theo việc bạn làm ("canh sat kia!!!", "BAYYYY", "chan qua"…).
+  - Người xem donate ($5–500, chữ vàng trong chat). Đứng yên lâu thì hype nguội và người xem bỏ đi.
+  - Kết thúc live: nhận **tiền donate** (tiền mặt) và **người theo dõi mới** theo số người xem cao nhất.
+- **Xem reels toàn màn hình** (app MXH → "Xem reels", hoặc chọn một bài trong bảng tin): khung dọc, viền đen.
+  - Bài có vị trí thì **máy quay bay tới đúng chỗ đã quay clip** trong thành phố và xoay chậm quanh hiện trường.
+  - Có tên tài khoản, caption, lượt thích / xem, bình luận; clip có mặt bạn được gắn **"CO MAT BAN"**.
+  - Phím: Lên / Xuống (hoặc lăn chuột) để lướt, Enter để thích, Backspace để thoát. Không xem được khi đang bị truy nã, đang lái xe hay đánh nhau.
+- **Fan ngoài đời**: từ 2.000 người theo dõi, thỉnh thoảng có người đi tới chào và xin chụp ảnh (**E**) → có tiếng chụp và đèn flash, fan đăng ảnh "gap idol", bạn thêm người theo dõi.
+- **Bị nhận ra**: tai tiếng từ 50 mà không đeo mặt nạ → người lạ đứng xa rút điện thoại **gọi cảnh sát** (10 giây, Focus thấy "DANG GOI 911"). Chĩa súng dọa thì họ bỏ chạy; để yên thì cảnh sát biết bạn đang ở đâu (1 sao).
+- `Social.ini`: phím quay (Home), bật / tắt NPC quay clip, số người quay tối đa, fan, clip pha bay xe, máy quay reels.
+- **Chưa test trong game**: tên động tác cầm điện thoại / ăn mừng, tên âm thanh và tọa độ các view đẹp là ước lượng. Nếu thiếu động tác thì nhân vật chỉ cầm điện thoại, phần còn lại vẫn chạy.
 
 ## Mod: Jobs (phi vụ ngẫu nhiên) – app Phi vu
 

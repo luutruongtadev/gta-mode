@@ -68,6 +68,7 @@ namespace ModManager
             ("Bo mod (menu nay)", "F8"),
             ("Tap trung", "Giu X - ngam ke dich de danh dau - ban de ban lien tiep"),
             ("Dien thoai", "F2 mo - mui ten - Enter - Backspace"),
+            ("Mang xa hoi", "Home quay clip doc / ket thuc live - app MXH: live, reels"),
             ("Doanh nghiep", "F9 trung tam dieu khien - E tai co so"),
             ("Trainer", "F3"),
             ("Truy na", "H giu de dau hang"),
