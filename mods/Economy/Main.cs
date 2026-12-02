@@ -33,7 +33,7 @@ namespace Economy
 
         private readonly int _withdrawFee, _livingCost, _keepCashFirstRun, _deathDropPercent, _muggerThreshold;
         private readonly float _interestPercent;
-        private readonly bool _showBankHud;
+        private readonly bool _showBankHud, _hideCashHud;
 
         private string _character;
         private int _bank;
@@ -59,11 +59,13 @@ namespace Economy
             _deathDropPercent = Settings.GetValue("Wallet", "DeathDropPercent", 50);
             _muggerThreshold = Settings.GetValue("Wallet", "MuggerCashThreshold", 5000);
             _showBankHud = Settings.GetValue("General", "ShowBankHud", true);
+            _hideCashHud = Settings.GetValue("General", "HideCashHud", true);
 
             _dataPath = Path.Combine(BaseDirectory, "Economy.data.ini");
             _data = ScriptSettings.Load(_dataPath);
 
-            _hud = new TextElement("", new PointF(GTA.UI.Screen.Width - 18f, 82f), 0.42f, Color.FromArgb(220, 120, 200, 120),
+            // Một dòng duy nhất góc phải: số dư tài khoản BuckUp (màu xanh của app)
+            _hud = new TextElement("", new PointF(GTA.UI.Screen.Width - 18f, 40f), 0.5f, Color.FromArgb(240, 29, 185, 84),
                 GTA.UI.Font.Pricedown, Alignment.Right) { Outline = true };
 
             BuildAtmMenu();
@@ -320,9 +322,16 @@ namespace Economy
                 if (!ModUtil.ShouldPause() && Perf.AmbientAllowed) HandleMuggers(player);
             }
 
+            if (_hideCashHud)
+            {
+                // Ẩn tiền mặt của HUD gốc (và số +/- khi tiền đổi): chỉ còn dòng BuckUp. Tiền mặt xem trong app BuckUp.
+                Hud.HideComponentThisFrame(HudComponent.Cash);
+                Hud.HideComponentThisFrame(HudComponent.MpCash);
+                Hud.HideComponentThisFrame(HudComponent.CashChange);
+            }
             if (_showBankHud && !Function.Call<bool>(Hash.IS_HUD_HIDDEN))
             {
-                if (_bank != _hudBank) { _hudBank = _bank; _hud.Caption = $"NH ${_bank:N0}"; } // chỉ dựng chuỗi khi số dư đổi
+                if (_bank != _hudBank) { _hudBank = _bank; _hud.Caption = $"BuckUp ${_bank:N0}"; } // chỉ dựng chuỗi khi số dư đổi
                 _hud.Draw();
             }
         }

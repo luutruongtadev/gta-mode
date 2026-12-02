@@ -498,7 +498,7 @@ Tắt từng phần trong `Focus.ini`: đánh dấu mục tiêu, dấu màu, hi�
   - Các cây ATM trong khoảng 150m quanh bạn tự hiện biểu tượng **$ xanh** trên bản đồ thu nhỏ.
   - App **BuckUp** (F2 → "Tien mat & ATM") có mục **"Tim ATM gan nhat"**: dò trong 500m và chỉ đường tới cây gần nhất.
   - Rút tiền **qua app** cũng được, không cần tới ATM: mất 2% phí, tối thiểu $10. Tắt được trong `Economy.ini`.
-- Số tiền hiện ở góc màn hình là **tiền mặt**. Phần còn lại nằm trong **ngân hàng**, hiện ngay bên dưới dạng `NH $...`.
+- Góc phải màn hình chỉ còn **một dòng `BuckUp $...`**: số dư tài khoản BuckUp (ngân hàng). Số tiền mặt của HUD gốc bị ẩn (`[General] HideCashHud=false` để hiện lại); tiền mặt xem trong app BuckUp.
 - Lần đầu cài mod, tiền vượt quá $500 sẽ được chuyển vào ngân hàng. Mua đồ chỉ trừ tiền mặt, nên bạn phải **ra ATM** (bấm E) để rút tiền. Mỗi lần rút mất $5.
 - Chết thì **rơi 50% tiền mặt** tại chỗ. Bạn có 5 phút để quay lại nhặt.
 - Mỗi ngày trong game: trừ **chi phí sinh hoạt** và cộng **lãi tiết kiệm** (chỉ tiền trong mục Tiết kiệm của BuckUp mới có lãi).
