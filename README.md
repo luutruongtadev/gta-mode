@@ -120,7 +120,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | LivelyNPC | `LivelyNPC.dll`, `LivelyNPC.ini` | Y (nói chuyện) |
 | WildAnimals | `WildAnimals.dll`, `WildAnimals.ini` | — |
 | CarryInteract | `CarryInteract.dll`, `CarryInteract.ini` | J vác · K cướp · L bắt quỳ · Ctrl ngồi thụp |
-| Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM · B khi cầm iFruit: mở BuckUp |
+| Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM · B khi cầm iFruit: mở BuckUp · ô app iFruit (cần iFruit Jailbreak) |
 | SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini` | F2 mở điện thoại · mũi tên · Enter · Backspace |
 | Social | `Social.dll`, `Social.ini`, `GtaMods.Core.dll` | app MXH trong điện thoại · Home quay clip / kết thúc live |
@@ -509,7 +509,13 @@ Tắt từng phần trong `Focus.ini`: đánh dấu mục tiêu, dấu màu, hi�
   - **Lịch sử**: 30 giao dịch gần nhất (nạp / rút ATM, rút qua app, thanh toán của mod khác, tiền nhận, chuyển khoản, lãi, sinh hoạt phí).
   - **Gửi tiền / Nhận tiền** giữa Michael, Franklin và Trevor (chuyển thật giữa các tài khoản). Phí chuyển chỉnh ở `[BuckUp] TransferFeePercent` (mặc định 0).
   - Tiền do mod khác chuyển vào (kinh doanh, giao đồ ăn, tài trợ MXH...) được ghi lịch sử và báo bằng tin nhắn điện thoại (`NotifyIncoming`).
-  - **Từ điện thoại iFruit của game**: đang cầm iFruit thì bấm **B** (`[BuckUp] IFruitKey`). iFruit được cất đi và BuckUp mở ra: có mod SmartPhone thì vào thẳng app BuckUp trong điện thoại F2, không có thì hiện menu BuckUp. Mod không thêm được ô app lên màn hình chính iFruit (lưới app do script game điều khiển).
+  - **Từ điện thoại iFruit của game**: đang cầm iFruit thì bấm **B** (`[BuckUp] IFruitKey`). iFruit được cất đi và BuckUp mở ra: có mod SmartPhone thì vào thẳng app BuckUp trong điện thoại F2, không có thì hiện menu BuckUp.
+  - **Ô app BuckUp trên màn hình chính iFruit** (tùy chọn, `[BuckUp] IFruitHomeApp=true`): cần cài thêm thư viện **iFruit Jailbreak** (tác giả sruckstar, tải từ GitHub `sruckstar/iFruitJailbreak` hoặc GTA5-Mods, chép thư mục `scripts` của họ vào GTA V). Economy gọi thư viện lúc chạy, không cần build kèm; không cài thì tự bỏ qua và dùng phím B như trên.
+    - Bấm ô BuckUp: mở danh sách vẽ bằng giao diện của chính điện thoại. Lên / xuống để chọn, chọn để làm, Back để về trang chính BuckUp, Back lần nữa để thoát app.
+    - Mỗi dòng chỉ có một chuỗi: dòng số dư ghi dạng "Tiet kiem: $500" và không chọn được; tiêu đề nhóm hiện dạng "[ Chuc nang ]".
+    - Icon của ô: `IFruitAppIcon` (tên trong `PhoneIcon` của thư viện, mặc định `Save`).
+    - Chỉ chạy với bản game thư viện hỗ trợ ô app (hiện là **GTA V Legacy 1.73 / b3889**). Bản khác: ghi chú vào `GtaMods.log` và dùng phím B.
+    - Thư viện tự ghi biến trong bộ nhớ của script điện thoại (không sửa file game) và tự tải file vị trí biến `ifruit_globals` vào `scripts\` lần đầu. Đây là việc của thư viện, không phải của bộ mod.
   - Cài LeonidaHud thì giao dịch hiện thành thông báo kiểu GTA 6 (xem mục LeonidaHud).
   - Không có "khóa tiền nóng" kiểu GTA 6.
 - Mang trên $5000 tiền mặt đi khu nguy hiểm ban đêm thì dễ bị **trấn lột**.

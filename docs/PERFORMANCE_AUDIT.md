@@ -62,7 +62,7 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | HuntingFishing | LOW | Tìm xác thú | 250ms qua SharedScan, cache hash model; tối thiểu khi câu cá | Minigame câu cá vẽ UI mỗi frame (chỉ khi đang kéo cá) |
 | StoreRobbery | LOW | Xác định thu ngân khi ngắm | Chỉ chạy khi ở trong 40m quanh cửa hàng (kiểm tra 500ms); bỏ LINQ | — |
 | CarryInteract | LOW | Animation khi vác | Kiểm tra animation 300ms | Ngắm súng vào NPC kiểm tra mỗi frame (cần phản hồi tức thì) |
-| Economy | LOW | App BuckUp (chỉ chạy khi mở điện thoại; mỗi frame 1 native kiểm tra iFruit đang cầm); tìm ATM; gắn biểu tượng ATM (quét props 150m mỗi 5s, tối đa 30 blip) | 250ms, mảng model tạo một lần; trấn lột cần ngân sách + `AmbientAllowed`; HUD chỉ dựng chuỗi khi số dư đổi | Ghi file dữ liệu khi giao dịch (hiếm, nhỏ) |
+| Economy | LOW | App BuckUp (chỉ chạy khi mở điện thoại; mỗi frame 1 native kiểm tra iFruit đang cầm; có iFruit Jailbreak thì mỗi frame gọi `appHome.Update()` của thư viện qua delegate dựng sẵn, không cấp phát; vẽ lại dòng app chỉ khi mở / chọn); tìm ATM; gắn biểu tượng ATM (quét props 150m mỗi 5s, tối đa 30 blip) | 250ms, mảng model tạo một lần; trấn lột cần ngân sách + `AmbientAllowed`; HUD chỉ dựng chuỗi khi số dư đổi | Ghi file dữ liệu khi giao dịch (hiếm, nhỏ) |
 | SmartPhone | LOW | Taxi / đồng bọn | Đồng đội ≤ `MaxCrew` (Balanced 2); spawn do người chơi gọi được tính vào ngân sách | — |
 | VehicleTheft | LOW | Quyết định khóa xe gần | 250ms qua SharedScan; cache xe gần nhất | — |
 | QuickMask | LOW | Cảnh sát để ý mặt nạ | 500ms | — |

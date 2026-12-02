@@ -345,7 +345,7 @@ namespace GtaMods.Shared
             };
         }
 
-        private static void Log(string module, string message)
+        internal static void Log(string module, string message)
         {
             try
             {

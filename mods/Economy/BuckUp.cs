@@ -33,6 +33,12 @@ namespace Economy
         private bool _ifruitHint, _ifruitUp;
         private NativeMenu _buckMenu; // dự phòng khi không cài SmartPhone
 
+        // Ô app BuckUp trên màn hình chính iFruit (cần thư viện iFruit Jailbreak, không có thì bỏ qua)
+        private IFruitBridge _ifruitApp;
+        private readonly List<Action> _ifruitActions = new List<Action>();
+        private readonly List<string> _ifruitTexts = new List<string>();
+        private readonly List<bool> _ifruitEnabled = new List<bool>();
+
         // Giao dịch mới nhất cho LeonidaHud vẽ thông báo kiểu GTA 6
         private int _txSeq, _txAmount;
         private string _txLabel = "";
@@ -46,6 +52,9 @@ namespace Economy
             ModBus.RegisterPhoneApp("bank", "BuckUp", unchecked((int)0xFF1DB954), BankAppItems);
             ModBus.RegisterFunc("BuckUp.TxSeq", () => _txSeq);
             ModBus.RegisterFunc("BuckUp.Tx", () => _txAmount + "|" + _txLabel);
+            if (Settings.GetValue("BuckUp", "IFruitHomeApp", true))
+                _ifruitApp = new IFruitBridge("BuckUp", Settings.GetValue("BuckUp", "IFruitAppIcon", "Save"),
+                    IFruitAppOpened, IFruitAppSelect, IFruitAppBack);
             _buckMenu = new NativeMenu("BuckUp", "Vi dien tu");
             _buckMenu.BannerText.Color = System.Drawing.Color.White;
             _pool.Add(_buckMenu);
@@ -53,6 +62,7 @@ namespace Economy
 
         private void ShutdownBuckUp()
         {
+            _ifruitApp?.Shutdown();
             ModBus.UnregisterPhoneApp("bank");
             ModBus.UnregisterFunc("BuckUp.TxSeq");
             ModBus.UnregisterFunc("BuckUp.Tx");
@@ -69,12 +79,58 @@ namespace Economy
         private void TickIFruit()
         {
             _ifruitUp = Function.Call<bool>(Hash.CAN_PHONE_BE_SEEN_ON_SCREEN);
-            if (_ifruitUp && _ifruitHint && !_buckMenu.Visible) ModUtil.HelpText($"Bam {_ifruitKey}: mo app ~g~BuckUp");
+            // Đã có ô app trên màn hình chính thì không cần dòng nhắc phím B
+            if (_ifruitUp && _ifruitHint && !_buckMenu.Visible && (_ifruitApp == null || !_ifruitApp.Active))
+                ModUtil.HelpText($"Bam {_ifruitKey}: mo app ~g~BuckUp");
+        }
+
+        /// <summary>Chạy mỗi frame, kể cả khi đang là nhân vật khác (thư viện cần Update liên tục để điện thoại không bị kẹt).</summary>
+        private void TickIFruitApp() => _ifruitApp?.Tick(Game.GameTime);
+
+        private void IFruitAppOpened()
+        {
+            _page = "home";
+            RebuildIFruitApp(false);
+        }
+
+        private void IFruitAppSelect(int row)
+        {
+            if (row < 0 || row >= _ifruitActions.Count || _ifruitActions[row] == null) return;
+            int countBefore = _ifruitActions.Count;
+            string pageBefore = _page;
+            _ifruitActions[row]();
+            // Cùng trang, cùng số dòng: giữ dòng đang chọn (vd. bấm chuyển tiền nhiều lần)
+            RebuildIFruitApp(_page == pageBefore && _ifruitActions.Count == countBefore, row);
+        }
+
+        private void IFruitAppBack()
+        {
+            if (_page != "home") { _page = "home"; RebuildIFruitApp(false); }
+            else _ifruitApp.Close();
+        }
+
+        private void RebuildIFruitApp(bool keep, int keepRow = 0)
+        {
+            _ifruitActions.Clear();
+            _ifruitTexts.Clear();
+            _ifruitEnabled.Clear();
+            int first = -1;
+            foreach (var it in BankAppItems())
+            {
+                bool action = it.Item3 != null;
+                if (action && first < 0) first = _ifruitTexts.Count;
+                _ifruitActions.Add(it.Item3);
+                _ifruitTexts.Add(BuckRules.PhoneRow(it.Item1, it.Item2, action));
+                _ifruitEnabled.Add(action);
+            }
+            string header = _character != null && CharacterKey() != "Other" ? "BuckUp - " + _character : "BuckUp";
+            _ifruitApp.SetRows(_ifruitTexts, _ifruitEnabled, keep ? keepRow : Math.Max(0, first), header);
         }
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode != _ifruitKey || !_ifruitUp || CharacterKey() == "Other") return;
+            if (_ifruitApp != null && _ifruitApp.IsOpen) return; // đang ở trong ô app BuckUp của iFruit
             if (!Function.Call<bool>(Hash.CAN_PHONE_BE_SEEN_ON_SCREEN)) return;
             Function.Call(Hash.DESTROY_MOBILE_PHONE); // cất iFruit
             _ifruitUp = false;

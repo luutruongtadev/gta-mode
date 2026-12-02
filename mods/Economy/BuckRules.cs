@@ -91,5 +91,42 @@ namespace Economy
             if (amount <= 0 || balance <= fee) return 0;
             return Math.Min(amount, balance - fee);
         }
+
+        /// <summary>Bỏ mã màu "~g~", "~s~"... (màn hình điện thoại iFruit hiện chữ thô).</summary>
+        public static string StripColors(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            var sb = new StringBuilder(s.Length);
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] == '~')
+                {
+                    int end = s.IndexOf('~', i + 1);
+                    if (end > i && end - i <= 4) { i = end; continue; }
+                    continue;
+                }
+                sb.Append(s[i]);
+            }
+            return sb.ToString().Trim();
+        }
+
+        public const int PhoneRowMax = 40;
+
+        /// <summary>
+        /// Một dòng của app BuckUp trên iFruit (mỗi dòng chỉ có 1 chuỗi):
+        /// tiêu đề "--- X" thành "[ X ]"; dòng thông tin (không bấm được) ghép "Tieu de: chi tiet"; dòng bấm được chỉ giữ tiêu đề.
+        /// </summary>
+        public static string PhoneRow(string title, string sub, bool action)
+        {
+            string t = StripColors(title);
+            string text;
+            if (t.StartsWith("---")) text = "[ " + t.Trim('-', ' ') + " ]";
+            else
+            {
+                string d = StripColors(sub);
+                text = !action && d.Length > 0 ? t + ": " + d : t;
+            }
+            return text.Length > PhoneRowMax ? text.Substring(0, PhoneRowMax - 2) + ".." : text;
+        }
     }
 }

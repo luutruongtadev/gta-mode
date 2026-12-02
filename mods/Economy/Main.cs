@@ -293,6 +293,7 @@ namespace Economy
 
         private void OnTick(object sender, EventArgs e)
         {
+            TickIFruitApp(); // ô app iFruit: phải chạy mỗi frame, trước mọi lệnh return
             Ped player = ModUtil.PlayerPed;
             // Chỉ quản lý tiền cho 3 nhân vật chính (bỏ qua Director Mode, biến thành thú...)
             if (CharacterKey() == "Other") return;

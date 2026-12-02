@@ -27,5 +27,11 @@ internal static class BuckUpTests
         check(BuckRules.Signed(1500) == "+$1,500" && BuckRules.Signed(-20) == "-$20", "so tien co dau");
         check(BuckRules.ClampTransfer(500, 1000, 10) == 500 && BuckRules.ClampTransfer(5000, 1000, 10) == 990 && BuckRules.ClampTransfer(100, 5, 10) == 0,
               "chuyen tien: khong vuot so du");
+        check(BuckRules.StripColors("~g~+$1,500~s~  Luong") == "+$1,500  Luong" && BuckRules.StripColors("") == "", "iFruit: bo ma mau");
+        check(BuckRules.PhoneRow("--- Chuc nang", null, false) == "[ Chuc nang ]"
+              && BuckRules.PhoneRow("Tiet kiem", "$500", false) == "Tiet kiem: $500"
+              && BuckRules.PhoneRow("Gui tien", "Chuyen cho ...", true) == "Gui tien"
+              && BuckRules.PhoneRow(new string('a', 60), "", true).Length == BuckRules.PhoneRowMax,
+              "iFruit: dong app gon, tieu de, cat chu dai");
     }
 }
