@@ -152,7 +152,7 @@ namespace LeonidaHud
             bool driving = veh != null && veh.Exists() && veh.Driver == me;
             if (_modVehicle && veh != null && veh.Exists()) stack = DrawVehicle(veh, stack);
             if (_modNav && driving) stack = DrawNavigation(me, stack);
-            if (driving) DrawDriveInfo(me);
+            if (_modVehicle && driving) DrawDriveInfo(me); // tên đường + khoảng cách: thuộc phần Vehicle
             if (_modPrompt && veh == null) DrawEnterPrompt(me);
             if (_modFuel) DrawStationMenu(me);
         }
