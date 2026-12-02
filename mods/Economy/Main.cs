@@ -106,7 +106,7 @@ namespace Economy
                 _bank = toBank;
                 _data.SetValue(_character, "Initialized", true);
                 Save();
-                Notification.Show($"~g~Tai khoan ngan hang da mo.~s~~n~${toBank:N0} da gui vao ngan hang. Dung ATM de rut tien mat.");
+                Notification.Show($"~g~Tai khoan BuckUp da mo.~s~~n~${toBank:N0} da vao BuckUp. Dung ATM hoac app BuckUp de rut tien mat.");
             }
             else _bank = _data.GetValue(_character, "Bank", 0);
             LoadBuckUp();
@@ -124,10 +124,10 @@ namespace Economy
 
         private void BuildAtmMenu()
         {
-            _atmMenu = new NativeMenu("ATM", "Ngan hang Maze");
+            _atmMenu = new NativeMenu("ATM", "BuckUp");
             _pool.Add(_atmMenu);
 
-            _balanceItem = new NativeItem("So du", "So du tai khoan ngan hang");
+            _balanceItem = new NativeItem("So du", "So du tai khoan BuckUp");
             _atmMenu.Add(_balanceItem);
 
             var withdraw = new NativeListItem<string>("Rut tien", $"Phi rut: ${_withdrawFee}", Amounts.Select(a => $"${a:N0}").Concat(new[] { "Tat ca" }).ToArray());
@@ -203,7 +203,7 @@ namespace Economy
             Log(amount, "Nap tien mat ATM");
             Save();
             RefreshBalance();
-            Say($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
+            Say($"Da nap ~g~${amount:N0}~s~ vao BuckUp");
         }
 
         // ------------------------------------------------------------------ app Ngân hàng & tìm ATM
