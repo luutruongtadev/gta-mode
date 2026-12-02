@@ -178,6 +178,46 @@ namespace LeonidaMapTool
             return true;
         }
 
+        /// <summary>Đổi cỡ ảnh: thu nhỏ = trung bình vùng (có trọng số alpha), phóng to = nội suy song tuyến.</summary>
+        public static Image32 Resize(Image32 src, int w, int h)
+        {
+            var dst = new Image32(w, h);
+            float sx = src.Width / (float)w, sy = src.Height / (float)h;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int o = (y * w + x) * 4;
+                    if (sx > 1f || sy > 1f)
+                    {
+                        int x0 = (int)(x * sx), x1 = Math.Max(x0 + 1, Math.Min(src.Width, (int)Math.Ceiling((x + 1) * sx)));
+                        int y0 = (int)(y * sy), y1 = Math.Max(y0 + 1, Math.Min(src.Height, (int)Math.Ceiling((y + 1) * sy)));
+                        long r = 0, g = 0, b = 0, a = 0; int n = 0;
+                        for (int yy = y0; yy < y1; yy++)
+                            for (int xx = x0; xx < x1; xx++)
+                            {
+                                int k = (yy * src.Width + xx) * 4, al = src.Rgba[k + 3];
+                                r += src.Rgba[k] * al; g += src.Rgba[k + 1] * al; b += src.Rgba[k + 2] * al; a += al; n++;
+                            }
+                        if (a > 0) { dst.Rgba[o] = (byte)(r / a); dst.Rgba[o + 1] = (byte)(g / a); dst.Rgba[o + 2] = (byte)(b / a); }
+                        dst.Rgba[o + 3] = (byte)(a / n);
+                    }
+                    else
+                    {
+                        float fx = Math.Max(0f, (x + 0.5f) * sx - 0.5f), fy = Math.Max(0f, (y + 0.5f) * sy - 0.5f);
+                        int ix = Math.Min(src.Width - 1, (int)fx), iy = Math.Min(src.Height - 1, (int)fy);
+                        int jx = Math.Min(src.Width - 1, ix + 1), jy = Math.Min(src.Height - 1, iy + 1);
+                        float tx = fx - ix, ty = fy - iy;
+                        for (int c = 0; c < 4; c++)
+                        {
+                            float v = (src.Rgba[(iy * src.Width + ix) * 4 + c] * (1 - tx) + src.Rgba[(iy * src.Width + jx) * 4 + c] * tx) * (1 - ty)
+                                    + (src.Rgba[(jy * src.Width + ix) * 4 + c] * (1 - tx) + src.Rgba[(jy * src.Width + jx) * 4 + c] * tx) * ty;
+                            dst.Rgba[o + c] = (byte)(v + 0.5f);
+                        }
+                    }
+                }
+            return dst;
+        }
+
         /// <summary>Phân bố độ sáng (16 khoảng) - dùng để chọn ngưỡng LandMax / BuildingMax.</summary>
         public static int[] LumaHistogram(Image32 img, int buckets)
         {

@@ -70,6 +70,18 @@ LeonidaMapTool pastel C:\LeonidaWork\blip_goc C:\LeonidaWork\blip_moi --amount 0
 ```
 `--amount` từ 0 đến 1: càng lớn càng nhạt. Phần đen / trắng của icon (viền, ký hiệu) giữ nguyên.
 
+## 4. Điện thoại (iFruit): hình nền, icon app (đang làm)
+
+Giao diện điện thoại là Scaleform (`cellphone_ifruit.gfx`). Phần ảnh (hình nền, có thể cả icon) nằm trong các file `.ytd`
+liên quan tới `cellphone` trong `mods\update\update.rpf`. Tên chính xác **chưa kiểm chứng**: tìm bằng OpenIV (Search "cellphone").
+
+```
+LeonidaMapTool topng phone_goc phone_xem                                  (xem texture gốc dạng .png)
+LeonidaMapTool image hinh_nen_cua_ban.png phone_moi\ten.dds --like phone_goc\ten.dds
+```
+`image` đổi ảnh của bạn sang DDS cùng kích thước, định dạng nén và số mip với texture gốc. Chỉ dùng ảnh bạn có quyền dùng.
+Icon vẽ bằng vector bên trong file `.gfx` thì không đổi được bằng cách này.
+
 ## Lỗi "Failed zlib call" khi vào game
 
 Do `mods\update\update.rpf` bị hỏng hoặc chứa texture sai định dạng (thường là bản không nén của công cụ cũ).

@@ -31,6 +31,8 @@ namespace LeonidaMapTool
                     case "recolor": return RecolorCmd(Arg(args, 1), Arg(args, 2), Opt(args, "--ini", DefaultIni()), Has(args, "--preview"));
                     case "pastel": return PastelCmd(Arg(args, 1), Arg(args, 2), float.Parse(Opt(args, "--amount", "0.5"), CultureInfo.InvariantCulture), Has(args, "--preview"));
                     case "mask": return MaskCmd(Arg(args, 1), args);
+                    case "topng": return ToPngCmd(Arg(args, 1), Arg(args, 2));
+                    case "image": return ImageCmd(Arg(args, 1), Arg(args, 2), Opt(args, "--like", null));
                     default: return Help();
                 }
             }
@@ -48,6 +50,8 @@ namespace LeonidaMapTool
             Console.WriteLine("  LeonidaMapTool recolor <vao.dds | thu_muc_vao> <thu_muc_ra> [--ini LeonidaMap.ini] [--preview]");
             Console.WriteLine("  LeonidaMapTool pastel  <vao.dds | thu_muc_vao> <thu_muc_ra> [--amount 0.5] [--preview]");
             Console.WriteLine("  LeonidaMapTool mask    <ra.dds> [--like goc.dds | --size 256x256] [--shape rounded|circle] [--radius 0.12] [--preview]");
+            Console.WriteLine("  LeonidaMapTool topng   <vao.dds | thu_muc_vao> <thu_muc_ra>          (xem texture goc duoi dang .png)");
+            Console.WriteLine("  LeonidaMapTool image   <anh.png|.jpg> <ra.dds> --like goc.dds         (anh cua ban -> DDS cung co, dinh dang, mip voi goc)");
             Console.WriteLine("--preview: ghi them file .png de xem truoc.");
             Console.WriteLine("File ra cung dinh dang nen voi file goc (DXT1 / DXT5). --rgba: ghi khong nen (lon hon 4-8 lan, khong nen dung).");
             return 2;
@@ -193,6 +197,60 @@ namespace LeonidaMapTool
             Dds.Save(img, path);
             if (preview) SavePng(img, Path.ChangeExtension(path, ".png"));
             Console.WriteLine("  " + Path.GetFileName(path));
+        }
+
+        private static int ToPngCmd(string input, string output)
+        {
+            List<string> files = Inputs(input);
+            string dir = OutputDir(output, files);
+            foreach (string f in files)
+            {
+                Image32 img = Dds.Load(f);
+                SavePng(img, Path.Combine(dir, Path.GetFileNameWithoutExtension(f) + ".png"));
+                Console.WriteLine("  " + Path.GetFileName(f) + "  " + img.Width + "x" + img.Height + "  " + img.Format + "  mip " + img.Mips);
+            }
+            Console.WriteLine("Xong " + files.Count + " file -> " + dir);
+            return 0;
+        }
+
+        /// <summary>Ảnh PNG / JPG của người dùng -> DDS cùng kích thước, định dạng nén và số mip với texture gốc.</summary>
+        private static int ImageCmd(string input, string output, string like)
+        {
+            if (like == null) throw new ArgumentException("Can --like <texture_goc.dds> de biet kich thuoc va dinh dang");
+            string outFull = Path.GetFullPath(output);
+            if (string.Equals(outFull, Path.GetFullPath(like), StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("File ra phai khac file goc");
+            Image32 orig = Dds.Load(like);
+            Image32 src = LoadImage(input);
+            Image32 dst = Recolor.Resize(src, orig.Width, orig.Height);
+            dst.Mips = orig.Mips; dst.Format = orig.Format;
+            Directory.CreateDirectory(Path.GetDirectoryName(outFull));
+            Write(dst, outFull, true);
+            Console.WriteLine("Da tao " + orig.Width + "x" + orig.Height + " " + orig.Format + " mip " + orig.Mips + " -> " + output);
+            return 0;
+        }
+
+        private static Image32 LoadImage(string path)
+        {
+            using (var bmp = new Bitmap(path))
+            using (var b32 = new Bitmap(bmp.Width, bmp.Height, PixelFormat.Format32bppArgb))
+            {
+                using (Graphics g = Graphics.FromImage(b32)) g.DrawImage(bmp, 0, 0, bmp.Width, bmp.Height);
+                var img = new Image32(b32.Width, b32.Height);
+                BitmapData d = b32.LockBits(new Rectangle(0, 0, b32.Width, b32.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+                var row = new byte[b32.Width * 4];
+                for (int y = 0; y < b32.Height; y++)
+                {
+                    Marshal.Copy(d.Scan0 + y * d.Stride, row, 0, row.Length);
+                    for (int x = 0; x < b32.Width; x++)
+                    {
+                        int o = (y * b32.Width + x) * 4;
+                        img.Rgba[o] = row[x * 4 + 2]; img.Rgba[o + 1] = row[x * 4 + 1]; img.Rgba[o + 2] = row[x * 4]; img.Rgba[o + 3] = row[x * 4 + 3];
+                    }
+                }
+                b32.UnlockBits(d);
+                return img;
+            }
         }
 
         private static void SavePng(Image32 img, string path)

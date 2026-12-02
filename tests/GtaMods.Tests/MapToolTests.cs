@@ -84,6 +84,10 @@ internal static class MapToolTests
         for (int i = 0; i < d1.Rgba.Length; i++) e1 += Math.Abs(d1.Rgba[i] - d1b.Rgba[i]);
         check(d1.Format == DdsFormat.Dxt1 && d1b.Format == DdsFormat.Dxt1 && e1 / (double)d1.Rgba.Length < 3.0, "DXT1 goc ghi lai van la DXT1, gan nhu khong doi");
 
+        Image32 small = Recolor.Resize(grad, 16, 8), big = Recolor.Resize(grad, 128, 64);
+        check(small.Width == 16 && small.Height == 8 && big.Width == 128 && small.Rgba[3] == 0 && small.Rgba[(4 * 16 + 10) * 4 + 3] == 255
+              && Math.Abs(big.Rgba[(10 * 128 + 100) * 4] - 200) < 4, "doi co anh: thu nho / phong to giu mau va vung trong suot");
+
         Image32 m = Recolor.Mask(128, 128, "rounded", 0.2f);
         check(m.Rgba[3] == 0 && m.Rgba[(64 * 128 + 64) * 4 + 3] == 255 && m.Rgba[(64 * 128 + 1) * 4 + 3] > 200, "mat na bo goc: goc trong suot, giua va canh dac");
         Image32 c = Recolor.Mask(128, 128, "circle", 0f);
