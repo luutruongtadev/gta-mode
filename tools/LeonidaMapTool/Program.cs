@@ -120,6 +120,8 @@ namespace LeonidaMapTool
             string dir = OutputDir(output, files);
             foreach (string f in files)
             {
+                // mặt nạ radar không phải ảnh bản đồ -> bỏ qua (tạo bằng lệnh "mask")
+                if (Path.GetFileName(f).StartsWith("radarmask", StringComparison.OrdinalIgnoreCase)) { Console.WriteLine("  bo qua " + Path.GetFileName(f) + " (mat na radar)"); continue; }
                 Image32 img = Dds.Load(f);
                 pal.Apply(img);
                 Write(img, Path.Combine(dir, Path.GetFileName(f)), preview);
