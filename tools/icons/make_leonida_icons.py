@@ -112,3 +112,13 @@ d.rectangle((80, 190, 190, 320), fill=W); d.polygon([(190, 190), (320, 80), (320
 d.arc((300, 150, 440, 360), -50, 50, fill=W, width=30); save(im, "radio")
 im, d = canvas(); d.rounded_rectangle((30, 30, 482, 482), 90, outline=W, width=36); save(im, "key")
 print("Xong:", len([f for f in os.listdir(out_dir) if f.endswith('.png')]), "icon ->", os.path.normpath(out_dir))
+
+# --- BuckUp (tài khoản / ví điện tử): chữ "b" thường nghiêng + 3 vạch tốc độ bên trái (mẫu tự vẽ)
+im, d = canvas()
+d.rounded_rectangle((200, 50, 268, 440), 34, fill=W)            # thân chữ b
+d.ellipse((210, 200, 470, 450), fill=W)                         # bụng chữ b
+d.ellipse((268, 262, 408, 388), fill=(0, 0, 0, 0))              # lỗ trong
+for i, (x0, y) in enumerate(((40, 120), (70, 200), (100, 280))):  # vạch tốc độ
+    d.rounded_rectangle((x0, y, 185, y + 40), 20, fill=W)
+im = im.transform(im.size, Image.AFFINE, (1, 0.18, -46, 0, 1, 0), resample=Image.BICUBIC)  # nghiêng sang phải
+save(im, "buckup")

@@ -691,6 +691,7 @@ Không chạy chung với mod HUD khác (ví dụ ViceInterface), vì hai HUD s�
 | Phần | Mô tả |
 |---|---|
 | Radar | Mặc định **tắt** (`[Modules] Radar=false`): radar bo góc và nhà hồng lấy từ texture game. Khi không cài texture thì bật để có viền trắng mảnh + lớp phủ màu pastel (`[Radar] Filter/Frame`). Căn khung bằng `OffsetX/OffsetY/Width/Height`, bật `ShowBoundingBox` để thấy |
+| Số dư BuckUp | Có mod Economy: góc phải dưới sao truy nã hiện `$6,000` + vòng tròn tối có **icon chữ b tím** (icon tự vẽ). Thay cho dòng chữ `BuckUp $...` của Economy và ẩn tiền mặt HUD gốc. Tắt: `[Modules] BuckUpBalance=false` |
 | Thông báo BuckUp | Có mod Economy: mỗi giao dịch BuckUp hiện thẻ kiểu GTA 6 ở góc phải dưới tiền (chữ BuckUp xanh, số tiền lớn xanh / đỏ, trượt vào rồi mờ dần, tối đa 3 thẻ). Khi bật thì Economy không hiện thông báo thường cho giao dịch nữa. Tắt: `[Modules] BuckUpToast=false` |
 | Truy nã | 5 sao, quầng đỏ đập theo nhịp khi đang bị đuổi, sao trắng nhấp nháy khi đang trốn (cảnh sát mất dấu) |
 | Icon nhận diện | Cạnh sao: mặt (không đeo mặt nạ), xe (đang ở trong xe), trang phục, vũ khí lộ ra. Đỏ = cảnh sát đang nhận diện được |

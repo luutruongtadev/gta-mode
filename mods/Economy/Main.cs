@@ -329,7 +329,7 @@ namespace Economy
                 Hud.HideComponentThisFrame(HudComponent.MpCash);
                 Hud.HideComponentThisFrame(HudComponent.CashChange);
             }
-            if (_showBankHud && !Function.Call<bool>(Hash.IS_HUD_HIDDEN))
+            if (_showBankHud && !ModBus.HasFlag("LeonidaHud.BuckBalance") && !Function.Call<bool>(Hash.IS_HUD_HIDDEN))
             {
                 if (_bank != _hudBank) { _hudBank = _bank; _hud.Caption = $"BuckUp ${_bank:N0}"; } // chỉ dựng chuỗi khi số dư đổi
                 _hud.Draw();

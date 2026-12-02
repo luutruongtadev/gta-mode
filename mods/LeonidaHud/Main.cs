@@ -24,7 +24,7 @@ namespace LeonidaHud
         private readonly Keys _toggleKey;
         private readonly bool _hideVanilla, _imperial;
         private readonly Color _accent, _text = Color.FromArgb(245, 250, 248, 255), _dim = Color.FromArgb(175, 215, 210, 230);
-        private readonly bool _modWanted, _modStatus, _modWeapon, _modRadar, _modNav, _modWheel, _modRadio, _modPrompt, _modBuck;
+        private readonly bool _modWanted, _modStatus, _modWeapon, _modRadar, _modNav, _modWheel, _modRadio, _modPrompt, _modBuck, _modBuckBalance;
 
         // Radar
         private readonly bool _radarFilter, _radarFrame, _showFrame;
@@ -57,6 +57,7 @@ namespace LeonidaHud
             _modRadio = Settings.GetValue("Modules", "Radio", true);
             _modPrompt = Settings.GetValue("Modules", "EnterPrompt", true);
             _modBuck = Settings.GetValue("Modules", "BuckUpToast", true);
+            _modBuckBalance = Settings.GetValue("Modules", "BuckUpBalance", true);
             _navShowWithin = Math.Max(30f, Math.Min(1000f, Settings.GetValue("Navigation", "ShowWithin", 150f)));
 
             _radarFilter = Settings.GetValue("Radar", "Filter", false);
@@ -78,7 +79,7 @@ namespace LeonidaHud
 
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
-            Aborted += (s, e) => { ModBus.SetFlag("LeonidaHud.BuckToast", false); CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); };
+            Aborted += (s, e) => { ModBus.SetFlag("LeonidaHud.BuckToast", false); ModBus.SetFlag("LeonidaHud.BuckBalance", false); CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); };
         }
 
         /// <summary>
@@ -136,6 +137,7 @@ namespace LeonidaHud
             float y = SafeMargin() + 0.02f;
             if (_modWanted) DrawWanted(me, right, y);
             if (_modWeapon) DrawWeapon(me, right);
+            if (_modBuckBalance) DrawBuckBalance(right);
             if (_modBuck) DrawToasts();
 
             float stack = _rTop - 0.012f; // các thẻ xếp chồng phía trên radar
@@ -150,6 +152,12 @@ namespace LeonidaHud
         private void HideVanilla()
         {
             if (_modWanted) Hud.HideComponentThisFrame(HudComponent.WantedStars);
+            if (_modBuckBalance && ModBus.BankBalance.HasValue)
+            {
+                // Có số dư BuckUp thì ẩn tiền mặt HUD gốc để không chồng lên nhau
+                Hud.HideComponentThisFrame(HudComponent.Cash);
+                Hud.HideComponentThisFrame(HudComponent.CashChange);
+            }
             if (_modWeapon) Hud.HideComponentThisFrame(HudComponent.WeaponIcon);
         }
 

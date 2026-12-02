@@ -19,7 +19,30 @@ namespace LeonidaHud
         private readonly Toast[] _toasts = new Toast[MaxToasts]; // [0] = mới nhất
         private int _toastCount, _buckSeq = -1, _nextBuckPoll;
 
-        private void SetBuckFlag() => ModBus.SetFlag("LeonidaHud.BuckToast", _modBuck && _visible);
+        private static readonly Color BuckPink = Color.FromArgb(255, 235, 90, 230);
+        private int _shownBalance = int.MinValue;
+        private string _balanceText = "";
+
+        private void SetBuckFlag()
+        {
+            ModBus.SetFlag("LeonidaHud.BuckToast", _modBuck && _visible);
+            // LeonidaHud vẽ số dư BuckUp (icon tím) thì Economy không vẽ dòng chữ của nó nữa
+            ModBus.SetFlag("LeonidaHud.BuckBalance", _modBuckBalance && _visible);
+        }
+
+        /// <summary>Số dư BuckUp góc phải dưới sao truy nã: "$6,000" + vòng tròn tối có icon b tím. Không có Economy thì không vẽ.</summary>
+        private void DrawBuckBalance(float right)
+        {
+            if (!(ModBus.BankBalance is int bank)) return;
+            if (bank != _shownBalance) { _shownBalance = bank; _balanceText = "$" + bank.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); }
+            const float ic = 0.042f;
+            float y = SafeMargin() + 0.065f;
+            float cx = right - Draw.W(ic / 2f);
+            Icons.Draw("circle", cx, y + ic / 2f, ic, Color.FromArgb(215, 28, 26, 38));
+            if (!Icons.Draw("buckup", cx, y + ic / 2f, ic * 0.62f, BuckPink))
+                Draw.Text("b", cx, y + 0.004f, 0.5f, BuckPink, Draw.Align.Center); // thiếu file icon
+            Draw.Text(_balanceText, right - Draw.W(ic * 1.3f), y - 0.002f, 0.6f, _text, Draw.Align.Right, 7);
+        }
 
         /// <summary>Gọi mỗi frame kể cả khi HUD ẩn, để không dồn thông báo cũ.</summary>
         private void PollBuckUp()
