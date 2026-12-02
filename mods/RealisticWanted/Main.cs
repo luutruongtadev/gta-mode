@@ -37,7 +37,7 @@ namespace RealisticWanted
 
         // Cấu hình
         private readonly bool _disableOnMission;
-        private readonly bool _showHud;
+        private readonly bool _showHud, _profileHudFull, _profileHudOff;
         private readonly int _disguiseLoseMs;
         private readonly Keys _surrenderKey;
         private readonly int _surrenderMaxStars;
@@ -64,6 +64,8 @@ namespace RealisticWanted
         {
             _disableOnMission = Settings.GetValue("General", "DisableDuringMissions", true);
             _showHud = Settings.GetValue("General", "ShowHud", true);
+            _profileHudFull = Settings.GetValue("General", "ProfileHud", "Compact").Equals("Full", StringComparison.OrdinalIgnoreCase);
+            _profileHudOff = Settings.GetValue("General", "ProfileHud", "Compact").Equals("Off", StringComparison.OrdinalIgnoreCase);
 
             // Độ khó: GtaMods.ini [Gameplay] WantedDifficulty (chỉnh trong menu F8) > RealisticWanted.ini [Difficulty] Level
             string level = GtaMods.Shared.Perf.Config("Gameplay", "WantedDifficulty", Settings.GetValue("Difficulty", "Level", "Normal"));
@@ -80,7 +82,7 @@ namespace RealisticWanted
             _surrenderMaxStars = Settings.GetValue("Surrender", "MaxStars", 3);
             _finePerStar = Settings.GetValue("Surrender", "FinePerStar", 1000);
 
-            _hud = new TextElement("", new PointF(Screen.Width - 20f, 260f), 0.4f, Color.White, GTA.UI.Font.ChaletLondon, Alignment.Right)
+            _hud = new TextElement("", new PointF(Screen.Width - 20f, 260f), 0.32f, Color.White, GTA.UI.Font.ChaletLondon, Alignment.Right)
             {
                 Shadow = true,
                 Outline = true
@@ -393,7 +395,7 @@ namespace RealisticWanted
             {
                 text = $"~y~{_witnesses.Active.Count} nhan chung dang goi 911~s~ ({callIn / 1000f:0.0}s)~n~Chia sung de doa hoac chay khoi khu vuc";
             }
-            else if (_state == State.Clean && ProfileActive)
+            else if (_state == State.Clean && ProfileActive && !_profileHudOff)
             {
                 text = ProfileHudText();
             }

@@ -483,9 +483,13 @@ namespace RealisticWanted
             _sb.Append("~r~");
             for (int i = 0; i < _profile.Stars; i++) _sb.Append("~ws~");
             _sb.Append("~s~ Ho so truy na (").Append(ProfileRules.FormatLeft(_profile.ExpireMinute - GameMinute())).Append(')');
-            _sb.Append("~n~").Append(ProfileRules.Describe(_profile, _look));
             bool inZone = ProfileRules.InZone(_profile, player.Position.X, player.Position.Y);
-            _sb.Append("~n~").Append(inZone ? "~r~Ban dang o trong vung bi truy tim~s~" : "Ngoai vung do");
+            // Gọn (mặc định): chỉ hiện đặc điểm nhận dạng khi cảnh sát đang để ý; một dòng ngắn khi ở trong vùng.
+            // Mỗi đặc điểm một dòng để không thành một dòng chữ dài kéo ngang màn hình.
+            if (_profileHudFull || _suspicion > 0.01f)
+                _sb.Append("~n~").Append(ProfileRules.Describe(_profile, _look).Replace(" - ", "~n~"));
+            if (_profileHudFull) _sb.Append("~n~").Append(inZone ? "~r~Ban dang o trong vung bi truy tim~s~" : "Ngoai vung do");
+            else if (inZone) _sb.Append("~n~~r~Trong vung truy tim~s~");
             if (_suspicion > 0.01f)
             {
                 int bars = (int)(_suspicion * 10f + 0.5f);
