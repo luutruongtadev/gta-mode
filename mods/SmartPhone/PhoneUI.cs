@@ -161,6 +161,17 @@ namespace SmartPhone
             Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "Pull_Out", "Phone_SoundSet_Default", true);
         }
 
+        /// <summary>Mở điện thoại F2 và vào thẳng app theo id. Không có app đó thì trả false.</summary>
+        private bool OpenAppById(string id)
+        {
+            if (ModUtil.PlayerPed.IsDead) return false;
+            if (!_open) OpenPhone(); else BuildApps();
+            if (!_open) return false;
+            for (int i = 0; i < _apps.Count; i++)
+                if (_apps[i].Id == id) { _sel = i; OpenApp(_apps[i]); return true; }
+            return true;
+        }
+
         private void ClosePhone()
         {
             _open = false;

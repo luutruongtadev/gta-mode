@@ -73,13 +73,15 @@ namespace SmartPhone
             InitPhone();
             // Mod khác (MXH...) đóng điện thoại trước khi mở màn hình riêng của mình
             GtaMods.Shared.ModBus.RegisterAction("Phone.Close", () => { if (_open) ClosePhone(); });
+            // Mod khác mở thẳng một app (vd. Economy: bấm B khi cầm iFruit -> mở BuckUp)
+            GtaMods.Shared.ModBus.RegisterFunc<string, bool>("Phone.OpenApp", OpenAppById);
 
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, 40f), 0.45f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
             Tick += GtaMods.Shared.Perf.Wrap(this, "SmartPhone", OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
-            Aborted += (s, e) => { PutAway(); EndTaxi(true); DismissCrew(); EndJob(null); ToggleStoreMap(false); };
+            Aborted += (s, e) => { GtaMods.Shared.ModBus.UnregisterFunc("Phone.OpenApp"); PutAway(); EndTaxi(true); DismissCrew(); EndJob(null); ToggleStoreMap(false); };
         }
 
         private void TakeOut()

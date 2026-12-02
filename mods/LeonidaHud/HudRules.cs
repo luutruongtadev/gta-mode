@@ -29,6 +29,40 @@ namespace LeonidaHud
         /// <summary>Nhấp nháy 2 lần / giây (sao truy nã khi cảnh sát mất dấu).</summary>
         public static bool Blink(int timeMs) => (timeMs / 250) % 2 == 0;
 
+        // ------------------------------------------------------------------ thông báo BuckUp
+
+        /// <summary>Độ hiện của thông báo (0..255): hiện dần 200ms đầu, mờ dần 400ms cuối, hết giờ = 0.</summary>
+        public static int ToastAlpha(int elapsedMs, int durationMs)
+        {
+            if (elapsedMs < 0 || elapsedMs >= durationMs) return 0;
+            if (elapsedMs < 200) return 255 * elapsedMs / 200;
+            int left = durationMs - elapsedMs;
+            return left < 400 ? 255 * left / 400 : 255;
+        }
+
+        /// <summary>Độ trượt vào từ mép phải (1 = còn ngoài màn hình, 0 = đúng chỗ), êm dần trong 250ms.</summary>
+        public static float ToastSlide(int elapsedMs)
+        {
+            if (elapsedMs <= 0) return 1f;
+            if (elapsedMs >= 250) return 0f;
+            float t = 1f - elapsedMs / 250f;
+            return t * t;
+        }
+
+        /// <summary>Tách "số tiền|nội dung" do Economy gửi. Sai định dạng thì trả false.</summary>
+        public static bool ParseTx(string s, out int amount, out string label)
+        {
+            amount = 0; label = "";
+            if (string.IsNullOrEmpty(s)) return false;
+            int bar = s.IndexOf('|');
+            if (bar <= 0 || !int.TryParse(s.Substring(0, bar), NumberStyles.Integer, Inv, out amount) || amount == 0) return false;
+            label = s.Substring(bar + 1);
+            return true;
+        }
+
+        /// <summary>"+$1,500" / "-$20".</summary>
+        public static string Money(int amount) => (amount >= 0 ? "+$" : "-$") + Math.Abs((long)amount).ToString("N0", Inv);
+
         // ------------------------------------------------------------------ chỉ đường
 
         /// <summary>Góc lệch (-180..180) giữa hướng đang nhìn và hướng tới đích (độ, GTA: 0 = Bắc, tăng ngược chiều kim đồng hồ).</summary>

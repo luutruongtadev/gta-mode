@@ -120,7 +120,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | LivelyNPC | `LivelyNPC.dll`, `LivelyNPC.ini` | Y (nói chuyện) |
 | WildAnimals | `WildAnimals.dll`, `WildAnimals.ini` | — |
 | CarryInteract | `CarryInteract.dll`, `CarryInteract.ini` | J vác · K cướp · L bắt quỳ · Ctrl ngồi thụp |
-| Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM |
+| Economy | `Economy.dll`, `Economy.ini`, `LemonUI.SHVDN3.dll` | E ở ATM · B khi cầm iFruit: mở BuckUp |
 | SmartPolice | `SmartPolice.dll`, `SmartPolice.ini` | — |
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini` | F2 mở điện thoại · mũi tên · Enter · Backspace |
 | Social | `Social.dll`, `Social.ini`, `GtaMods.Core.dll` | app MXH trong điện thoại · Home quay clip / kết thúc live |
@@ -504,6 +504,8 @@ Tắt từng phần trong `Focus.ini`: đánh dấu mục tiêu, dấu màu, hi�
   - **Lịch sử**: 30 giao dịch gần nhất (nạp / rút ATM, rút qua app, thanh toán của mod khác, tiền nhận, chuyển khoản, lãi, sinh hoạt phí).
   - **Gửi tiền / Nhận tiền** giữa Michael, Franklin và Trevor (chuyển thật giữa các tài khoản). Phí chuyển chỉnh ở `[BuckUp] TransferFeePercent` (mặc định 0).
   - Tiền do mod khác chuyển vào (kinh doanh, giao đồ ăn, tài trợ MXH...) được ghi lịch sử và báo bằng tin nhắn điện thoại (`NotifyIncoming`).
+  - **Từ điện thoại iFruit của game**: đang cầm iFruit thì bấm **B** (`[BuckUp] IFruitKey`). iFruit được cất đi và BuckUp mở ra: có mod SmartPhone thì vào thẳng app BuckUp trong điện thoại F2, không có thì hiện menu BuckUp. Mod không thêm được ô app lên màn hình chính iFruit (lưới app do script game điều khiển).
+  - Cài LeonidaHud thì giao dịch hiện thành thông báo kiểu GTA 6 (xem mục LeonidaHud).
   - Không có "khóa tiền nóng" kiểu GTA 6.
 - Mang trên $5000 tiền mặt đi khu nguy hiểm ban đêm thì dễ bị **trấn lột**.
 - Michael, Franklin và Trevor mỗi người có tài khoản riêng. Dữ liệu lưu ở `scripts\Economy.data.ini`.
@@ -685,6 +687,7 @@ Không chạy chung với mod HUD khác (ví dụ ViceInterface), vì hai HUD s�
 | Phần | Mô tả |
 |---|---|
 | Radar | Mặc định **tắt** (`[Modules] Radar=false`): radar bo góc và nhà hồng lấy từ texture game. Khi không cài texture thì bật để có viền trắng mảnh + lớp phủ màu pastel (`[Radar] Filter/Frame`). Căn khung bằng `OffsetX/OffsetY/Width/Height`, bật `ShowBoundingBox` để thấy |
+| Thông báo BuckUp | Có mod Economy: mỗi giao dịch BuckUp hiện thẻ kiểu GTA 6 ở góc phải dưới tiền (chữ BuckUp xanh, số tiền lớn xanh / đỏ, trượt vào rồi mờ dần, tối đa 3 thẻ). Khi bật thì Economy không hiện thông báo thường cho giao dịch nữa. Tắt: `[Modules] BuckUpToast=false` |
 | Truy nã | 5 sao, quầng đỏ đập theo nhịp khi đang bị đuổi, sao trắng nhấp nháy khi đang trốn (cảnh sát mất dấu) |
 | Icon nhận diện | Cạnh sao: mặt (không đeo mặt nạ), xe (đang ở trong xe), trang phục, vũ khí lộ ra. Đỏ = cảnh sát đang nhận diện được |
 | Súng | Tên súng + đạn trong băng / đạn dự trữ (góc dưới phải) |

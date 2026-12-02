@@ -14,6 +14,7 @@ namespace LeonidaHud
     ///  - Sao truy nã: quầng đỏ nhấp nháy khi bị đuổi, sao trắng nhấp nháy khi đang trốn; icon nhận diện (mặt, xe, trang phục, vũ khí).
     ///  - Súng + đạn. Vòng đổi súng (giữ TAB) có icon theo nhóm. Vòng radio (giữ Q trong xe).
     ///  - Banner rẽ khi lái. Nhắc lên xe ở cửa tài xế.
+    ///  - Thông báo giao dịch BuckUp (Economy) kiểu GTA 6.
     /// Tiền, thẻ xe, tên đường dùng HUD gốc của game (mod không vẽ). Không tạo NPC. Ẩn phần HUD gốc trùng chức năng.
     /// </summary>
     public partial class Main : Script
@@ -23,7 +24,7 @@ namespace LeonidaHud
         private readonly Keys _toggleKey;
         private readonly bool _hideVanilla, _imperial;
         private readonly Color _accent, _text = Color.FromArgb(245, 250, 248, 255), _dim = Color.FromArgb(175, 215, 210, 230);
-        private readonly bool _modWanted, _modStatus, _modWeapon, _modRadar, _modNav, _modWheel, _modRadio, _modPrompt;
+        private readonly bool _modWanted, _modStatus, _modWeapon, _modRadar, _modNav, _modWheel, _modRadio, _modPrompt, _modBuck;
 
         // Radar
         private readonly bool _radarFilter, _radarFrame, _showFrame;
@@ -55,6 +56,7 @@ namespace LeonidaHud
             _modWheel = Settings.GetValue("Modules", "WeaponWheel", true);
             _modRadio = Settings.GetValue("Modules", "Radio", true);
             _modPrompt = Settings.GetValue("Modules", "EnterPrompt", true);
+            _modBuck = Settings.GetValue("Modules", "BuckUpToast", true);
             _navShowWithin = Math.Max(30f, Math.Min(1000f, Settings.GetValue("Navigation", "ShowWithin", 150f)));
 
             _radarFilter = Settings.GetValue("Radar", "Filter", false);
@@ -71,11 +73,12 @@ namespace LeonidaHud
             _showFrame = Settings.GetValue("Radar", "ShowBoundingBox", false);
 
             InitWheels();
+            SetBuckFlag();
             DetectConflicts();
 
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
-            Aborted += (s, e) => { CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); };
+            Aborted += (s, e) => { ModBus.SetFlag("LeonidaHud.BuckToast", false); CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); };
         }
 
         /// <summary>
@@ -102,6 +105,7 @@ namespace LeonidaHud
         {
             if (e.KeyCode != _toggleKey) return;
             _visible = !_visible;
+            SetBuckFlag();
             Notification.Show(_visible ? "LeonidaHud: ~g~bat" : "LeonidaHud: ~r~tat (dung HUD goc)");
         }
 
@@ -111,6 +115,7 @@ namespace LeonidaHud
             Ped me = Game.Player.Character;
             if (me == null || !me.Exists()) return;
             EnsureNormalTime();
+            PollBuckUp();
 
             bool hidden = !_visible
                 || Function.Call<bool>(Hash.IS_PAUSE_MENU_ACTIVE)
@@ -131,6 +136,7 @@ namespace LeonidaHud
             float y = SafeMargin() + 0.02f;
             if (_modWanted) DrawWanted(me, right, y);
             if (_modWeapon) DrawWeapon(me, right);
+            if (_modBuck) DrawToasts();
 
             float stack = _rTop - 0.012f; // các thẻ xếp chồng phía trên radar
             Vehicle veh = me.CurrentVehicle;

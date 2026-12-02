@@ -73,12 +73,11 @@ namespace Economy
             _mobileWithdraw = Settings.GetValue("Phone", "MobileWithdraw", true);
             _mobileFeePercent = Settings.GetValue("Phone", "MobileFeePercent", 2f);
             _atmBlips = Settings.GetValue("General", "AtmBlips", true);
-            _transferFeePercent = Settings.GetValue("BuckUp", "TransferFeePercent", 0f);
-            _notifyIncoming = Settings.GetValue("BuckUp", "NotifyIncoming", true);
-            ModBus.RegisterPhoneApp("bank", "BuckUp", unchecked((int)0xFF1DB954), BankAppItems);
+            InitBuckUp();
 
             Tick += Perf.Wrap(this, "Economy", OnTick);
-            Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); ModBus.UnregisterPhoneApp("bank"); RemoveDroppedBag(); ClearAtmBlips(); };
+            KeyDown += Perf.WrapKey("Economy", OnKeyDown);
+            Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); ShutdownBuckUp(); RemoveDroppedBag(); ClearAtmBlips(); };
         }
 
         // ------------------------------------------------------------------ dữ liệu
@@ -190,7 +189,7 @@ namespace Economy
             Log(-(amount + _withdrawFee), "Rut tien ATM");
             Save();
             RefreshBalance();
-            Notification.Show($"Da rut ~g~${amount:N0}~s~ (phi ${_withdrawFee})");
+            Say($"Da rut ~g~${amount:N0}~s~ (phi ${_withdrawFee})");
         }
 
         private void Deposit(int amount)
@@ -202,7 +201,7 @@ namespace Economy
             Log(amount, "Nap tien mat ATM");
             Save();
             RefreshBalance();
-            Notification.Show($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
+            Say($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
         }
 
         // ------------------------------------------------------------------ app Ngân hàng & tìm ATM
@@ -223,7 +222,7 @@ namespace Economy
             Game.Player.Money += amount;
             Log(-(amount + fee), "Rut qua app");
             Save();
-            Notification.Show($"Da rut ~g~${amount:N0}~s~ qua app (phi ${fee}).");
+            Say($"Da rut ~g~${amount:N0}~s~ qua app (phi ${fee}).");
         }
 
         private void FindNearestAtm()
@@ -302,6 +301,7 @@ namespace Economy
             }
 
             _pool.Process();
+            TickIFruit();
 
             bool atm = NearbyAtm(player);
             if (!_atmMenu.Visible && atm)

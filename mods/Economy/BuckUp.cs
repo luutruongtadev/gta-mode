@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Windows.Forms;
 using GTA;
+using GTA.Native;
 using GTA.UI;
 using GtaMods.Shared;
+using LemonUI.Menus;
 
 namespace Economy
 {
@@ -25,6 +28,92 @@ namespace Economy
         private bool _notifyIncoming;
         private string _page = "home";
 
+        // Điện thoại iFruit gốc: đang cầm thì bấm phím này để mở BuckUp
+        private Keys _ifruitKey;
+        private bool _ifruitHint, _ifruitUp;
+        private NativeMenu _buckMenu; // dự phòng khi không cài SmartPhone
+
+        // Giao dịch mới nhất cho LeonidaHud vẽ thông báo kiểu GTA 6
+        private int _txSeq, _txAmount;
+        private string _txLabel = "";
+
+        private void InitBuckUp()
+        {
+            _transferFeePercent = Settings.GetValue("BuckUp", "TransferFeePercent", 0f);
+            _notifyIncoming = Settings.GetValue("BuckUp", "NotifyIncoming", true);
+            _ifruitKey = Settings.GetValue("BuckUp", "IFruitKey", Keys.B);
+            _ifruitHint = Settings.GetValue("BuckUp", "IFruitHint", true);
+            ModBus.RegisterPhoneApp("bank", "BuckUp", unchecked((int)0xFF1DB954), BankAppItems);
+            ModBus.RegisterFunc("BuckUp.TxSeq", () => _txSeq);
+            ModBus.RegisterFunc("BuckUp.Tx", () => _txAmount + "|" + _txLabel);
+            _buckMenu = new NativeMenu("BuckUp", "Vi dien tu");
+            _buckMenu.BannerText.Color = System.Drawing.Color.White;
+            _pool.Add(_buckMenu);
+        }
+
+        private void ShutdownBuckUp()
+        {
+            ModBus.UnregisterPhoneApp("bank");
+            ModBus.UnregisterFunc("BuckUp.TxSeq");
+            ModBus.UnregisterFunc("BuckUp.Tx");
+        }
+
+        /// <summary>Thông báo giao dịch thành công. Có LeonidaHud thì để LeonidaHud vẽ kiểu GTA 6, không hiện thông báo thường.</summary>
+        private static void Say(string text)
+        {
+            if (!ModBus.HasFlag("LeonidaHud.BuckToast")) Notification.Show(text);
+        }
+
+        // ------------------------------------------------------------------ iFruit (điện thoại gốc)
+
+        private void TickIFruit()
+        {
+            _ifruitUp = Function.Call<bool>(Hash.CAN_PHONE_BE_SEEN_ON_SCREEN);
+            if (_ifruitUp && _ifruitHint && !_buckMenu.Visible) ModUtil.HelpText($"Bam {_ifruitKey}: mo app ~g~BuckUp");
+        }
+
+        private void OnKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != _ifruitKey || !_ifruitUp || CharacterKey() == "Other") return;
+            if (!Function.Call<bool>(Hash.CAN_PHONE_BE_SEEN_ON_SCREEN)) return;
+            Function.Call(Hash.DESTROY_MOBILE_PHONE); // cất iFruit
+            _ifruitUp = false;
+            _page = "home";
+            // Có SmartPhone: mở thẳng app BuckUp trong điện thoại F2. Không có: menu dự phòng.
+            if (!ModBus.CallFunc("Phone.OpenApp", "bank", false)) OpenBuckMenu();
+        }
+
+        private void OpenBuckMenu()
+        {
+            RebuildBuckMenu();
+            _buckMenu.Visible = true;
+        }
+
+        private void RebuildBuckMenu()
+        {
+            _buckMenu.Clear();
+            foreach (var it in BankAppItems())
+            {
+                string title = it.Item1 ?? "";
+                if (title.StartsWith("---")) { _buckMenu.Add(new NativeSeparatorItem(title.Trim('-', ' '))); continue; }
+                var item = new NativeItem(title, it.Item2 ?? "");
+                if (it.Item3 == null) item.Enabled = false;
+                else
+                {
+                    Action act = it.Item3;
+                    item.Activated += (s, e) =>
+                    {
+                        int keep = _buckMenu.SelectedIndex, countBefore = _buckMenu.Items.Count;
+                        act();
+                        RebuildBuckMenu();
+                        // Cùng trang (số dòng không đổi) thì giữ dòng đang chọn, sang trang khác thì về đầu
+                        if (_buckMenu.Items.Count == countBefore && keep < countBefore) _buckMenu.SelectedIndex = keep;
+                    };
+                }
+                _buckMenu.Add(item);
+            }
+        }
+
         private void LoadBuckUp()
         {
             _savings = Math.Max(0, _data.GetValue(_character, "Savings", 0));
@@ -44,7 +133,14 @@ namespace Economy
             return $"{d.Day:00}/{d.Month:00} {d.Hour:00}:{d.Minute:00}";
         }
 
-        private void Log(int amount, string label) => BuckRules.Add(_history, amount, label, Now());
+        private void Log(int amount, string label)
+        {
+            if (amount == 0) return;
+            BuckRules.Add(_history, amount, label, Now());
+            _txSeq++;
+            _txAmount = amount;
+            _txLabel = BuckRules.Clean(label);
+        }
 
         private void EnsureCharacter()
         {
@@ -197,7 +293,7 @@ namespace Economy
             _data.SetValue(who, "History", BuckRules.Encode(theirHistory));
             Log(-(amount + fee), "Gui " + who);
             Save();
-            Notification.Show($"~g~BuckUp~s~: da gui ${amount:N0} cho {who}" + (fee > 0 ? $" (phi ${fee})" : ""));
+            Say($"~g~BuckUp~s~: da gui ${amount:N0} cho {who}" + (fee > 0 ? $" (phi ${fee})" : ""));
         }
 
         private void RequestFrom(string who, int amount)
@@ -212,7 +308,7 @@ namespace Economy
             Log(amount, "Nhan tu " + who);
             Save();
             ModBus.PhoneMessage(who, $"Da chuyen ${amount:N0} qua BuckUp roi do.");
-            Notification.Show($"~g~BuckUp~s~: nhan ${amount:N0} tu {who}");
+            Say($"~g~BuckUp~s~: nhan ${amount:N0} tu {who}");
         }
 
         private void MoveToSavings(int amount)
@@ -223,7 +319,7 @@ namespace Economy
             _savings += amount;
             Log(-amount, "Chuyen vao tiet kiem");
             Save();
-            Notification.Show($"~g~BuckUp~s~: +${amount:N0} vao tiet kiem");
+            Say($"~g~BuckUp~s~: +${amount:N0} vao tiet kiem");
         }
 
         private void MoveFromSavings(int amount)
@@ -234,7 +330,7 @@ namespace Economy
             _bank += amount;
             Log(amount, "Rut tu tiet kiem");
             Save();
-            Notification.Show($"~g~BuckUp~s~: ${amount:N0} ve tai khoan chinh");
+            Say($"~g~BuckUp~s~: ${amount:N0} ve tai khoan chinh");
         }
 
         /// <summary>Tiền từ mod khác (kinh doanh, giao đồ ăn, tài trợ MXH...) – ghi lịch sử và báo trên điện thoại.</summary>

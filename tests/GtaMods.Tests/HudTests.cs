@@ -10,6 +10,12 @@ internal static class HudTests
         check(HudRules.Distance(357f, false) == "350 m" && HudRules.Distance(1500f, false) == "1.5 km", "khoang cach met / km");
         check(HudRules.Distance(100f, true) == "320 ft" && HudRules.Distance(3218.7f, true) == "2.0 mi", "khoang cach feet / dam");
         check(HudRules.Speed(27.78f, false) == 100 && HudRules.Speed(26.82f, true) == 60, "toc do km/h va mph");
+        check(HudRules.ToastAlpha(0, 4000) == 0 && HudRules.ToastAlpha(100, 4000) == 127 && HudRules.ToastAlpha(2000, 4000) == 255
+              && HudRules.ToastAlpha(3800, 4000) == 127 && HudRules.ToastAlpha(4000, 4000) == 0, "thong bao BuckUp: hien dan / mo dan / het gio");
+        check(HudRules.ToastSlide(0) == 1f && HudRules.ToastSlide(300) == 0f && HudRules.ToastSlide(125) > 0f && HudRules.ToastSlide(125) < 0.5f, "thong bao BuckUp: truot vao");
+        check(HudRules.ParseTx("-1500|Thanh toan", out int amt, out string lbl) && amt == -1500 && lbl == "Thanh toan"
+              && !HudRules.ParseTx("0|x", out _, out _) && !HudRules.ParseTx("abc", out _, out _) && !HudRules.ParseTx(null, out _, out _)
+              && HudRules.Money(1500) == "+$1,500" && HudRules.Money(-20) == "-$20", "thong bao BuckUp: doc giao dich, dinh dang tien");
 
         check(Math.Abs(HudRules.RelativeBearing(0, 0, 0, 100, 0)) < 0.01f, "dich phia truoc: lech 0");
         check(Math.Abs(HudRules.RelativeBearing(0, 0, -100, 0, 0) - 90f) < 0.01f, "dich phia tay (ben trai khi nhin Bac): +90");

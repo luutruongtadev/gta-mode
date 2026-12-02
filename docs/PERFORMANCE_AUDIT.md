@@ -55,13 +55,13 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | XeOm | LOW | Chỉ chạy khi bật app; cập nhật cuốc 250ms; theo dõi va chạm mỗi frame khi đang chở (2 native) | Tối đa 1 NPC (khách / người nhận đồ) | — |
 | SmartPhone (UI mới) | LOW | Vẽ ~40 phần tử khi mở điện thoại; chữ chỉ dựng lại khi nội dung đổi | Phần tử vẽ tạo sẵn một lần; không vẽ khi đóng | — |
 | Social | LOW (MEDIUM khi xem reels) | Cập nhật 2s: tăng lượt xem 25 bài; NPC quay clip / fan: logic 250ms, chỉ khi có; quay clip / live: vẽ HUD mỗi frame, lấy mẫu 1s; reels: 1 máy quay script + tải map nơi quay clip | Không tạo NPC: mượn tối đa 3 người qua đường + 1 fan (bỏ qua NPC nhiệm vụ / mod khác giữ); 1 vật thể điện thoại khi tự quay | LINQ nhẹ mỗi 2s; reels ở xa phải tải map (có thể khựng lúc lướt) |
-| LeonidaHud | LOW | Vẽ HUD mỗi frame (~60–120 lệnh vẽ, có ngân sách `DrawBudget`); icon PNG dựng sẵn một lần; banner rẽ 400ms; nhắc lên xe 200ms | Chuỗi chữ chỉ dựng lại khi giá trị đổi; native dùng lại OutputArgument; không tạo NPC / xe; vòng súng chỉ dựng danh sách khi mở | Vòng súng duyệt danh sách vũ khí (~100 native) đúng lúc bấm TAB |
+| LeonidaHud | LOW | Vẽ HUD mỗi frame (~60–120 lệnh vẽ, có ngân sách `DrawBudget`); icon PNG dựng sẵn một lần; banner rẽ 400ms; nhắc lên xe 200ms; hỏi giao dịch BuckUp 250ms (chỉ đọc chuỗi khi có giao dịch mới, tối đa 3 thẻ) | Chuỗi chữ chỉ dựng lại khi giá trị đổi; native dùng lại OutputArgument; không tạo NPC / xe; vòng súng chỉ dựng danh sách khi mở | Vòng súng duyệt danh sách vũ khí (~100 native) đúng lúc bấm TAB |
 | Jobs | LOW–MEDIUM | Khi có phi vụ: tối đa 2 NPC + 1 xe; cập nhật 250ms | Lời mời 5-10 phút; NPC trong ngân sách chung | Xe chở tiền + bảo vệ có thể khựng 1 frame khi tạo |
 | GtaMods.Core | LOW | Ghi file lưu | Debounce 15s, chỉ ghi khi có thay đổi | — |
 | HuntingFishing | LOW | Tìm xác thú | 250ms qua SharedScan, cache hash model; tối thiểu khi câu cá | Minigame câu cá vẽ UI mỗi frame (chỉ khi đang kéo cá) |
 | StoreRobbery | LOW | Xác định thu ngân khi ngắm | Chỉ chạy khi ở trong 40m quanh cửa hàng (kiểm tra 500ms); bỏ LINQ | — |
 | CarryInteract | LOW | Animation khi vác | Kiểm tra animation 300ms | Ngắm súng vào NPC kiểm tra mỗi frame (cần phản hồi tức thì) |
-| Economy | LOW | App BuckUp (chỉ chạy khi mở điện thoại, không tick); tìm ATM; gắn biểu tượng ATM (quét props 150m mỗi 5s, tối đa 30 blip) | 250ms, mảng model tạo một lần; trấn lột cần ngân sách + `AmbientAllowed`; HUD chỉ dựng chuỗi khi số dư đổi | Ghi file dữ liệu khi giao dịch (hiếm, nhỏ) |
+| Economy | LOW | App BuckUp (chỉ chạy khi mở điện thoại; mỗi frame 1 native kiểm tra iFruit đang cầm); tìm ATM; gắn biểu tượng ATM (quét props 150m mỗi 5s, tối đa 30 blip) | 250ms, mảng model tạo một lần; trấn lột cần ngân sách + `AmbientAllowed`; HUD chỉ dựng chuỗi khi số dư đổi | Ghi file dữ liệu khi giao dịch (hiếm, nhỏ) |
 | SmartPhone | LOW | Taxi / đồng bọn | Đồng đội ≤ `MaxCrew` (Balanced 2); spawn do người chơi gọi được tính vào ngân sách | — |
 | VehicleTheft | LOW | Quyết định khóa xe gần | 250ms qua SharedScan; cache xe gần nhất | — |
 | QuickMask | LOW | Cảnh sát để ý mặt nạ | 500ms | — |
