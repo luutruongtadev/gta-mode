@@ -89,7 +89,7 @@
 | Dây an toàn | 🟢 | ⬜ | |
 | Đèn xi nhan | 🟢 | ⬜ | |
 | Giữ tốc độ tự động | 🟢 | ⬜ | |
-| Chìa khóa và khóa xe | 🟢 | 🟨 | VehicleTheft (xe khóa, cạy, câu điện) – chưa có vật phẩm chìa khóa |
+| Chìa khóa và khóa xe | 🟢 | 🟨 | VehicleTheft: 3 mức bảo mật, Slim Jim + máy sao chép chìa (vật phẩm trong kho đồ), mini-game, app CarScan – chưa có chìa khóa riêng từng xe |
 | Kho đồ trong cốp xe | 🟡 | ✅ | TrunkInventory – chữ thao tác kiểu GTA 6 tại cốp: Loadout, đồ đạc, cất xác, phá khóa cốp (giữ E) |
 | Quyền sở hữu phương tiện | 🟢 | ⬜ | |
 | Bảo hiểm phương tiện | 🟢 | ⬜ | |

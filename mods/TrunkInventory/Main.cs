@@ -111,7 +111,9 @@ namespace TrunkInventory
 
             if (ModUtil.Every(ref _nextNearCheck, 200)) FindNearStorage(player);
 
-            if (_promptOn && _nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle()) TickPromptClosed(player, _nearTrunk);
+            // Đứng ở cửa lái xe khóa: VehicleTheft đang hiện chữ thao tác của nó, không đè chữ cốp lên
+            if (_promptOn && _nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle() && !ModBus.HasFlag("VehicleTheft.DoorPrompt"))
+                TickPromptClosed(player, _nearTrunk);
             else if (_holdStart >= 0) CancelBreakIn();
             if (!_promptOn && _nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle())
             {

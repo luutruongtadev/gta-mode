@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Gói GỘP một DLL: túi đeo (Backpack) + cốp xe kiểu GTA 6 (TrunkInventory) + vác người / cất xác (CarryInteract)
-    + súng đeo sau lưng. Biên dịch thẳng mã nguồn của các mod đó và thư viện kho đồ (core) vào Leonida.dll,
+    + súng đeo sau lưng + trộm xe kiểu GTA 6 (VehicleTheft, app CarScan). Biên dịch thẳng mã nguồn của các mod đó và thư viện kho đồ (core) vào Leonida.dll,
     nên KHÔNG cần DLL kho đồ riêng. Chỉ cần thêm LemonUI.SHVDN3.dll.
     Dùng chung với ViceInterface: phần HUD (sao, tiền, vòng súng, radio, xăng...) để ViceInterface lo.
-    KHÔNG cài chung với Backpack.dll / TrunkInventory.dll / CarryInteract.dll riêng lẻ (sẽ chạy hai lần).
+    KHÔNG cài chung với Backpack.dll / TrunkInventory.dll / CarryInteract.dll / VehicleTheft.dll riêng lẻ (sẽ chạy hai lần).
   -->
   <PropertyGroup>
     <AssemblyName>Leonida</AssemblyName>
@@ -17,6 +17,7 @@
     <Compile Include="$(ModsDir)Backpack\*.cs" Link="Backpack\%(Filename)%(Extension)" />
     <Compile Include="$(ModsDir)TrunkInventory\*.cs" Link="TrunkInventory\%(Filename)%(Extension)" />
     <Compile Include="$(ModsDir)CarryInteract\*.cs" Link="CarryInteract\%(Filename)%(Extension)" />
+    <Compile Include="$(ModsDir)VehicleTheft\*.cs" Link="VehicleTheft\%(Filename)%(Extension)" />
     <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
   </ItemGroup>
 </Project>

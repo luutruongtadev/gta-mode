@@ -64,7 +64,7 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | CarryInteract | LOW | Animation khi vác | Kiểm tra animation 300ms | Ngắm súng vào NPC kiểm tra mỗi frame (cần phản hồi tức thì) |
 | Economy | LOW | App BuckUp (chỉ chạy khi mở điện thoại; mỗi frame 1 native kiểm tra iFruit đang cầm; có iFruit Jailbreak thì mỗi frame gọi `appHome.Update()` của thư viện qua delegate dựng sẵn, không cấp phát; vẽ lại dòng app chỉ khi mở / chọn); tìm ATM; gắn biểu tượng ATM (quét props 150m mỗi 5s, tối đa 30 blip) | 250ms, mảng model tạo một lần; trấn lột cần ngân sách + `AmbientAllowed`; HUD chỉ dựng chuỗi khi số dư đổi | Ghi file dữ liệu khi giao dịch (hiếm, nhỏ) |
 | SmartPhone | LOW | Taxi / đồng bọn | Đồng đội ≤ `MaxCrew` (Balanced 2); spawn do người chơi gọi được tính vào ngân sách | — |
-| VehicleTheft | LOW | Quyết định khóa xe gần | 250ms qua SharedScan; cache xe gần nhất | — |
+| VehicleTheft | LOW | Quyết định khóa / bảo mật xe gần; chữ thao tác ở cửa lái; mini-game; thẻ CarScan; quầy YouTool | 250ms qua SharedScan; cache xe gần nhất; chữ thao tác / thẻ dựng chuỗi một lần (lúc tới gần / lúc quét), vẽ bằng DRAW_RECT + chữ; quét CarScan (raycast + GetNearbyVehicles) chỉ khi mở app; ô app iFruit gọi `Update()` qua delegate dựng sẵn | — |
 | QuickMask | LOW | Cảnh sát để ý mặt nạ | 500ms | — |
 | Trainer | LOW | Tùy chọn bật mỗi frame | Chỉ chạy native khi tùy chọn đang bật | Xử lý menu LemonUI mỗi frame (thư viện) |
 | PerfMonitor | LOW | Overlay | Dựng chuỗi 2 lần/giây; chỉ tính khi bật | 1% low cần sắp xếp 1000 số mỗi 0.5s khi overlay bật |

@@ -3,4 +3,8 @@
     <AssemblyName>VehicleTheft</AssemblyName>
     <RootNamespace>VehicleTheft</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Cần GtaMods.Core.dll (kho đồ chung: Slim Jim, máy sao chép chìa nằm trong túi) -->
+    <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+  </ItemGroup>
 </Project>

@@ -10,71 +10,89 @@ using GtaMods.Shared;
 namespace VehicleTheft
 {
     /// <summary>
-    /// Khóa xe, đập kính, câu điện:
-    ///  - Xe đậu ven đường (không người lái, tắt máy) phần lớn bị KHÓA. Xe càng xịn càng hay khóa.
-    ///  - Xe khóa: [N] đập kính (nhanh, ồn, dễ hú còi báo động) hoặc [M] cạy khóa (chậm, yên lặng, có thể hỏng).
-    ///  - Vào ghế lái xe đậu: phải CÂU ĐIỆN vài giây mới nổ máy. Xe xịn câu lâu hơn.
-    ///  - Cướp xe đang chạy (có chìa trong ổ) thì không cần câu điện.
+    /// Trộm xe kiểu GTA 6:
+    ///  - Ba mức bảo mật (Thuong / Tam trung / Xe sang) theo lớp xe + giá ước tính. Xe càng xịn càng hay khóa, có báo động, có định vị.
+    ///  - Đứng ở cửa lái xe khóa: chữ thao tác SLIM JIM / SAO CHEP CHIA / DAP KINH (DoorPrompt.cs). Phím N, M cũ vẫn dùng được.
+    ///  - Slim Jim: mini-game canh thời gian. Máy sao chép chìa: giữ E, mở khóa và nổ máy luôn (Tools.cs).
+    ///  - App CarScan trên điện thoại: quét xe phía trước, thẻ thông tin hiện ngay trên xe (CarScan.cs).
+    ///  - Vào ghế lái xe đậu: phải câu điện (có máy sao chép chìa thì nhanh hơn). Cướp xe đang chạy thì không cần.
+    ///  - Xe có định vị: lái đi một lúc thì cảnh sát được báo vị trí.
     ///  - Xe cá nhân (có biểu tượng trên bản đồ), xe nhiệm vụ: không bị ảnh hưởng.
+    /// Định danh xe theo handle CHỈ trong phiên chơi (không lưu ra file).
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private sealed class CarState
         {
             public bool Parked;      // xe đậu, tắt máy, không người lái lúc bạn tới gần
             public bool LockedByUs;
             public bool Hotwired;
+            public Tier Tier;
+            public int Price;
+            public bool Alarm, Tracker;
+            public bool TrackerFired;
         }
 
         private readonly Dictionary<int, CarState> _cars = new Dictionary<int, CarState>();
         private readonly Keys _smashKey, _pickKey;
-        private readonly int _alarmSmashChance, _pickFailPerSec;
+        private readonly int _smashWitnessChance, _pickFailPerSec;
         private readonly float _lockMult;
+        private readonly int _trackerDelayMs, _trackerEveryMs, _trackerReports;
 
         private Vehicle _hotwireCar;
         private int _hotwireStart, _hotwireDuration;
+        private bool _hotwireCopier;
         private Vehicle _lastVehicle;
         private int _nextScan;
         private Vehicle _near;
         private readonly TextElement _hud;
 
+        // Xe trộm có định vị đang lái
+        private Vehicle _trackedCar;
+        private int _trackerNext, _trackerLeft;
+
         public Main()
         {
             _smashKey = Settings.GetValue("Keys", "SmashWindow", Keys.N);
             _pickKey = Settings.GetValue("Keys", "Lockpick", Keys.M);
-            _alarmSmashChance = Settings.GetValue("Theft", "SmashAlarmChance", 40);
+            _smashWitnessChance = Settings.GetValue("Theft", "SmashAlarmChance", 40);
             _pickFailPerSec = Settings.GetValue("Theft", "LockpickFailChancePerSecond", 4);
             _lockMult = Settings.GetValue("Theft", "LockChanceMultiplier", 1f);
+            _trackerDelayMs = Settings.GetValue("Theft", "TrackerDelaySeconds", 20) * 1000;
+            _trackerEveryMs = Math.Max(10, Settings.GetValue("Theft", "TrackerEverySeconds", 45)) * 1000;
+            _trackerReports = Settings.GetValue("Theft", "TrackerReports", 3);
 
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width / 2f, GTA.UI.Screen.Height - 120f), 0.45f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Center) { Outline = true, Shadow = true };
 
+            InitTools();
+            InitDoorPrompt();
+            InitCarScan();
+
             ModBus.SetFlag("VehicleTheft", true);
             Tick += Perf.Wrap(this, "VehicleTheft", OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
-            Aborted += (s, e) => ModBus.SetFlag("VehicleTheft", false);
-        }
-
-        // ------------------------------------------------------------------ độ khó theo loại xe
-
-        private static (int lockChance, int pickMs, int hotwireMs) Difficulty(Vehicle v)
-        {
-            switch (v.ClassType)
+            Aborted += (s, e) =>
             {
-                case VehicleClass.Super:
-                case VehicleClass.Sports: return (90, 10_000, 9_000);
-                case VehicleClass.SportsClassics:
-                case VehicleClass.Coupes:
-                case VehicleClass.SUVs:
-                case VehicleClass.Sedans: return (70, 7_000, 6_000);
-                case VehicleClass.Compacts:
-                case VehicleClass.Muscle:
-                case VehicleClass.OffRoad:
-                case VehicleClass.Vans: return (55, 5_000, 4_500);
-                case VehicleClass.Motorcycles: return (0, 0, 2_500);
-                default: return (40, 4_000, 4_000);
-            }
+                ModBus.SetFlag("VehicleTheft", false);
+                ShutdownDoorPrompt();
+                ShutdownTools();
+                ShutdownCarScan();
+            };
         }
+
+        // ------------------------------------------------------------------ mức bảo mật
+
+        private static int HotwireMs(Vehicle v, Tier t)
+        {
+            if (v.ClassType == VehicleClass.Motorcycles) return 2_500;
+            return t == Tier.Luxury ? 9_000 : t == Tier.Mid ? 6_000 : 4_000;
+        }
+
+        private static int LockpickMs(Tier t) => t == Tier.Luxury ? 10_000 : t == Tier.Mid ? 7_000 : 4_500;
+
+        private static int PriceOf(Vehicle v) =>
+            TheftRules.EstimatePrice((int)v.ClassType, Function.Call<float>(Hash.GET_VEHICLE_MODEL_ESTIMATED_MAX_SPEED, v.Model.Hash));
 
         private static bool Eligible(Vehicle v)
         {
@@ -95,58 +113,78 @@ namespace VehicleTheft
             return true;
         }
 
-        private CarState StateOf(Vehicle v) => _cars.TryGetValue(v.Handle, out CarState s) ? s : null;
+        private CarState StateOf(Vehicle v) => v != null && _cars.TryGetValue(v.Handle, out CarState s) ? s : null;
+
+        /// <summary>Quyết định một lần cho mỗi xe: mức bảo mật, báo động, định vị; xe đậu thì có thể bị khóa.</summary>
+        private CarState Decide(Vehicle v)
+        {
+            CarState st = StateOf(v);
+            if (st != null) return st;
+            bool parked = v.Driver == null && !v.IsEngineRunning && v.PassengerCount == 0;
+            int price = PriceOf(v);
+            Tier tier = TheftRules.TierOf((int)v.ClassType, price);
+            st = new CarState
+            {
+                Parked = parked,
+                Price = price,
+                Tier = tier,
+                Alarm = ModUtil.Rng.Next(100) < TheftRules.AlarmChance(tier),
+                Tracker = ModUtil.Rng.Next(100) < TheftRules.TrackerChance(tier),
+            };
+            _cars[v.Handle] = st;
+            if (!parked) return st;
+
+            Function.Call(Hash.SET_VEHICLE_NEEDS_TO_BE_HOTWIRED, v, false); // mod tự xử lý câu điện
+            if (v.ClassType != VehicleClass.Motorcycles && v.LockStatus <= VehicleLockStatus.Unlocked
+                && ModUtil.Rng.Next(100) < TheftRules.LockChance(tier) * _lockMult)
+            {
+                v.LockStatus = VehicleLockStatus.CannotEnter;
+                st.LockedByUs = true;
+            }
+            return st;
+        }
 
         // ------------------------------------------------------------------ vòng lặp
 
         private void OnTick(object sender, EventArgs e)
         {
+            TickCarScanApp(); // ô app iFruit: mỗi frame, trước mọi lệnh return
             Ped player = ModUtil.PlayerPed;
-            if (player.IsDead || ModUtil.ShouldPause()) { CancelHotwire(); return; }
+            if (player.IsDead || ModUtil.ShouldPause()) { CancelHotwire(); CancelDoorAction(); HideDoorPrompt(); return; }
+
+            TickTools(player);
+            TickCarScanCard(player);
 
             Vehicle current = player.CurrentVehicle;
             if (current != _lastVehicle)
             {
                 if (current != null && current.Driver == player) OnEnteredDriverSeat(current);
-                if (current == null) CancelHotwire();
+                if (current == null) { CancelHotwire(); _trackedCar = null; }
                 _lastVehicle = current;
             }
 
             if (_hotwireCar != null) { UpdateHotwire(player); return; }
-            if (current != null) return;
+            if (current != null) { HideDoorPrompt(); UpdateTracker(player, current); return; }
 
             if (ModUtil.Every(ref _nextScan, 250))
             {
-                DecideNearbyCars(player);
+                DecideNearbyCars();
                 _near = World.GetClosestVehicle(player.Position, 3.5f);   // cache 250ms thay vì mỗi frame
             }
 
             Vehicle near = _near != null && _near.Exists() ? _near : null;
-            CarState st = near != null ? StateOf(near) : null;
-            if (st != null && st.LockedByUs && near.LockStatus == VehicleLockStatus.CannotEnter)
+            CarState st = StateOf(near);
+            bool locked = st != null && st.LockedByUs && near.LockStatus == VehicleLockStatus.CannotEnter;
+            if (!TickDoorPrompt(player, locked ? near : null, st) && locked)
                 ModUtil.HelpText($"Xe bi khoa.~n~~b~{_smashKey}~s~: dap kinh (on ao)~n~~b~{_pickKey}~s~: cay khoa (yen lang)");
 
             if (_cars.Count > 400) Prune();
         }
 
-        private void DecideNearbyCars(Ped player)
+        private void DecideNearbyCars()
         {
             foreach (Vehicle v in SharedScan.Vehicles(6f))
-            {
-                if (_cars.ContainsKey(v.Handle) || !Eligible(v)) continue;
-                bool parked = v.Driver == null && !v.IsEngineRunning && v.PassengerCount == 0;
-                var st = new CarState { Parked = parked };
-                _cars[v.Handle] = st;
-                if (!parked) continue;
-
-                Function.Call(Hash.SET_VEHICLE_NEEDS_TO_BE_HOTWIRED, v, false); // mod tự xử lý câu điện
-                var (lockChance, _, _) = Difficulty(v);
-                if (v.LockStatus <= VehicleLockStatus.Unlocked && ModUtil.Rng.Next(100) < lockChance * _lockMult)
-                {
-                    v.LockStatus = VehicleLockStatus.CannotEnter;
-                    st.LockedByUs = true;
-                }
-            }
+                if (!_cars.ContainsKey(v.Handle) && Eligible(v)) Decide(v);
         }
 
         private void Prune()
@@ -157,16 +195,42 @@ namespace VehicleTheft
             foreach (int h in dead) _cars.Remove(h);
         }
 
-        // ------------------------------------------------------------------ đập kính / cạy khóa
+        // ------------------------------------------------------------------ định vị
+
+        private void UpdateTracker(Ped player, Vehicle v)
+        {
+            if (_trackedCar != v || _trackerLeft <= 0 || v.Driver != player) return;
+            if (Game.GameTime < _trackerNext) return;
+            CarState st = StateOf(v);
+            if (st != null && !st.TrackerFired)
+            {
+                st.TrackerFired = true;
+                Notification.Show("~r~Xe co dinh vi!~s~ Canh sat dang nhan vi tri. Bo xe hoac chay that xa.");
+            }
+            ModBus.ReportCrime("Xe trom bi dinh vi", 1, v.Position, true);
+            _trackerLeft--;
+            _trackerNext = Game.GameTime + _trackerEveryMs;
+        }
+
+        /// <summary>Bắt đầu đếm định vị khi đã lấy được xe trộm (câu điện xong / sao chép chìa xong).</summary>
+        private void StartTracker(Vehicle v, CarState st)
+        {
+            if (st == null || !st.Tracker || st.TrackerFired || _trackerReports <= 0) return; // đã bị báo rồi thì không đếm lại
+            _trackedCar = v;
+            _trackerLeft = _trackerReports;
+            _trackerNext = Game.GameTime + _trackerDelayMs;
+        }
+
+        // ------------------------------------------------------------------ đập kính / cạy khóa (phím cũ)
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode != _smashKey && e.KeyCode != _pickKey) return;
             Ped player = ModUtil.PlayerPed;
-            if (player.IsInVehicle() || player.IsDead) return;
+            if (player.IsInVehicle() || player.IsDead || DoorBusy) return;
 
             Vehicle v = World.GetClosestVehicle(player.Position, 3.5f);
-            CarState st = v != null ? StateOf(v) : null;
+            CarState st = StateOf(v);
             if (st == null || !st.LockedByUs || v.LockStatus != VehicleLockStatus.CannotEnter) return;
 
             if (e.KeyCode == _smashKey) Smash(player, v, st);
@@ -179,17 +243,19 @@ namespace VehicleTheft
             v.LockStatus = VehicleLockStatus.CanBeBrokenInto;   // game tự chơi animation đập kính khi vào xe
             player.Task.EnterVehicle(v, VehicleSeat.Driver);
 
-            // Chỉ bị báo án khi còi xe hú (người xung quanh mới để ý)
-            if (ModUtil.Rng.Next(100) < _alarmSmashChance)
+            // Xe có báo động: chắc chắn hú còi. Không có: kính vỡ vẫn ồn, người xung quanh có thể báo.
+            if (st.Alarm)
             {
                 TriggerAlarm(v);
                 ModBus.ReportCrime("Dap kinh trom xe", 1, v.Position, false);
             }
+            else if (ModUtil.Rng.Next(100) < _smashWitnessChance / 2)
+                ModBus.ReportCrime("Dap kinh trom xe", 1, v.Position, false);
         }
 
         private void Lockpick(Ped player, Vehicle v, CarState st)
         {
-            var (_, pickMs, _) = Difficulty(v);
+            int pickMs = LockpickMs(st.Tier);
             const string dict = "anim@amb@clubhouse@tutorial@bkr_tut_ig3@";
             const string anim = "machinic_loop_mechandplayer";
 
@@ -217,9 +283,8 @@ namespace VehicleTheft
                     if (ModUtil.Rng.Next(100) < _pickFailPerSec)
                     {
                         player.Task.ClearAll();
-                        TriggerAlarm(v);
-                        ModBus.ReportCrime("Trom xe", 1, v.Position, false);
-                        Notification.Show("~r~Truot tay! Coi bao dong hu.~s~ Dap kinh hoac chay di!");
+                        FailNoise(v, st, "Trom xe");
+                        Notification.Show(st.Alarm ? "~r~Truot tay! Coi bao dong hu.~s~ Dap kinh hoac chay di!" : "~o~Truot tay!~s~ Thu lai di.");
                         return;
                     }
                 }
@@ -230,8 +295,7 @@ namespace VehicleTheft
             }
 
             player.Task.ClearAll();
-            st.LockedByUs = false;
-            v.LockStatus = VehicleLockStatus.Unlocked;
+            Unlock(v, st, false);
             player.Task.EnterVehicle(v, VehicleSeat.Driver);
             Notification.Show("~g~Mo khoa thanh cong.");
         }
@@ -242,17 +306,42 @@ namespace VehicleTheft
             Function.Call(Hash.START_VEHICLE_ALARM, v);
         }
 
+        /// <summary>Thao tác hỏng: xe có báo động thì hú còi và bị báo án; không có thì chỉ bị báo án khi có người thấy.</summary>
+        private void FailNoise(Vehicle v, CarState st, string crime)
+        {
+            if (st.Alarm)
+            {
+                TriggerAlarm(v);
+                ModBus.ReportCrime(crime, 1, v.Position, false);
+            }
+            else if (ModUtil.Rng.Next(100) < 30) ModBus.ReportCrime(crime, 1, v.Position, false);
+        }
+
+        private static void Unlock(Vehicle v, CarState st, bool keyCopied)
+        {
+            st.LockedByUs = false;
+            v.LockStatus = VehicleLockStatus.Unlocked;
+            if (keyCopied) st.Hotwired = true; // có chìa: không cần câu điện
+        }
+
         // ------------------------------------------------------------------ câu điện
 
         private void OnEnteredDriverSeat(Vehicle v)
         {
             CarState st = StateOf(v);
-            if (st == null || !st.Parked || st.Hotwired || !Eligible(v)) return;
+            if (st == null || !st.Parked || !Eligible(v)) return;
+            if (st.Hotwired)
+            {
+                // Đã có chìa (sao chép) hoặc đã câu điện lần trước: nổ máy luôn
+                Function.Call(Hash.SET_VEHICLE_ENGINE_ON, v, true, false, true);
+                if (_trackedCar != v) StartTracker(v, st);
+                return;
+            }
 
-            var (_, _, hotwireMs) = Difficulty(v);
+            _hotwireCopier = HasTool(ToolCloner);
             _hotwireCar = v;
             _hotwireStart = Game.GameTime;
-            _hotwireDuration = hotwireMs;
+            _hotwireDuration = _hotwireCopier ? TheftRules.CopierMs(st.Tier) : HotwireMs(v, st.Tier);
             Function.Call(Hash.SET_VEHICLE_ENGINE_ON, v, false, true, true);
             if (ModUtil.RequestAnimDict("veh@std@ds@base"))
                 ModUtil.PlayerPed.Task.PlayAnimation("veh@std@ds@base", "hotwire", 4f, -1, AnimationFlags.Loop | AnimationFlags.Secondary);
@@ -268,15 +357,18 @@ namespace VehicleTheft
             Function.Call(Hash.SET_VEHICLE_ENGINE_ON, v, false, true, true);
 
             int elapsed = Game.GameTime - _hotwireStart;
-            _hud.Caption = $"Dang cau dien... ~y~{Math.Min(100, elapsed * 100 / _hotwireDuration)}%";
+            int pct = Math.Min(100, elapsed * 100 / _hotwireDuration);
+            _hud.Caption = _hotwireCopier ? $"Dang sao chep chia... ~p~{pct}%" : $"Dang cau dien... ~y~{pct}%";
             _hud.Draw();
             if (elapsed < _hotwireDuration) return;
 
-            StateOf(v).Hotwired = true;
+            CarState st = StateOf(v);
+            st.Hotwired = true;
             _hotwireCar = null;
             player.Task.ClearAll();
             Function.Call(Hash.SET_VEHICLE_ENGINE_ON, v, true, false, true);
-            Notification.Show("~g~Xe da no may.");
+            Notification.Show(_hotwireCopier ? "~g~Da sao chep chia, xe no may." : "~g~Xe da no may.");
+            StartTracker(v, st);
         }
 
         private void CancelHotwire()

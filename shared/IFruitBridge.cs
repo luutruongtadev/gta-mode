@@ -2,24 +2,23 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using GtaMods.Shared;
 
-namespace Economy
+namespace GtaMods.Shared
 {
     /// <summary>
-    /// Ô app BuckUp trên màn hình chính của điện thoại iFruit GỐC, nhờ thư viện "iFruit Jailbreak" (sruckstar, cài riêng).
+    /// Ô app của mod trên màn hình chính điện thoại iFruit GỐC (BuckUp, CarScan...), nhờ thư viện "iFruit Jailbreak" (sruckstar, cài riêng).
     ///
-    /// - Gọi thư viện qua reflection: KHÔNG tham chiếu lúc build, không cài thư viện thì Economy vẫn chạy (dùng phím B như cũ).
+    /// - Gọi thư viện qua reflection: KHÔNG tham chiếu lúc build, không cài thư viện thì mod vẫn chạy bình thường (dùng cách mở cũ).
     /// - Thư viện ghi biến toàn cục của script điện thoại (bộ nhớ game, không phải file); chỉ hỗ trợ bản game có trong
     ///   cơ sở dữ liệu của nó (app trên màn hình chính: GTA V Legacy 1.73 / b3889). Bản khác: <c>appHome.Supported</c> = false → bỏ qua.
     /// - Màn hình app: danh sách cuộn vẽ bằng Scaleform của chính điện thoại (mỗi dòng 1 icon + 1 chuỗi).
-    /// - Lỗi bất kỳ: gỡ ô app, tắt cầu nối, ghi log một lần. Phím B vẫn dùng được.
+    /// - Lỗi bất kỳ: gỡ ô app, tắt cầu nối, ghi log một lần.
     /// </summary>
     internal sealed class IFruitBridge
     {
         private delegate bool SelectFn(out int index);
 
-        private readonly string _name;
+        private readonly string _name, _module;
         private readonly string _iconName;
         private readonly Action _onOpen, _onBack;
         private readonly Action<int> _onSelect;
@@ -38,8 +37,9 @@ namespace Economy
         public bool Active => _app != null && !_dead;
         public bool IsOpen => Active && SafeBool(_isOpen);
 
-        public IFruitBridge(string name, string iconName, Action onOpen, Action<int> onSelect, Action onBack)
+        public IFruitBridge(string module, string name, string iconName, Action onOpen, Action<int> onSelect, Action onBack)
         {
+            _module = module;
             _name = name;
             _iconName = iconName;
             _onOpen = onOpen;
@@ -133,7 +133,7 @@ namespace Economy
             if (!(supported is bool ok) || !ok)
             {
                 _dead = true;
-                Log("Ban game nay chua duoc iFruit Jailbreak ho tro o man hinh chinh -> dung phim B.");
+                Log("Ban game nay chua duoc iFruit Jailbreak ho tro o man hinh chinh.");
                 return;
             }
 
@@ -251,11 +251,11 @@ namespace Economy
 
         private void Fail(string why)
         {
-            Log(why + " -> tat app iFruit, dung phim B.");
+            Log(why + " -> tat o app iFruit.");
             Shutdown();
             _dead = true;
         }
 
-        private static void Log(string msg) => Perf.Log("Economy", "[iFruit] " + msg);
+        private void Log(string msg) => Perf.Log(_module, "[iFruit] " + msg);
     }
 }

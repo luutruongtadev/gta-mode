@@ -53,7 +53,7 @@ namespace Economy
             ModBus.RegisterFunc("BuckUp.TxSeq", () => _txSeq);
             ModBus.RegisterFunc("BuckUp.Tx", () => _txAmount + "|" + _txLabel);
             if (Settings.GetValue("BuckUp", "IFruitHomeApp", true))
-                _ifruitApp = new IFruitBridge("BuckUp", Settings.GetValue("BuckUp", "IFruitAppIcon", "Save"),
+                _ifruitApp = new IFruitBridge("Economy", "BuckUp", Settings.GetValue("BuckUp", "IFruitAppIcon", "Save"),
                     IFruitAppOpened, IFruitAppSelect, IFruitAppBack);
             _buckMenu = new NativeMenu("BuckUp", "Vi dien tu");
             _buckMenu.BannerText.Color = System.Drawing.Color.White;

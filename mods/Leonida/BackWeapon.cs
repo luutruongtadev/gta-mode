@@ -38,7 +38,7 @@ namespace Leonida
             Aborted += (s, e) => Remove();
         }
 
-        private static readonly string[] Separate = { "Backpack.dll", "TrunkInventory.dll", "CarryInteract.dll" };
+        private static readonly string[] Separate = { "Backpack.dll", "TrunkInventory.dll", "CarryInteract.dll", "VehicleTheft.dll" };
 
         /// <summary>Gói Leonida đã chứa các mod này: còn bản DLL riêng trong scripts\ thì chạy hai lần -> báo để xóa.</summary>
         private void WarnDuplicates()

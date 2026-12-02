@@ -28,7 +28,7 @@ mods/
   TrunkInventory/               kho đồ cốp xe & tủ ở nhà: vũ khí, đạn, tiền, vật phẩm
 core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBus, SaveManager, NpcControl...)
   HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
-  VehicleTheft/                 xe đậu bị khóa, đập kính, cạy khóa, câu điện
+  VehicleTheft/                 trộm xe kiểu GTA 6: 3 mức bảo mật, Slim Jim, sao chép chìa, app CarScan
   QuickMask/                    mặt nạ đeo thật + vòng phụ kiện (giữ O), nối với hệ thống nhận diện
   PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
@@ -131,7 +131,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
 | TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · G tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
-| VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
+| VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` | E ở cửa lái xe khóa · N đập kính · M cạy khóa · app CarScan |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · giữ O vòng phụ kiện · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
 | BankRobbery | `BankRobbery.dll`, `BankRobbery.ini`, `GtaMods.Core.dll` | chĩa súng trong Fleeca · giữ E ở quầy / két · PageUp đặt vị trí |
@@ -676,29 +676,49 @@ Các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua �
 
 **Kết hợp với WildAnimals**: mọi thú do WildAnimals sinh ra đều săn được. Còi gọi thú nhờ WildAnimals sinh thú, nên thú dữ được gọi tới sẽ **tấn công thật** (báo sư tử có thể vồ ngược lại thợ săn). Xác thú được giữ tới 300m để bạn bắn tỉa từ xa rồi vẫn kịp tới lột da. Chạy riêng HuntingFishing thì còi vẫn dụ được thú, nhưng thú dữ sẽ không tấn công.
 
-## Mod: VehicleTheft (khóa xe, đập kính, câu điện)
+## Mod: VehicleTheft (trộm xe kiểu GTA 6)
 
-- Xe **đậu ven đường** (tắt máy, không người lái) phần lớn bị **khóa**. Xe càng xịn càng hay khóa: siêu xe 90%, sedan/SUV 70%, xe cũ/van 40–55%. Mô tô không khóa.
-- Gặp xe khóa:
-  - **N – đập kính**: vào xe ngay, nhưng **ồn**. 60% hú còi báo động, và người xung quanh có thể báo cảnh sát.
-  - **M – cạy khóa**: yên lặng nhưng chậm (4–10 giây tùy xe). Mỗi giây có 4% trượt tay làm hú còi. Đang cạy bấm Backspace để bỏ.
-- Vào ghế lái xe đậu thì phải **câu điện** (2,5–9 giây tùy xe) mới nổ máy được. Xe đã câu điện rồi thì lần sau vào là chạy ngay.
-- **Cướp xe đang chạy** (có chìa trong ổ) thì không cần câu điện.
-- Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ và xe do mod khác tạo ra.
-- Khi cài chung với RealisticWanted, chỉ việc đập kính, cạy khóa hỏng hoặc còi hú mới bị tính là tội. Chỉ thử mở cửa xe khóa thì không.
+Cài: `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` (dụng cụ nằm trong kho đồ chung). Có trong gói gộp **Leonida** (khi đó không cài `VehicleTheft.dll` riêng). **Chưa test trong game.**
+
+**Ba mức bảo mật** (theo lớp xe và giá ước tính từ tốc độ tối đa):
+
+| Mức | Khóa | Báo động | Định vị | Slim Jim | Sao chép chìa |
+|---|---|---|---|---|---|
+| Thuong | 40% | 25% | không | 2 lần trúng | 2,5 giây |
+| Tam trung | 65% | 55% | 20% | 3 lần trúng, vùng xanh hẹp hơn | 4 giây |
+| Xe sang (mọi siêu xe) | 90% | 85% | 60% | không dùng được (khóa điện tử) | 6 giây |
+
+- **Chữ thao tác ở cửa lái** (giống cốp xe): đứng cạnh cửa lái xe khóa, mũi tên / lăn chuột để chọn, **E** để làm:
+  - **SLIM JIM**: mini-game, vạch trắng chạy qua lại, bấm **E** khi vạch nằm trong vùng xanh. Đủ số lần trúng thì mở khóa (vào xe vẫn phải câu điện). Trượt tay: xe có báo động thì hú còi và bị báo án; Slim Jim có thể gãy. Backspace để bỏ.
+  - **SAO CHEP CHIA**: **giữ E** vài giây. Mở khóa, vào xe là nổ máy luôn, không cần câu điện. Ngồi ghế lái mà có máy thì "câu điện" thành sao chép chìa, nhanh hơn.
+  - **DAP KINH**: vào ngay, ồn. Xe có báo động thì chắc chắn hú còi.
+  - Phím cũ vẫn dùng được: **N** đập kính, **M** cạy khóa không cần dụng cụ (chậm, mỗi giây 4% trượt tay).
+  - Đứng gần đuôi xe hơn thì hiện chữ của cốp xe như cũ.
+- **Dụng cụ** nằm trong túi trên người (kho đồ chung với túi đeo, cốp xe):
+  - Mua ở **tiệm kim khí YouTool** (Grand Senora, biểu tượng tím trên bản đồ): đứng ở quầy, chọn, bấm E. Slim Jim $250 (tối đa 3), máy sao chép chìa $4,500 (1 cái, dùng mãi).
+  - Hoặc **đặt online trong app CarScan**: đắt hơn 25%, giao vào túi sau 60 giây.
+  - Trả bằng tài khoản BuckUp nếu có Economy, không thì tiền mặt.
+- **App CarScan** (điện thoại F2 của SmartPhone, và ô app trên màn hình chính iFruit gốc nếu cài thư viện iFruit Jailbreak):
+  - Mở app = quét xe đang nhìn. **Thẻ thông tin hiện ngay trên xe** trong 10 giây: tên xe, mức bảo mật, giá, khóa, báo động, định vị, giá bán lại, dụng cụ nên dùng.
+  - Trong app: quét lại, xem đồ nghề đang có, đặt mua online, chỉ đường tới YouTool.
+- **Định vị**: lái xe trộm có định vị khoảng 20 giây thì cảnh sát nhận vị trí, sau đó cứ 45 giây báo lại (tối đa 3 lần).
+- Vào ghế lái xe đậu phải **câu điện** (2,5–9 giây tùy mức). Cướp xe đang chạy (có chìa trong ổ) thì không cần.
+- Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ, xe do mod khác tạo, xe công vụ.
+- Thông số trong `[Theft]`, `[Tools]`, `[MiniGame]`, `[CarScan]` (độ khó mini-game, giá, thời gian giao hàng, vị trí quầy YouTool...).
 
 ## Gói gộp: Leonida (dùng chung với ViceInterface)
 
 **Một DLL duy nhất** cho người dùng HUD ViceInterface: chỉ gồm những tính năng ViceInterface **không có**. **Chưa test trong game.**
 
 Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` vào `GTA V\scripts\`. Không cần DLL kho đồ riêng (đã gộp sẵn bên trong).
-**Xóa** `Backpack.dll`, `TrunkInventory.dll`, `CarryInteract.dll`, `LeonidaHud.dll` nếu còn trong `scripts\` (Leonida báo khi phát hiện bản riêng).
+**Xóa** `Backpack.dll`, `TrunkInventory.dll`, `CarryInteract.dll`, `VehicleTheft.dll`, `LeonidaHud.dll` nếu còn trong `scripts\` (Leonida báo khi phát hiện bản riêng).
 
 | Có trong Leonida | Từ mod |
 |---|---|
 | Túi đeo: tăng sức chứa, vòng túi đồ (giữ I), túi dạng lưới, chỉnh vị trí túi (F7) | Backpack |
 | Cốp xe kiểu GTA 6: LOADOUT, đồ đạc, phá khóa (giữ E), tủ đồ ở nhà (G) | TrunkInventory |
 | Vác người (J), cất xác vào cốp, cướp ví (K), bắt quỳ (L), ngồi thụp (Ctrl) | CarryInteract |
+| Trộm xe kiểu GTA 6: 3 mức bảo mật, Slim Jim, sao chép chìa, đập kính (N), cạy khóa (M), app CarScan | VehicleTheft |
 | Súng dài đeo sau lưng (`[Visual] WeaponOnBack`) | bản độc lập, không cần WeaponSystem |
 
 | Không đưa vào (ViceInterface đã có) |
@@ -706,7 +726,7 @@ Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` vào `GTA V\scrip
 | Sao truy nã + icon nhận diện, đạn, vòng súng (TAB), radio (Q), banner rẽ / thẻ xe, nhắc lên xe, xăng, tiền ví + ngân hàng, radar → giữ nguyên ViceInterface |
 
 - Tất cả thông số và phím nằm trong **một file `Leonida.ini`**.
-- Bật / tắt từng phần trong `GtaMods.ini` `[Modules]`: `Backpack`, `TrunkInventory`, `CarryInteract` (thiếu dòng = bật).
+- Bật / tắt từng phần trong `GtaMods.ini` `[Modules]`: `Backpack`, `TrunkInventory`, `CarryInteract`, `VehicleTheft` (thiếu dòng = bật).
 - Các mod riêng lẻ vẫn còn trong repo cho ai muốn cài từng cái.
 
 ## Mod: LeonidaHud (HUD phong cách GTA 6)
