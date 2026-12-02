@@ -84,7 +84,7 @@ namespace LeonidaHud
 
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
-            Aborted += (s, e) => { CloseWheels(); SaveMoney(true); RemoveStationBlips(); };
+            Aborted += (s, e) => { CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); SaveMoney(true); RemoveStationBlips(); };
         }
 
         private static int Clamp255(int v) => v < 0 ? 0 : v > 255 ? 255 : v;
@@ -101,6 +101,7 @@ namespace LeonidaHud
             _now = Game.GameTime;
             Ped me = Game.Player.Character;
             if (me == null || !me.Exists()) return;
+            EnsureNormalTime();
 
             // Logic chạy cả khi ẩn HUD (tiền vẫn theo dõi, xăng vẫn tiêu)
             if (_modMoney) UpdateMoney();
@@ -118,7 +119,7 @@ namespace LeonidaHud
             ComputeRadar();
             if (_hideVanilla) HideVanilla();
 
-            if (UpdateWheels(me)) return; // vòng chọn đang mở: chỉ vẽ vòng
+            if (UpdateWheelsSafe(me)) return; // vòng chọn đang mở: chỉ vẽ vòng
 
             if (_modRadar) DrawRadar();
             float right = 1f - SafeMargin() - Draw.W(0.012f);

@@ -21,7 +21,8 @@ namespace LeonidaHud
         private readonly List<string> _stationNames = new List<string>();
         private readonly List<int> _stationIndex = new List<int>();
         private float _wheelTimeScale, _cx, _cy;
-        private bool _weaponOpen, _radioOpen;
+        private bool _weaponOpen, _radioOpen, _slowed, _wheelBroken;
+        private int _wheelErrors;
         private int _wheelSel, _radioSel;
         private string _selName = "", _selAmmo = "";
 
@@ -48,6 +49,39 @@ namespace LeonidaHud
             }
         }
 
+        /// <summary>Chậm thời gian khi mở vòng (WheelTimeScale = 1.0 thì không chậm). Luôn trả lại tốc độ thường khi đóng.</summary>
+        private void SetSlow(bool on)
+        {
+            if (on && _wheelTimeScale < 0.999f) { Function.Call(Hash.SET_TIME_SCALE, _wheelTimeScale); _slowed = true; }
+            else if (!on && _slowed) { Function.Call(Hash.SET_TIME_SCALE, 1f); _slowed = false; }
+        }
+
+        /// <summary>Chốt an toàn: không vòng nào mở mà thời gian vẫn chậm -> trả về bình thường.</summary>
+        private void EnsureNormalTime()
+        {
+            if (_slowed && !_weaponOpen && !_radioOpen) SetSlow(false);
+        }
+
+        /// <summary>Gọi vòng chọn có bắt lỗi: lỗi thì đóng vòng, trả tốc độ thời gian; lỗi 3 lần thì tắt vòng (dùng vòng gốc của game).</summary>
+        private bool UpdateWheelsSafe(Ped me)
+        {
+            if (_wheelBroken) return false;
+            try { return UpdateWheels(me); }
+            catch (Exception ex)
+            {
+                _weaponOpen = _radioOpen = false;
+                SetSlow(false);
+                if (++_wheelErrors >= 3)
+                {
+                    _wheelBroken = true;
+                    GTA.UI.Notification.Show("~r~LeonidaHud:~s~ vong chon gap loi, da tat (dung vong goc). Loi: " + ex.GetType().Name + " - " + ex.Message);
+                }
+                return false;
+            }
+        }
+
+        private static bool KeyboardInput() => Game.LastInputMethod == InputMethod.MouseAndKeyboard;
+
         /// <summary>Xử lý hai vòng chọn. Trả về true nếu một vòng đang mở (khi đó chỉ vẽ vòng).</summary>
         private bool UpdateWheels(Ped me)
         {
@@ -57,7 +91,8 @@ namespace LeonidaHud
                 Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, CtrlWeaponWheel, true);
                 GTA.UI.Hud.HideComponentThisFrame(GTA.UI.HudComponent.WeaponWheel);
                 GTA.UI.Hud.HideComponentThisFrame(GTA.UI.HudComponent.WeaponWheelStats);
-                bool held = Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, CtrlWeaponWheel) && !me.IsDead && !Game.IsControlPressed(GTA.Control.Aim);
+                bool held = Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, CtrlWeaponWheel) && !me.IsDead && !Game.IsControlPressed(GTA.Control.Aim)
+                            && (!KeyboardInput() || Game.IsKeyPressed(System.Windows.Forms.Keys.Tab));
                 if (held && !_weaponOpen) OpenWeaponWheel(me);
                 else if (!held && _weaponOpen) CloseWeaponWheel(me, true);
                 if (_weaponOpen) { DrawWeaponWheel(me); return true; }
@@ -66,7 +101,8 @@ namespace LeonidaHud
             {
                 Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, CtrlRadioWheel, true);
                 GTA.UI.Hud.HideComponentThisFrame((GTA.UI.HudComponent)16);
-                bool held = Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, CtrlRadioWheel);
+                bool held = Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, CtrlRadioWheel)
+                            && (!KeyboardInput() || Game.IsKeyPressed(System.Windows.Forms.Keys.Q));
                 if (held && !_radioOpen) OpenRadio();
                 else if (!held && _radioOpen) CloseRadio(me, true);
                 if (_radioOpen) { DrawRadio(); return true; }
@@ -77,6 +113,7 @@ namespace LeonidaHud
 
         private void CloseWheels()
         {
+            SetSlow(false);
             if (_weaponOpen) CloseWeaponWheel(Game.Player.Character, false);
             if (_radioOpen) CloseRadio(Game.Player.Character, false);
         }
@@ -134,7 +171,7 @@ namespace LeonidaHud
             _wheelSel = Math.Max(0, CategoryOf(cur));
             _cx = _cy = 0f;
             _weaponOpen = true;
-            Function.Call(Hash.SET_TIME_SCALE, _wheelTimeScale);
+            SetSlow(true);
             RefreshWheelText(me);
             Sound("SELECT");
         }
@@ -142,7 +179,7 @@ namespace LeonidaHud
         private void CloseWeaponWheel(Ped me, bool equip)
         {
             _weaponOpen = false;
-            Function.Call(Hash.SET_TIME_SCALE, 1f);
+            SetSlow(false);
             if (!equip || me == null || !me.Exists()) return;
             List<WeaponHash> list = _cat[_wheelSel];
             if (list.Count == 0) return;
@@ -220,14 +257,14 @@ namespace LeonidaHud
             _radioSel = Math.Max(0, _stationIndex.IndexOf(cur >= 255 ? -1 : cur));
             _cx = _cy = 0f;
             _radioOpen = true;
-            Function.Call(Hash.SET_TIME_SCALE, _wheelTimeScale);
+            SetSlow(true);
             Sound("SELECT");
         }
 
         private void CloseRadio(Ped me, bool tune)
         {
             _radioOpen = false;
-            Function.Call(Hash.SET_TIME_SCALE, 1f);
+            SetSlow(false);
             if (!tune || _radioSel < 0 || _radioSel >= _stationIndex.Count) return;
             Vehicle v = me?.CurrentVehicle;
             int idx = _stationIndex[_radioSel];
