@@ -50,6 +50,7 @@ Không preset nào tăng mật độ dân cư hay nâng đồ họa.
 | BankRobbery | LOW | Chỉ hoạt động trong 40m quanh ngân hàng (kiểm tra 1s); khi cướp: HUD + phím mỗi frame | Không tạo NPC; dùng người có sẵn trong ngân hàng (giữ quyền qua NpcControl) | — |
 | Focus | LOW (MEDIUM khi đang tập trung) | Chỉ khi giữ phím: quét người trong 40–100m mỗi 300ms (SharedScan, 1 phép kiểm tra tầm nhìn / người), tối đa 40 dấu vẽ mỗi frame | Không tạo NPC; không làm gì khi không dùng | Kiểm tra tầm nhìn nhiều người ở chỗ đông |
 | Valuables | LOW | Quét người gần 4m mỗi 250ms (SharedScan); đồ rơi: tạo vật thể khi < 120m, mũi tên khi < 40m (tối đa 40 món) | NPC chỉ quanh tiệm cầm đồ / Vangelico / điểm hẹn / nhà giàu khi bạn ở gần, trong ngân sách chung | Tạo vật thể đồ rơi có thể khựng nhẹ lần đầu tải model |
+| Leonida (gói gộp) | LOW | = Backpack + TrunkInventory + CarryInteract (cùng mã nguồn, cùng nhịp quét) + súng sau lưng: 400ms, ~40 native kiểm tra súng (danh sách dựng một lần) | 1 vật thể súng trên lưng, tắt khi `CosmeticAllowed` = false / ngồi xe / nhiệm vụ | — |
 | Backpack | LOW | Kiểm tra túi trên người và tiệm quần áo gần (13 điểm) mỗi 500ms; túi dạng lưới: chỉ vẽ khi mở, dựng lại 1s | Không tạo NPC; 1 vật thể gắn trên người, xóa khi lên xe | — |
 | Pets | LOW | 1 thú cưng; kiểm tra 500ms, bảo vệ chủ 1s | Thú cưng được tính vào ngân sách NPC chung | — |
 | XeOm | LOW | Chỉ chạy khi bật app; cập nhật cuốc 250ms; theo dõi va chạm mỗi frame khi đang chở (2 native) | Tối đa 1 NPC (khách / người nhận đồ) | — |

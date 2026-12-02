@@ -125,6 +125,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | SmartPhone | `SmartPhone.dll`, `SmartPhone.ini` | F2 mở điện thoại · mũi tên · Enter · Backspace |
 | Social | `Social.dll`, `Social.ini`, `GtaMods.Core.dll` | app MXH trong điện thoại · Home quay clip / kết thúc live |
 | Jobs | `Jobs.dll`, `Jobs.ini`, `GtaMods.Core.dll` | app Phi vu (hoặc End) · giữ E lấy tiền |
+| **Leonida** (gói gộp) | `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` | F7 túi · giữ I vòng túi đồ · E cốp xe · J vác người · Ctrl ngồi thụp |
 | LeonidaHud | `LeonidaHud.dll`, `LeonidaHud.ini`, thư mục `LeonidaHud\` (icon) | giữ TAB vòng súng · giữ Q radio · Delete bật/tắt |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
@@ -679,6 +680,28 @@ Các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua �
 - **Cướp xe đang chạy** (có chìa trong ổ) thì không cần câu điện.
 - Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ và xe do mod khác tạo ra.
 - Khi cài chung với RealisticWanted, chỉ việc đập kính, cạy khóa hỏng hoặc còi hú mới bị tính là tội. Chỉ thử mở cửa xe khóa thì không.
+
+## Gói gộp: Leonida (dùng chung với ViceInterface)
+
+**Một DLL duy nhất** cho người dùng HUD ViceInterface: chỉ gồm những tính năng ViceInterface **không có**. **Chưa test trong game.**
+
+Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` vào `GTA V\scripts\`. Không cần DLL kho đồ riêng (đã gộp sẵn bên trong).
+**Xóa** `Backpack.dll`, `TrunkInventory.dll`, `CarryInteract.dll`, `LeonidaHud.dll` nếu còn trong `scripts\` (Leonida báo khi phát hiện bản riêng).
+
+| Có trong Leonida | Từ mod |
+|---|---|
+| Túi đeo: tăng sức chứa, vòng túi đồ (giữ I), túi dạng lưới, chỉnh vị trí túi (F7) | Backpack |
+| Cốp xe kiểu GTA 6: LOADOUT, đồ đạc, phá khóa (giữ E), tủ đồ ở nhà (Page Down) | TrunkInventory |
+| Vác người (J), cất xác vào cốp, cướp ví (K), bắt quỳ (L), ngồi thụp (Ctrl) | CarryInteract |
+| Súng dài đeo sau lưng (`[Visual] WeaponOnBack`) | bản độc lập, không cần WeaponSystem |
+
+| Không đưa vào (ViceInterface đã có) |
+|---|
+| Sao truy nã + icon nhận diện, đạn, vòng súng (TAB), radio (Q), banner rẽ / thẻ xe, nhắc lên xe, xăng, tiền ví + ngân hàng, radar → giữ nguyên ViceInterface |
+
+- Tất cả thông số và phím nằm trong **một file `Leonida.ini`**.
+- Bật / tắt từng phần trong `GtaMods.ini` `[Modules]`: `Backpack`, `TrunkInventory`, `CarryInteract` (thiếu dòng = bật).
+- Các mod riêng lẻ vẫn còn trong repo cho ai muốn cài từng cái.
 
 ## Mod: LeonidaHud (HUD phong cách GTA 6)
 
