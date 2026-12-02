@@ -54,7 +54,7 @@ namespace TrunkInventory
         {
             _defaultCarryKg = Settings.GetValue("Inventory", "CarryWeightKgWithoutWeaponSystem", 30f);
             _loseOnDestroy = Features.Feature(ModName, "LoseItemsOnDestroy") && Settings.GetValue("Inventory", "LoseItemsOnDestroy", true);
-            _homeKey = Settings.GetValue("Keys", "HomeLocker", System.Windows.Forms.Keys.PageDown);
+            _homeKey = Settings.GetValue("Keys", "HomeLocker", System.Windows.Forms.Keys.G);
             _trunkKey = Settings.GetValue("Keys", "Trunk", System.Windows.Forms.Keys.E);
             _homeRadius = Settings.GetValue("Inventory", "HomeRadius", 25f);
             _animations = Settings.GetValue("Inventory", "Animations", true);
@@ -76,6 +76,10 @@ namespace TrunkInventory
 
         private Container PlayerContainer() =>
             WeaponRules.PlayerContainer?.Invoke() ?? Inventory.Get(Inventory.PlayerContainerId(Character.Current), _defaultCarryKg, true);
+
+        /// <summary>Tên phím dễ hiểu: .NET gọi Page Down là "Next", Page Up là "Prior".</summary>
+        private static string KeyName(System.Windows.Forms.Keys k) =>
+            k == System.Windows.Forms.Keys.Next ? "Page Down" : k == System.Windows.Forms.Keys.Prior ? "Page Up" : k.ToString();
 
         // ------------------------------------------------------------------ vòng lặp
 
@@ -121,7 +125,7 @@ namespace TrunkInventory
             if (_nearHome >= 0 && _nearHome != _announcedHome)
             {
                 _announcedHome = _nearHome;
-                Notification.Show($"~b~{Trunks.Homes[_nearHome].Name}:~s~ nhan ~y~{_homeKey}~s~ de mo tu do.");
+                Notification.Show($"~b~{Trunks.Homes[_nearHome].Name}:~s~ nhan ~y~{KeyName(_homeKey)}~s~ de mo tu do.");
             }
             else if (_nearHome < 0) _announcedHome = -1;
 

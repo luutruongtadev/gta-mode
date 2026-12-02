@@ -129,7 +129,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | LeonidaHud | `LeonidaHud.dll`, `LeonidaHud.ini`, thư mục `LeonidaHud\` (icon) | giữ TAB vòng súng · giữ Q radio · Delete bật/tắt |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
-| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · Page Down tủ đồ ở nhà |
+| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · G tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini` | N đập kính · M cạy khóa |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · giữ O vòng phụ kiện · Shift+O đổi mặt nạ |
@@ -620,7 +620,7 @@ Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ
 - **Sức chứa theo loại xe**: siêu xe 20 kg, xe thể thao 30, sedan 60, SUV 90, xe địa hình 120, xe van 200, xe tải 300. Mô tô, thuyền và máy bay không có cốp.
 - Xe bị khóa mà không phải xe của bạn thì không mở được cốp. Dùng VehicleTheft để vào xe trước.
 - Cốp **xe cá nhân** và **xe bạn vừa lái** được lưu qua các lần chơi. Xe bị **phá hủy** thì mất đồ trong cốp (tắt được).
-- **Tủ đồ ở nhà** của Michael, Franklin và Trevor: bấm **Page Down** ở bất kỳ đâu trong hoặc gần nhà (trong khoảng 25m; không dùng F4 vì F4 là phím console của ScriptHookVDotNet). Lúc về tới nhà có thông báo nhắc phím. Đổi phím và bán kính trong `TrunkInventory.ini`.
+- **Tủ đồ ở nhà** của Michael, Franklin và Trevor: bấm **G** ở bất kỳ đâu trong hoặc gần nhà (trước đây là Page Down, nhiều bàn phím laptop không có) (trong khoảng 25m; không dùng F4 vì F4 là phím console của ScriptHookVDotNet). Lúc về tới nhà có thông báo nhắc phím. Đổi phím và bán kính trong `TrunkInventory.ini`.
 - **Động tác**: mở cốp thì nhân vật quay mặt vào cốp, cúi lục đồ; mỗi lần cất hoặc lấy một món có động tác đặt đồ vào. Tắt được bằng `Animations=false`.
 - **Cất túi đang đeo vào cốp / tủ** (cần mod Backpack): tháo túi ra cất trong kho, lúc cần thì lấy ra đeo lại.
 
@@ -691,7 +691,7 @@ Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` vào `GTA V\scrip
 | Có trong Leonida | Từ mod |
 |---|---|
 | Túi đeo: tăng sức chứa, vòng túi đồ (giữ I), túi dạng lưới, chỉnh vị trí túi (F7) | Backpack |
-| Cốp xe kiểu GTA 6: LOADOUT, đồ đạc, phá khóa (giữ E), tủ đồ ở nhà (Page Down) | TrunkInventory |
+| Cốp xe kiểu GTA 6: LOADOUT, đồ đạc, phá khóa (giữ E), tủ đồ ở nhà (G) | TrunkInventory |
 | Vác người (J), cất xác vào cốp, cướp ví (K), bắt quỳ (L), ngồi thụp (Ctrl) | CarryInteract |
 | Súng dài đeo sau lưng (`[Visual] WeaponOnBack`) | bản độc lập, không cần WeaponSystem |
 
