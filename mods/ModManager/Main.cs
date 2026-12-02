@@ -78,7 +78,7 @@ namespace ModManager
             ("Trom xe", "N dap kinh - M cay khoa"),
             ("Vac / tuong tac", "J vac - K cuop - L bat quy - Ctrl ngoi thup - vac nguoi toi cop xe: E > CAT XAC"),
             ("San ban & cau ca", "E lot da - U cau ca - B coi goi thu - I tui do"),
-            ("Kho do", "E sau duoi xe / PageDown tu do: keo tha chuot - T bao duong vu khi"),
+            ("Kho do", "E sau duoi xe / G tu do o nha: keo tha chuot - T bao duong vu khi"),
             ("Tui deo", "Bam I: tui dang luoi (keo tha) - giu I: vong tui do - F7 deo/doi tui"),
             ("Do quy", "E luc soat (chia sung / xac) - app Cho den - E dap tu kinh"),
             ("Ngan hang", "E o ATM - app Ngan hang (F2)"),
