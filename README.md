@@ -129,7 +129,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | LeonidaHud | `LeonidaHud.dll`, `LeonidaHud.ini`, thư mục `LeonidaHud\` (icon) | giữ TAB vòng súng · giữ Q radio · Delete bật/tắt |
 | ~~WeaponLimit~~ (cũ) | thay bằng WeaponSystem + TrunkInventory | — |
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
-| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E sau đuôi xe · G tủ đồ ở nhà |
+| TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll`, thư mục `GtaModsItems\` | E sau đuôi xe · G tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
 | VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` | E ở cửa lái xe khóa · N đập kính · M cạy khóa · app CarScan |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · giữ O vòng phụ kiện · Shift+O đổi mặt nạ |
@@ -139,7 +139,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | Pets | `Pets.dll`, `Pets.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F5 ra lệnh · E vuốt ve |
 | Business | `Business.dll`, `Business.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | F9 quản lý · E tại cơ sở |
 | ModManager | `ModManager.dll`, `ModManager.ini`, `LemonUI.SHVDN3.dll` | F8 menu bật / tắt |
-| Backpack | `Backpack.dll`, `Backpack.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | giữ I vòng túi đồ · F7 đeo / đổi / tháo túi · E nhặt đồ |
+| Backpack | `Backpack.dll`, `Backpack.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll`, thư mục `GtaModsItems\` | giữ I vòng túi đồ · F7 đeo / đổi / tháo túi · E nhặt đồ |
 | Focus | `Focus.dll`, `Focus.ini`, `GtaMods.Core.dll` | giữ X tập trung · ngắm để đánh dấu · bóp cò bắn liên tiếp |
 | Valuables | `Valuables.dll`, `Valuables.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lục soát / đập tủ kính / bán đồ · giữ E phá két · app Chợ đen |
 | *(cấu hình chung, khuyên dùng)* | `GtaMods.ini` | — |
@@ -710,7 +710,7 @@ Cài: `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` (dụng cụ n�
 
 **Một DLL duy nhất** cho người dùng HUD ViceInterface: chỉ gồm những tính năng ViceInterface **không có**. **Chưa test trong game.**
 
-Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` vào `GTA V\scripts\`. Không cần DLL kho đồ riêng (đã gộp sẵn bên trong).
+Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` và thư mục `GtaModsItems\` (icon vật phẩm) vào `GTA V\scripts\`. Không cần DLL kho đồ riêng (đã gộp sẵn bên trong).
 **Xóa** `Backpack.dll`, `TrunkInventory.dll`, `CarryInteract.dll`, `VehicleTheft.dll`, `LeonidaHud.dll` nếu còn trong `scripts\` (Leonida báo khi phát hiện bản riêng).
 
 | Có trong Leonida | Từ mod |
@@ -726,6 +726,10 @@ Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` vào `GTA V\scrip
 | Sao truy nã + icon nhận diện, đạn, vòng súng (TAB), radio (Q), banner rẽ / thẻ xe, nhắc lên xe, xăng, tiền ví + ngân hàng, radar → giữ nguyên ViceInterface |
 
 - Tất cả thông số và phím nằm trong **một file `Leonida.ini`**.
+- **Hình vật phẩm trong túi đồ / cốp xe** (thay cho chữ cái đầu):
+  - Súng và tiền: dùng **ảnh có sẵn trong game** (bộ ảnh cửa hàng súng). Mod kiểm tra lúc chạy, tên ảnh không có ở bản game của bạn thì tự chuyển sang icon tự vẽ.
+  - Món khác (thịt, cá, da, túi, đạn, đồ giá trị, Slim Jim, máy sao chép chìa, đồ lặt vặt) và súng không có ảnh game: icon tự vẽ trong `scripts\GtaModsItems\`.
+  - Muốn ảnh khác: thay file PNG cùng tên trong `GtaModsItems\` (PNG nền trong suốt, vuông). Thiếu file thì hiện chữ cái như cũ.
 - Bật / tắt từng phần trong `GtaMods.ini` `[Modules]`: `Backpack`, `TrunkInventory`, `CarryInteract`, `VehicleTheft` (thiếu dòng = bật).
 - Các mod riêng lẻ vẫn còn trong repo cho ai muốn cài từng cái.
 

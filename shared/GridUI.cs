@@ -11,6 +11,7 @@ namespace GtaMods.Shared
     internal sealed class GridEntry
     {
         public string Label = "", Sub = "", Icon = "?";
+        public string ItemId { get; set; } // mã vật phẩm: có thì vẽ hình (ItemIcons), không có / chưa có hình thì vẽ chữ Icon
         public Color Color = Color.FromArgb(255, 70, 80, 100);
         public int Quantity = 1;
         public bool Splittable { get; set; }  // xếp chồng: Shift = kéo một nửa, Ctrl = kéo 1
@@ -417,7 +418,8 @@ namespace GtaMods.Shared
         private void DrawEntry(GridEntry e, float cx, float cy, int alpha)
         {
             Rect(cx, cy, CellW * 0.88f, _cellH * 0.88f, Color.FromArgb(alpha * e.Color.A / 255, e.Color.R, e.Color.G, e.Color.B));
-            Text(e.Icon, cx, cy - _cellH * 0.32f, 0.42f, Color.FromArgb(alpha, 255, 255, 255), true);
+            if (!ItemIcons.Draw(e.ItemId, cx, cy - _cellH * 0.06f, _cellH * 0.62f, CellW * 0.8f, alpha, _aspect))
+                Text(e.Icon, cx, cy - _cellH * 0.32f, 0.42f, Color.FromArgb(alpha, 255, 255, 255), true);
             if (e.Quantity > 1) Text(e.Quantity >= 10000 ? (e.Quantity / 1000) + "k" : "x" + e.Quantity, cx + CellW * 0.42f, cy + _cellH * 0.12f, 0.24f, Color.FromArgb(alpha, 255, 240, 160), false, 0f, true);
         }
 

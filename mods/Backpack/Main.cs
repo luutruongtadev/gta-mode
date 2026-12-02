@@ -246,6 +246,7 @@ namespace Backpack
                     Title = Fit(Inventory.DisplayName(s), 14),
                     Sub = $"{Inventory.StackWeight(s):0.##} kg" + (value > 0 ? $"  -  ~${value:N0}" : "") + (s.Quantity > 1 ? $"  -  x{s.Quantity}" : "") + (hot ? "  -  ~r~DO NONG~s~" : ""),
                     Icon = IconOf(s),
+                    ItemId = s.Id,
                     Color = s.Id.StartsWith("val:") ? Color.FromArgb(255, 150, 110, 20) : s.Id.StartsWith("loot:") ? Color.FromArgb(255, 40, 120, 60) : Color.FromArgb(255, 70, 80, 100),
                     Tag = s,
                 });

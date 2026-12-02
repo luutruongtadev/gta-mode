@@ -17,6 +17,8 @@ for proj in "$root"/mods/*/*.csproj; do
   grep -q 'ProjectReference.*GtaMods.Core' "$proj" && cp "$rel/GtaMods.Core.dll" "$stage/scripts/"
   # Thư mục tài nguyên riêng của mod (icon...) -> scripts\<TenMod>\
   [[ -d "$rel/$name" ]] && cp -r "$rel/$name" "$stage/scripts/"
+  # Icon vật phẩm dùng chung của kho đồ (túi đồ, cốp xe) -> scripts\GtaModsItems\
+  case "$name" in Backpack|TrunkInventory|Leonida) [[ -d "$rel/GtaModsItems" ]] && cp -r "$rel/GtaModsItems" "$stage/scripts/";; esac
   (cd "$stage" && zip -qr "$out/$name.zip" scripts)
   rm -rf "$stage"
   echo "  $name.zip"

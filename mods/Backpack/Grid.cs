@@ -57,7 +57,7 @@ namespace Backpack
             ItemDef def = Inventory.Def(s.Id);
             return new GridEntry
             {
-                Label = name, Sub = ItemVisuals.Describe(s, minute), Icon = ItemVisuals.Icon(s.Id, name), Color = ItemVisuals.ColorOf(s.Id),
+                Label = name, Sub = ItemVisuals.Describe(s, minute), Icon = ItemVisuals.Icon(s.Id, name), ItemId = s.Id, Color = ItemVisuals.ColorOf(s.Id),
                 Quantity = s.Quantity, Splittable = def == null || def.Stackable, Slot = ItemVisuals.Slot(s), Tag = s,
             };
         }

@@ -67,7 +67,7 @@ namespace TrunkInventory
             ItemDef def = Inventory.Def(s.Id);
             return new GridEntry
             {
-                Label = name, Sub = ItemVisuals.Describe(s, minute), Icon = ItemVisuals.Icon(s.Id, name), Color = ItemVisuals.ColorOf(s.Id),
+                Label = name, Sub = ItemVisuals.Describe(s, minute), Icon = ItemVisuals.Icon(s.Id, name), ItemId = s.Id, Color = ItemVisuals.ColorOf(s.Id),
                 Quantity = s.Quantity, Splittable = def == null || def.Stackable, Slot = ItemVisuals.Slot(s), Tag = s,
             };
         }
@@ -77,7 +77,7 @@ namespace TrunkInventory
             _bodySlots.TryGetValue(b.Key, out int slot);
             return new GridEntry
             {
-                Label = label, Sub = sub, Icon = ItemVisuals.Icon(id, label), Color = ItemVisuals.ColorOf(id), Quantity = qty,
+                Label = label, Sub = sub, Icon = ItemVisuals.Icon(id, label), ItemId = id, Color = ItemVisuals.ColorOf(id), Quantity = qty,
                 Splittable = b.Kind == "a" || b.Kind == "c", Slot = _bodySlots.ContainsKey(b.Key) ? slot : -1, Tag = b,
             };
         }

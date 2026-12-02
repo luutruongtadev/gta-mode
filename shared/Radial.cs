@@ -9,6 +9,7 @@ namespace GtaMods.Shared
     internal sealed class RadialItem
     {
         public string Title = "", Sub = "", Icon = "";
+        public string ItemId { get; set; } // mã vật phẩm: có thì vẽ hình (ItemIcons) thay cho chữ Icon
         public Color Color = Color.FromArgb(255, 55, 60, 72);
         public bool Enabled = true;
         public object Tag { get; set; }
@@ -123,7 +124,8 @@ namespace GtaMods.Shared
                 if (sel) Rect(x, y, bw + 0.008f, bh + 0.012f, Accent);
                 Color c = it.Enabled ? it.Color : Color.FromArgb(200, 45, 45, 48);
                 Rect(x, y, bw, bh, sel ? Color.FromArgb(255, Math.Min(255, c.R + 40), Math.Min(255, c.G + 40), Math.Min(255, c.B + 40)) : Color.FromArgb(225, c.R, c.G, c.B));
-                Text(it.Icon, x, y - 0.026f, 0.5f, it.Enabled ? Color.White : Color.Gray, true, 0f);
+                if (!ItemIcons.Draw(it.ItemId, x, y, bh * 0.7f, bw * 0.85f, it.Enabled ? 255 : 120, aspect))
+                    Text(it.Icon, x, y - 0.026f, 0.5f, it.Enabled ? Color.White : Color.Gray, true, 0f);
                 Text(it.Title, x, y + bh / 2f + 0.004f, 0.26f, sel ? Accent : Color.White, true, 0f);
             }
         }

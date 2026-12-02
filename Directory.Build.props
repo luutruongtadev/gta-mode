@@ -24,6 +24,17 @@
     <Compile Include="$(MSBuildThisFileDirectory)shared\*.cs" Link="Shared\%(Filename)%(Extension)" Condition="'$(MSBuildProjectName)' != 'LeonidaMapTool'" />
   </ItemGroup>
 
+  <!-- Icon vật phẩm của kho đồ (tools/icons/make_item_icons.py) -> scripts\GtaModsItems\ (mod có túi đồ / cốp xe) -->
+  <Target Name="CopyItemIcons" AfterTargets="Build"
+          Condition="'$(MSBuildProjectName)' == 'Backpack' Or '$(MSBuildProjectName)' == 'TrunkInventory' Or '$(MSBuildProjectName)' == 'Leonida'">
+    <ItemGroup>
+      <GtaItemIcon Include="$(MSBuildThisFileDirectory)shared\items\*.png" />
+    </ItemGroup>
+    <Copy SourceFiles="@(GtaItemIcon)" DestinationFolder="$(DistDir)GtaModsItems" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(GtaItemIcon)" DestinationFolder="$(GTA5Dir)\scripts\GtaModsItems" SkipUnchangedFiles="true"
+          Condition="'$(GTA5Dir)' != '' And Exists('$(GTA5Dir)')" />
+  </Target>
+
   <!-- Cấu hình cá nhân (đường dẫn GTA V...) - file này bị gitignore -->
   <Import Project="$(MSBuildThisFileDirectory)Directory.Build.user.props"
           Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
