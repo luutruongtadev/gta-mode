@@ -15,12 +15,10 @@ namespace LeonidaHud
         private static string _dir;
         private static readonly Dictionary<string, CustomSprite> Cache = new Dictionary<string, CustomSprite>();
         private static readonly HashSet<string> Missing = new HashSet<string>();
-        private static readonly string[] RingNames = new string[37];
 
         public static void Init(string baseDirectory)
         {
             _dir = Path.Combine(baseDirectory, Folder);
-            for (int i = 0; i < RingNames.Length; i++) RingNames[i] = "ring_" + i.ToString("00");
         }
 
         private static CustomSprite Get(string name)
@@ -53,12 +51,5 @@ namespace LeonidaHud
             return true;
         }
 
-        /// <summary>Vòng tiến độ (0..1) - 37 nấc.</summary>
-        public static bool Ring(float ratio, float x, float y, float h, Color c)
-        {
-            int i = (int)(ratio * 36f + 0.5f);
-            if (i < 0) i = 0; else if (i > 36) i = 36;
-            return Draw(RingNames[i], x, y, h, c);
-        }
     }
 }

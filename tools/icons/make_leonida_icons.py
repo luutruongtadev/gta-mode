@@ -42,25 +42,8 @@ g = Image.new("L", (BIG, BIG), 0); ImageDraw.Draw(g).ellipse((96, 96, 416, 416),
 g = g.filter(ImageFilter.GaussianBlur(70)); im.putalpha(g)
 im = Image.merge("RGBA", (Image.new("L", (BIG, BIG), 255),) * 3 + (g,)); save(im, "glow")
 
-# --- hình tròn đặc (nền icon) và vòng tiến độ 0..36
+# --- hình tròn đặc (nền icon)
 im, d = canvas(); d.ellipse((8, 8, 504, 504), fill=W); save(im, "circle")
-for i in range(37):
-    im, d = canvas()
-    d.ellipse((24, 24, 488, 488), outline=(255, 255, 255, 60), width=44)
-    if i > 0:
-        d.arc((24, 24, 488, 488), -90, -90 + 360 * i / 36, fill=W, width=44)
-    save(im, "ring_%02d" % i)
-
-# --- tiền: ví (hình chữ nhật bo góc + khóa) và ngân hàng (tòa nhà cột)
-im, d = canvas()
-d.rounded_rectangle((40, 120, 472, 420), 60, fill=W)
-d.rounded_rectangle((300, 210, 480, 330), 40, fill=(0, 0, 0, 0))
-d.ellipse((345, 245, 395, 295), fill=W); save(im, "wallet")
-im, d = canvas()
-d.polygon([(256, 40), (476, 160), (36, 160)], fill=W)
-for x in (90, 200, 312, 422):
-    d.rectangle((x - 28, 190, x + 28, 400), fill=W)
-d.rectangle((36, 420, 476, 470), fill=W); save(im, "bank")
 
 # --- trạng thái nhận diện: mặt, xe, trang phục (móc áo), vũ khí
 im, d = canvas(); d.ellipse((166, 60, 346, 240), fill=W); d.pieslice((70, 270, 442, 640), 180, 360, fill=W); save(im, "status_look")
@@ -108,15 +91,7 @@ im, d = canvas()  # lựu đạn
 d.ellipse((120, 150, 400, 470), fill=W); d.rectangle((210, 90, 300, 160), fill=W)
 d.arc((280, 60, 400, 180), 180, 360, fill=W, width=24); save(im, "w_thrown")
 
-# --- xe & xăng: cây xăng, động cơ (cờ lê), điểm đến
-im, d = canvas()
-d.rounded_rectangle((90, 60, 330, 470), 30, fill=W)
-d.rectangle((130, 110, 290, 220), fill=(0, 0, 0, 0))
-d.line([(330, 160), (420, 220), (420, 400), (380, 430)], fill=W, width=34, joint="curve"); save(im, "fuel")
-im, d = canvas()
-d.line([(110, 400), (330, 180)], fill=W, width=70)
-d.ellipse((270, 60, 470, 260), fill=W); d.polygon([(360, 40), (470, 150), (400, 170), (340, 110)], fill=(0, 0, 0, 0))
-d.ellipse((60, 350, 160, 450), fill=W); save(im, "engine")
+# --- điểm đến (banner rẽ)
 im, d = canvas()
 d.ellipse((126, 40, 386, 300), fill=W); d.polygon([(150, 230), (362, 230), (256, 480)], fill=W)
 d.ellipse((206, 120, 306, 220), fill=(0, 0, 0, 0)); save(im, "waypoint")

@@ -10,24 +10,20 @@ namespace LeonidaHud
 {
     /// <summary>
     /// LeonidaHud - giao diện phong cách GTA 6 (code và icon tự làm, không dùng của mod khác).
-    ///  - Radar: khung viền gọn + lớp phủ màu pastel (tắt được).
-    ///  - Tiền: ví + ngân hàng, báo +$ / -$ vài giây, giữ Y để xem.
+    ///  - Radar: khung viền gọn + lớp phủ màu pastel (mặc định tắt, dùng texture game).
     ///  - Sao truy nã: quầng đỏ nhấp nháy khi bị đuổi, sao trắng nhấp nháy khi đang trốn; icon nhận diện (mặt, xe, trang phục, vũ khí).
     ///  - Súng + đạn. Vòng đổi súng (giữ TAB) có icon theo nhóm. Vòng radio (giữ Q trong xe).
-    ///  - Thẻ xe trên radar (hãng + mẫu, đồng hồ máy & xăng), khoảng cách tới điểm đến + tên đường khi lái, banner rẽ.
-    ///  - Nhắc lên xe ở cửa tài xế. Hệ thống xăng, icon can xăng ở mọi cây xăng, menu cây xăng (E đổ xăng / sửa xe).
-    /// Chỉ vẽ HUD và đổ xăng / sửa xe khi người chơi chọn. Không tạo NPC. Ẩn phần HUD gốc trùng chức năng.
+    ///  - Banner rẽ khi lái. Nhắc lên xe ở cửa tài xế.
+    /// Tiền, thẻ xe, tên đường dùng HUD gốc của game (mod không vẽ). Không tạo NPC. Ẩn phần HUD gốc trùng chức năng.
     /// </summary>
     public partial class Main : Script
     {
         private const string ModName = "LeonidaHud";
 
-        private readonly Keys _toggleKey, _moneyKey;
-        private readonly bool _hideVanilla, _imperial, _alwaysMoney;
-        private readonly int _popupMs;
+        private readonly Keys _toggleKey;
+        private readonly bool _hideVanilla, _imperial;
         private readonly Color _accent, _text = Color.FromArgb(245, 250, 248, 255), _dim = Color.FromArgb(175, 215, 210, 230);
-        private readonly Color _red = Color.FromArgb(255, 235, 60, 80), _green = Color.FromArgb(255, 120, 230, 150);
-        private readonly bool _modMoney, _modWanted, _modStatus, _modWeapon, _modRadar, _modVehicle, _modFuel, _modNav, _modWheel, _modRadio, _modPrompt;
+        private readonly bool _modWanted, _modStatus, _modWeapon, _modRadar, _modNav, _modWheel, _modRadio, _modPrompt;
 
         // Radar
         private readonly bool _radarFilter, _radarFrame, _showFrame;
@@ -35,6 +31,7 @@ namespace LeonidaHud
         private readonly float _radarOffX, _radarOffY, _radarW, _radarH;
         private float _rLeft, _rTop, _rWidth, _rHeight; // vùng radar (0..1), tính lại mỗi frame theo vùng an toàn
 
+        private readonly float _navShowWithin;
         private bool _visible = true;
         private int _now;
 
@@ -42,28 +39,23 @@ namespace LeonidaHud
         {
             Icons.Init(BaseDirectory);
             _toggleKey = Settings.GetValue("Keys", "Toggle", Keys.Delete);
-            _moneyKey = Settings.GetValue("Keys", "ShowMoney", Keys.Y);
 
             Draw.Scale = Settings.GetValue("General", "UIScale", 1f);
             Draw.Budget = Settings.GetValue("General", "DrawBudget", 700);
             _imperial = Settings.GetValue("General", "Units", "metric").Equals("imperial", StringComparison.OrdinalIgnoreCase);
             _hideVanilla = Settings.GetValue("General", "HideVanilla", true);
-            _popupMs = Math.Max(1000, (int)(Settings.GetValue("General", "PopupSeconds", 5f) * 1000f));
             _accent = Color.FromArgb(255, Clamp255(Settings.GetValue("General", "AccentR", 255)),
                 Clamp255(Settings.GetValue("General", "AccentG", 105)), Clamp255(Settings.GetValue("General", "AccentB", 180)));
 
-            _modMoney = Settings.GetValue("Modules", "Money", true);
             _modWanted = Settings.GetValue("Modules", "Wanted", true);
             _modStatus = Settings.GetValue("Modules", "StatusIcons", true);
             _modWeapon = Settings.GetValue("Modules", "Ammunition", true);
             _modRadar = Settings.GetValue("Modules", "Radar", false);
-            _modVehicle = Settings.GetValue("Modules", "Vehicle", true);
-            _modFuel = Settings.GetValue("Modules", "Fuel", true);
             _modNav = Settings.GetValue("Modules", "Navigation", true);
             _modWheel = Settings.GetValue("Modules", "WeaponWheel", true);
             _modRadio = Settings.GetValue("Modules", "Radio", true);
             _modPrompt = Settings.GetValue("Modules", "EnterPrompt", true);
-            _alwaysMoney = Settings.GetValue("Money", "AlwaysVisible", false);
+            _navShowWithin = Math.Max(30f, Math.Min(1000f, Settings.GetValue("Navigation", "ShowWithin", 150f)));
 
             _radarFilter = Settings.GetValue("Radar", "Filter", false);
             _radarFrame = Settings.GetValue("Radar", "Frame", false);
@@ -78,14 +70,12 @@ namespace LeonidaHud
             _radarH = Settings.GetValue("Radar", "Height", 0f) / 1080f;
             _showFrame = Settings.GetValue("Radar", "ShowBoundingBox", false);
 
-            InitMoney();
-            InitFuel();
             InitWheels();
             DetectConflicts();
 
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
-            Aborted += (s, e) => { CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); SaveMoney(true); RemoveStationBlips(); };
+            Aborted += (s, e) => { CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); };
         }
 
         /// <summary>
@@ -122,10 +112,6 @@ namespace LeonidaHud
             if (me == null || !me.Exists()) return;
             EnsureNormalTime();
 
-            // Logic chạy cả khi ẩn HUD (tiền vẫn theo dõi, xăng vẫn tiêu)
-            if (_modMoney) UpdateMoney();
-            if (_modFuel) UpdateFuel(me);
-
             bool hidden = !_visible
                 || Function.Call<bool>(Hash.IS_PAUSE_MENU_ACTIVE)
                 || Function.Call<bool>(Hash.IS_HUD_HIDDEN)
@@ -143,18 +129,14 @@ namespace LeonidaHud
             if (_modRadar) DrawRadar();
             float right = 1f - SafeMargin() - Draw.W(0.012f);
             float y = SafeMargin() + 0.02f;
-            if (_modMoney) y = DrawMoney(right, y);
             if (_modWanted) DrawWanted(me, right, y);
             if (_modWeapon) DrawWeapon(me, right);
 
             float stack = _rTop - 0.012f; // các thẻ xếp chồng phía trên radar
             Vehicle veh = me.CurrentVehicle;
             bool driving = veh != null && veh.Exists() && veh.Driver == me;
-            if (_modVehicle && veh != null && veh.Exists()) stack = DrawVehicle(veh, stack);
-            if (_modNav && driving) stack = DrawNavigation(me, stack);
-            if (_modVehicle && driving) DrawDriveInfo(me); // tên đường + khoảng cách: thuộc phần Vehicle
+            if (_modNav && driving) DrawNavigation(me, stack);
             if (_modPrompt && veh == null) DrawEnterPrompt(me);
-            if (_modFuel) DrawStationMenu(me);
         }
 
         private float SafeMargin() => 0.5f * Math.Abs(Function.Call<float>(Hash.GET_SAFE_ZONE_SIZE) - 1f);
@@ -163,19 +145,6 @@ namespace LeonidaHud
         {
             if (_modWanted) Hud.HideComponentThisFrame(HudComponent.WantedStars);
             if (_modWeapon) Hud.HideComponentThisFrame(HudComponent.WeaponIcon);
-            if (_modMoney)
-            {
-                Hud.HideComponentThisFrame(HudComponent.Cash);
-                Hud.HideComponentThisFrame(HudComponent.MpCash);
-                Hud.HideComponentThisFrame(HudComponent.CashChange);
-            }
-            if (_modVehicle)
-            {
-                Hud.HideComponentThisFrame(HudComponent.VehicleName);
-                Hud.HideComponentThisFrame((HudComponent)8);
-                Hud.HideComponentThisFrame(HudComponent.AreaName);
-                Hud.HideComponentThisFrame(HudComponent.StreetName);
-            }
         }
 
         /// <summary>

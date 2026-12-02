@@ -6,71 +6,16 @@ using GTA.Native;
 
 namespace LeonidaHud
 {
-    // Thẻ xe, thông tin khi lái (khoảng cách tới điểm đến + tên đường), banner rẽ, nhắc lên xe.
+    // Banner rẽ khi lái và nhắc lên xe. (Thẻ xe, tên đường, xăng đã bỏ: dùng HUD gốc của game.)
     public partial class Main
     {
-        private int _cardVehicle, _nextDrive, _nextNav, _nextPrompt;
-        private string _makeText = "", _modelText = "", _streetText = "", _distText = "", _turnText = "", _turnDist = "";
+        private int _nextNav, _nextPrompt;
+        private string _turnText = "", _turnDist = "";
         private string _turnIcon = "";
         private Vehicle _promptVehicle;
         private Vector3 _promptDoor;
         // Dùng lại giữa các lần gọi native (không cấp phát mỗi frame)
         private readonly OutputArgument _outA = new OutputArgument(), _outB = new OutputArgument(), _outC = new OutputArgument();
-
-        private float DrawVehicle(Vehicle veh, float bottom)
-        {
-            if (veh.Handle != _cardVehicle)
-            {
-                _cardVehicle = veh.Handle;
-                string make = Function.Call<string>(Hash.GET_MAKE_NAME_FROM_VEHICLE_MODEL, veh.Model.Hash);
-                _makeText = string.IsNullOrEmpty(make) || make == "CARNOTFOUND" ? "" : Game.GetLocalizedString(make).ToUpperInvariant();
-                _modelText = veh.LocalizedName ?? "";
-            }
-            const float h = 0.062f;
-            float top = bottom - h, left = _rLeft, w = _rWidth;
-            Card(left, top, w, h, 255);
-            float tx = left + Draw.W(0.012f);
-            if (_makeText.Length > 0) Draw.Text(_makeText, tx, top + 0.006f, 0.3f, _dim);
-            Draw.Text(_modelText, tx, top + (_makeText.Length > 0 ? 0.022f : 0.014f), 0.48f, _text);
-
-            // Hai đồng hồ tròn: máy và xăng
-            float g = 0.042f, gy = top + h / 2f;
-            float engine = HudRules.Ratio(veh.EngineHealth, 1000f);
-            float gx2 = left + w - Draw.W(g * 0.7f), gx1 = gx2 - Draw.W(g * 1.15f);
-            GaugeIcon(gx1, gy, g, engine, "engine", engine < 0.35f);
-            if (_modFuel && TryGetFuel(veh, out float fuelRatio)) GaugeIcon(gx2, gy, g, fuelRatio, "fuel", fuelRatio < 0.15f);
-            else if (_modFuel) GaugeIcon(gx2, gy, g, 1f, "fuel", false);
-            return top - 0.008f;
-        }
-
-        private void GaugeIcon(float x, float y, float size, float ratio, string icon, bool warn)
-        {
-            Color c = warn ? (HudRules.Blink(_now) ? _red : Color.FromArgb(255, 150, 40, 50)) : _accent;
-            Icons.Draw("circle", x, y, size * 0.92f, Color.FromArgb(170, 10, 8, 18));
-            Icons.Ring(ratio, x, y, size, c);
-            Icons.Draw(icon, x, y, size * 0.45f, warn ? c : _text);
-        }
-
-        /// <summary>Khi lái: tên đường (dưới thẻ xe) và khoảng cách tới điểm đánh dấu.</summary>
-        private void DrawDriveInfo(Ped me)
-        {
-            if (_now >= _nextDrive)
-            {
-                _nextDrive = _now + 500;
-                Vector3 p = me.Position;
-                string street = World.GetStreetName(p);
-                string zone = World.GetZoneLocalizedName(p);
-                _streetText = string.IsNullOrEmpty(street) ? zone : street + (string.IsNullOrEmpty(zone) ? "" : "  |  " + zone);
-                _distText = Game.IsWaypointActive ? HudRules.Distance(p.DistanceTo2D(World.WaypointPosition), _imperial) : "";
-            }
-            float x = _rLeft + _rWidth + Draw.W(0.012f), y = 1f - SafeMargin() - 0.032f;
-            Draw.Text(_streetText, x, y, 0.4f, _text);
-            if (_distText.Length > 0)
-            {
-                Icons.Draw("waypoint", x + Draw.W(0.009f), y - 0.016f, 0.02f, _accent);
-                Draw.Text(_distText, x + Draw.W(0.022f), y - 0.03f, 0.4f, _text);
-            }
-        }
 
         /// <summary>
         /// Banner rẽ (GENERATE_DIRECTIONS_TO_COORD). Mã hướng theo tài liệu native cộng đồng - chưa kiểm chứng trong game:
