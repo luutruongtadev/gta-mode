@@ -56,7 +56,7 @@ namespace LeonidaHud
             _modWanted = Settings.GetValue("Modules", "Wanted", true);
             _modStatus = Settings.GetValue("Modules", "StatusIcons", true);
             _modWeapon = Settings.GetValue("Modules", "Ammunition", true);
-            _modRadar = Settings.GetValue("Modules", "Radar", true);
+            _modRadar = Settings.GetValue("Modules", "Radar", false);
             _modVehicle = Settings.GetValue("Modules", "Vehicle", true);
             _modFuel = Settings.GetValue("Modules", "Fuel", true);
             _modNav = Settings.GetValue("Modules", "Navigation", true);
@@ -65,8 +65,8 @@ namespace LeonidaHud
             _modPrompt = Settings.GetValue("Modules", "EnterPrompt", true);
             _alwaysMoney = Settings.GetValue("Money", "AlwaysVisible", false);
 
-            _radarFilter = Settings.GetValue("Radar", "Filter", true);
-            _radarFrame = Settings.GetValue("Radar", "Frame", true);
+            _radarFilter = Settings.GetValue("Radar", "Filter", false);
+            _radarFrame = Settings.GetValue("Radar", "Frame", false);
             _radarColor = Color.FromArgb(
                 Clamp255(Settings.GetValue("Radar", "FilterAlpha", 70)),
                 Clamp255(Settings.GetValue("Radar", "FilterR", 255)),

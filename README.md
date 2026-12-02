@@ -669,7 +669,7 @@ Không chạy chung với mod HUD khác (ví dụ ViceInterface), vì hai HUD s�
 
 | Phần | Mô tả |
 |---|---|
-| Radar | Viền trắng mảnh + lớp phủ màu pastel (`[Radar] Filter`, tắt được). Căn khung bằng `OffsetX/OffsetY/Width/Height`, bật `ShowBoundingBox` để thấy |
+| Radar | Mặc định **tắt** (`[Modules] Radar=false`): radar bo góc và nhà hồng lấy từ texture game. Khi không cài texture thì bật để có viền trắng mảnh + lớp phủ màu pastel (`[Radar] Filter/Frame`). Căn khung bằng `OffsetX/OffsetY/Width/Height`, bật `ShowBoundingBox` để thấy |
 | Tiền | Ví + ngân hàng (vòng quanh icon ví = mức ví / `WalletCap`), báo `+$` / `-$` vài giây, **giữ Y** để xem. Có mod Economy thì dùng số dư ngân hàng thật |
 | Truy nã | 5 sao, quầng đỏ đập theo nhịp khi đang bị đuổi, sao trắng nhấp nháy khi đang trốn (cảnh sát mất dấu) |
 | Icon nhận diện | Cạnh sao: mặt (không đeo mặt nạ), xe (đang ở trong xe), trang phục, vũ khí lộ ra. Đỏ = cảnh sát đang nhận diện được |
