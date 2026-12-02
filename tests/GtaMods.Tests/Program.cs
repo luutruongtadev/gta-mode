@@ -32,6 +32,7 @@ internal static class Program
         FocusTests.Run(Check);
         SocialMediaTests.Run(Check);
         GridTests.Run(Check);
+        PromptTests.Run(Check);
         HudTests.Run(Check);
         MapToolTests.Run(Check);
 

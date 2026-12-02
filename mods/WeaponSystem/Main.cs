@@ -20,7 +20,7 @@ namespace WeaponSystem
     ///  - Độ giật (đẩy camera) và tốc độ đổi vũ khí (khóa bắn ngắn sau khi đổi) theo nhóm, chỉnh được.
     ///  - Mang quá nặng: không chạy nước rút được.
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private const string ModName = "WeaponSystem";
 
@@ -116,6 +116,10 @@ namespace WeaponSystem
             _switchDelay = Features.Feature(ModName, "SwitchDelay") && Settings.GetValue("Handling", "SwitchDelay", true);
             _switchMult = Settings.GetValue("Handling", "SwitchDelayMultiplier", 1f);
             _maintainKey = Settings.GetValue("Keys", "Maintain", Keys.T);
+            _backOn = Features.Feature(ModName, "WeaponOnBack") && Settings.GetValue("Visual", "WeaponOnBack", true);
+            _backPos = new GTA.Math.Vector3(Settings.GetValue("Visual", "BackX", 0.075f), Settings.GetValue("Visual", "BackY", -0.15f), Settings.GetValue("Visual", "BackZ", -0.02f));
+            _backRot = new GTA.Math.Vector3(Settings.GetValue("Visual", "BackRotX", 0f), Settings.GetValue("Visual", "BackRotY", 165f), Settings.GetValue("Visual", "BackRotZ", 0f));
+            _backBagShift = Settings.GetValue("Visual", "BackShiftWithBag", -0.1f);
 
             _hud = new TextElement("", new PointF(GTA.UI.Screen.Width - 20f, GTA.UI.Screen.Height - 150f), 0.38f, Color.White,
                 GTA.UI.Font.ChaletLondon, Alignment.Right) { Outline = true };
@@ -128,6 +132,7 @@ namespace WeaponSystem
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
             Aborted += (s, e) =>
             {
+                RemoveBackWeapon();
                 WeaponRules.CanCarry = null;
                 WeaponRules.PlayerContainer = null;
                 ModBus.SetFlag(ModName, false);
@@ -161,9 +166,9 @@ namespace WeaponSystem
         private void OnTick(object sender, EventArgs e)
         {
             Ped player = ModUtil.PlayerPed;
-            if (player.IsDead) return;
+            if (player.IsDead) { if (_backHandle != 0) RemoveBackWeapon(); return; }
             EnsureCharacter();
-            if (ModUtil.ShouldPause()) return; // không đụng vũ khí nhiệm vụ / cutscene
+            if (ModUtil.ShouldPause()) { if (_backHandle != 0) RemoveBackWeapon(); return; } // không đụng vũ khí nhiệm vụ / cutscene
 
             // Đồng bộ kho <-> game theo chu kỳ (1s, giãn ra khi tải cao)
             if (ModUtil.Every(ref _nextSync, 1000))
@@ -176,7 +181,9 @@ namespace WeaponSystem
             // Mang quá nặng -> không chạy nước rút
             if (_player.Weight > _player.MaxWeight) Game.DisableControlThisFrame(GTA.Control.Sprint);
 
+            uint before = _currentHash;
             PerFrameWeapon(player);
+            TickBackWeapon(player, _currentHash != before); // đổi súng: cập nhật súng sau lưng ngay
         }
 
         private void EnsureCharacter()

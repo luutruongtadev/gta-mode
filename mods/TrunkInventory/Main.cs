@@ -59,6 +59,9 @@ namespace TrunkInventory
             _homeRadius = Settings.GetValue("Inventory", "HomeRadius", 25f);
             _animations = Settings.GetValue("Inventory", "Animations", true);
             _gridOn = Settings.GetValue("Inventory", "GridUI", true);
+            _promptOn = Settings.GetValue("Inventory", "PromptUI", true);
+            _breakMs = (int)(Math.Max(0.5f, Settings.GetValue("Inventory", "BreakInSeconds", 4f)) * 1000f);
+            _breakAlarmChance = Settings.GetValue("Inventory", "BreakInAlarmChance", 50);
             InitGrid();
 
             _menu = new NativeMenu("Cop xe", "");
@@ -68,7 +71,7 @@ namespace TrunkInventory
             ModBus.SetFlag(ModName, true);
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
-            Aborted += (s, e) => { _grid.Close(); CloseStorage(); ModBus.SetFlag(ModName, false); SaveManager.Flush(); };
+            Aborted += (s, e) => { _tstate = TState.None; _grid.Close(); CloseStorage(); ReleaseAllBodies(); ModBus.SetFlag(ModName, false); SaveManager.Flush(); };
         }
 
         private Container PlayerContainer() =>
@@ -98,11 +101,15 @@ namespace TrunkInventory
                 if (tooFar) _menu.Visible = false;
                 return;
             }
-            if (player.IsDead || ModUtil.ShouldPause()) return;
+            CheckBodies();
+            if (_tstate != TState.None) { TickPromptOpen(player); return; }
+            if (player.IsDead || ModUtil.ShouldPause()) { if (_holdStart >= 0) CancelBreakIn(); return; }
 
             if (ModUtil.Every(ref _nextNearCheck, 200)) FindNearStorage(player);
 
-            if (_nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle())
+            if (_promptOn && _nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle()) TickPromptClosed(player, _nearTrunk);
+            else if (_holdStart >= 0) CancelBreakIn();
+            if (!_promptOn && _nearTrunk != null && _nearTrunk.Exists() && !player.IsInVehicle())
             {
                 bool useE = _trunkKey == System.Windows.Forms.Keys.E;
                 string key = useE ? "~INPUT_CONTEXT~" : _trunkKey.ToString();
@@ -139,8 +146,8 @@ namespace TrunkInventory
         private void OnKeyDown(object sender, System.Windows.Forms.KeyEventArgs e)
         {
             Ped player = ModUtil.PlayerPed;
-            if (_menu.Visible || _grid.Visible || GridUI.AnyOpen || player.IsDead || player.IsInVehicle() || ModUtil.ShouldPause()) return;
-            if (e.KeyCode == _trunkKey && _trunkKey != System.Windows.Forms.Keys.E && _nearTrunk != null && _nearTrunk.Exists())
+            if (_menu.Visible || _grid.Visible || GridUI.AnyOpen || _tstate != TState.None || player.IsDead || player.IsInVehicle() || ModUtil.ShouldPause()) return;
+            if (!_promptOn && e.KeyCode == _trunkKey && _trunkKey != System.Windows.Forms.Keys.E && _nearTrunk != null && _nearTrunk.Exists())
             {
                 OpenTrunk(_nearTrunk);
                 return;
@@ -220,6 +227,15 @@ namespace TrunkInventory
 
         private void CloseStorage()
         {
+            // Đóng bảng kho mở từ menu cốp kiểu GTA 6: quay lại danh sách lựa chọn, cốp vẫn mở
+            if (_tstate != TState.None && _openVehicle != null && _openVehicle.Exists())
+            {
+                _storage = null;
+                StopRummage();
+                _tstate = TState.Menu;
+                BuildMenu();
+                return;
+            }
             if (_openVehicle != null && _openVehicle.Exists() && _openVehicle.Doors.Contains(VehicleDoorIndex.Trunk))
                 _openVehicle.Doors[VehicleDoorIndex.Trunk].Close(false);
             _openVehicle = null;
@@ -231,7 +247,7 @@ namespace TrunkInventory
 
         private void Rebuild()
         {
-            if (_storage == null) return;
+            if (_storage == null || _tstate == TState.Loadout) return;
             Ped player = ModUtil.PlayerPed;
             Container me = PlayerContainer();
             int selected = _menu.SelectedIndex;

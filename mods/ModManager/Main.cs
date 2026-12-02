@@ -76,7 +76,7 @@ namespace ModManager
             ("Truy na", "H giu de dau hang"),
             ("Mat na", "O bam: deo/thao - giu O: vong phu kien - Shift+O doi"),
             ("Trom xe", "N dap kinh - M cay khoa"),
-            ("Vac / tuong tac", "J vac - K cuop - L bat quy - Ctrl ngoi thup"),
+            ("Vac / tuong tac", "J vac - K cuop - L bat quy - Ctrl ngoi thup - vac nguoi toi cop xe: E > CAT XAC"),
             ("San ban & cau ca", "E lot da - U cau ca - B coi goi thu - I tui do"),
             ("Kho do", "E sau duoi xe / PageDown tu do: keo tha chuot - T bao duong vu khi"),
             ("Tui deo", "Bam I: tui dang luoi (keo tha) - giu I: vong tui do - F7 deo/doi tui"),
@@ -96,6 +96,7 @@ namespace ModManager
             ("WeaponSystem.Jamming", "Ket sung"),
             ("WeaponSystem.Recoil", "Do giat"),
             ("WeaponSystem.SwitchDelay", "Tre khi doi vu khi"),
+            ("WeaponSystem.WeaponOnBack", "Sung dai deo sau lung"),
             ("TrunkInventory.LoseItemsOnDestroy", "Mat do khi xe bi pha huy"),
         };
 

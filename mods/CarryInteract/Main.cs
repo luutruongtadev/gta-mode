@@ -44,9 +44,20 @@ namespace CarryInteract
             _walletMin = Settings.GetValue("Rob", "WalletMin", 20);
             _walletMax = Settings.GetValue("Rob", "WalletMax", 400);
 
+            // Cho mod khác (TrunkInventory: cất xác vào cốp) hỏi / nhận người đang vác
+            ModBus.RegisterFunc("Carry.Handle", () => _carried != null && _carried.Exists() ? _carried.Handle : 0);
+            ModBus.RegisterFunc("Carry.WasDead", () => _carriedWasDead);
+            ModBus.RegisterFunc("Carry.Release", ReleaseForOtherMod);
+            ModBus.RegisterFunc<int, bool>("Carry.PickUp", PickUpHandle);
+
             Tick += Perf.Wrap(this, "CarryInteract", OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
-            Aborted += (s, e) => { Drop(false); SetCrouch(false); };
+            Aborted += (s, e) =>
+            {
+                Drop(false); SetCrouch(false);
+                ModBus.UnregisterFunc("Carry.Handle"); ModBus.UnregisterFunc("Carry.WasDead");
+                ModBus.UnregisterFunc("Carry.Release"); ModBus.UnregisterFunc("Carry.PickUp");
+            };
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -162,6 +173,25 @@ namespace CarryInteract
             if (_carriedWasDead) ped.Kill();
             Notification.Show("Da dat vao xe.");
             return true;
+        }
+
+        /// <summary>Thả người đang vác cho mod khác xử lý (không giết lại xác - mod nhận tự làm). Trả về handle, 0 nếu không vác ai.</summary>
+        private int ReleaseForOtherMod()
+        {
+            if (_carried == null || !_carried.Exists()) { _carried = null; return 0; }
+            int handle = _carried.Handle;
+            Detach();
+            return handle;
+        }
+
+        /// <summary>Mod khác nhờ vác một người (vd. lấy xác ra khỏi cốp xe).</summary>
+        private bool PickUpHandle(int handle)
+        {
+            Ped player = ModUtil.PlayerPed;
+            if (_carried != null || player.IsDead || player.IsInVehicle()) return false;
+            if (!(Entity.FromHandle(handle) is Ped target) || !target.Exists() || target.Position.DistanceTo(player.Position) > 4f) return false;
+            PickUp(player, target);
+            return _carried == target;
         }
 
         private void Drop(bool gently)

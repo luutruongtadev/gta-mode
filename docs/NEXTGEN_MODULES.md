@@ -25,7 +25,12 @@ Tài liệu theo 14 yêu cầu đầu ra của `docs/PERFORMANCE_GUIDELINES.md`,
 > chưa module nào trong phạm vi cần chúng. `NpcControl` có sẵn cho module sau này.
 
 ### TrunkInventory (mục 4)
-Đứng sau đuôi xe (bone `boot`) nhấn E → cửa cốp mở thật, menu 2 phần *Trên người* / *Trong kho*.
+**Kiểu GTA 6 (mặc định, `PromptUI=true`):** chữ thao tác vẽ ngay tại đuôi xe (`shared/WorldPrompt.cs`, chỉ DRAW_RECT + chữ, không texture).
+`MO COP` (E) → `LOADOUT` (chọn vũ khí mang theo, lấy súng kèm đạn cùng loại trong cốp) · `DO DAC` (kho ô lưới) ·
+`CAT XAC` / `LAY XAC` (người đang vác của CarryInteract, qua `ModBus.CallFunc("Carry.*")`; gắn vào xe, ẩn, tối đa 4) · `DONG`.
+Cốp khóa: `PHA KHOA` giữ E `BreakInSeconds` giây (vòng chấm tiến độ), có thể hú còi + báo tội; xe đã phá khóa và xác trong cốp
+chỉ nhớ theo handle **trong phiên chơi** (không lưu file).
+Kiểu cũ (`PromptUI=false`): đứng sau đuôi xe (bone `boot`) nhấn E → cửa cốp mở thật, menu 2 phần *Trên người* / *Trong kho*.
 Cất / lấy vũ khí (giữ độ bền), đạn theo loại (chọn số lượng), tiền mặt, vật phẩm khác / chiến lợi phẩm.
 Sức chứa theo loại xe (siêu xe 20 kg … xe tải 300 kg; mô tô, thuyền, máy bay không có cốp).
 Xe khóa mà không phải xe của bạn → không mở được. Xe quan trọng (xe cá nhân / xe vừa lái) lưu qua các lần chơi;
@@ -37,6 +42,7 @@ cốp xe ngẫu nhiên chỉ ở RAM. Xe bị phá hủy → mất đồ (tắt 
 | Giới hạn số vũ khí, phân loại chính / phụ / cận chiến | Nhóm theo `GET_WEAPONTYPE_GROUP`: Chính 1, Phụ 2, Cận chiến 1, Ném 2 (chỉnh được) |
 | Trọng lượng | Vũ khí 0.1–12 kg, đạn theo viên; tổng ≤ 30 kg; quá nặng → không chạy nước rút |
 | Cất trên người / trong cốp | Kho `player:<nhân vật>` + TrunkInventory; vượt giới hạn tự cất vào cốp xe gần hoặc tủ nhà |
+| Súng đeo sau lưng | Vũ khí chính đang mang mà không cầm: 1 vật thể `CREATE_WEAPON_OBJECT` gắn xương lưng, cùng màu sơn; ẩn khi ngồi xe / cutscene / tải nặng |
 | Độ bền | Giảm theo **số viên bắn** (đếm qua `GET_AMMO_IN_CLIP`), hao khác nhau theo nhóm |
 | Kẹt súng theo xác suất | Độ bền < 60%: tỉ lệ tăng dần tới 4%/viên; 0% thì không bắn được. Kẹt = khóa bắn 1.8s + `MAKE_PED_RELOAD` |
 | Bảo dưỡng | Phím T tại cốp xe / nhà, 4 giây, tốn tiền theo nhóm và mức hao mòn |

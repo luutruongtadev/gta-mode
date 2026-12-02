@@ -90,7 +90,7 @@
 | Đèn xi nhan | 🟢 | ⬜ | |
 | Giữ tốc độ tự động | 🟢 | ⬜ | |
 | Chìa khóa và khóa xe | 🟢 | 🟨 | VehicleTheft (xe khóa, cạy, câu điện) – chưa có vật phẩm chìa khóa |
-| Kho đồ trong cốp xe | 🟡 | ✅ | TrunkInventory |
+| Kho đồ trong cốp xe | 🟡 | ✅ | TrunkInventory – chữ thao tác kiểu GTA 6 tại cốp: Loadout, đồ đạc, cất xác, phá khóa cốp (giữ E) |
 | Quyền sở hữu phương tiện | 🟢 | ⬜ | |
 | Bảo hiểm phương tiện | 🟢 | ⬜ | |
 | Đồng hồ kilomet | 🟢 | ⬜ | |
@@ -106,7 +106,7 @@
 |---|---|---|---|
 | Giới hạn số vũ khí mang theo | 🟢 | ✅ | WeaponSystem |
 | Trọng lượng vũ khí | 🟢 | ✅ | WeaponSystem |
-| Cất vũ khí trên người | 🟡 | ✅ | WeaponSystem + kho người chơi |
+| Cất vũ khí trên người | 🟡 | ✅ | WeaponSystem + kho người chơi; súng dài hiện sau lưng |
 | Độ bền vũ khí | 🟢 | ✅ | WeaponSystem |
 | Kẹt vũ khí | 🟢 | ✅ | WeaponSystem |
 | Điều chỉnh độ giật | 🟡 | ✅ | WeaponSystem (giả lập bằng camera) |

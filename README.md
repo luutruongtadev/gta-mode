@@ -484,7 +484,7 @@ Tắt từng phần trong `Focus.ini`: đánh dấu mục tiêu, dấu màu, hi�
 
 ## Mod: CarryInteract (mang vác & tương tác)
 
-- **J**: vác người lên vai. Áp dụng cho xác người, người bị thương, người đang quỳ, hoặc đồng đội. Đứng gần xe bấm **J** để đặt họ lên ghế sau; ở chỗ khác bấm **J** để thả xuống.
+- **J**: vác người lên vai. Áp dụng cho xác người, người bị thương, người đang quỳ, hoặc đồng đội. Đứng gần xe bấm **J** để đặt họ lên ghế sau; ở chỗ khác bấm **J** để thả xuống. Tới **cốp xe** bấm E → **CAT XAC** để cất người đang vác vào cốp (cần TrunkInventory).
 - Chĩa súng vào người đi đường thì họ **giơ tay**. Bấm **K** để **cướp ví** ($20–400), bấm **L** để bắt họ **quỳ xuống** (sau đó vác đi được).
 - **Ctrl**: ngồi thụp / đi khom, thay cho chế độ lén lút mặc định (tắt được trong `.ini`).
 
@@ -581,10 +581,18 @@ Hai module dùng chung một kho đồ trong `GtaMods.Core.dll`. Chi tiết kỹ
 - **Độ giật**: camera bị đẩy lên mỗi phát bắn, súng càng mòn càng giật mạnh.
 - **Đổi vũ khí**: sau khi đổi súng phải chờ một chút mới bắn được, súng càng nặng chờ càng lâu.
 - Khi ngắm súng, góc phải màn hình hiện độ bền và số kg đang mang.
+- **Súng dài đeo sau lưng**: vũ khí chính đang mang mà không cầm trên tay thì hiện trên lưng (cùng màu sơn), ẩn khi ngồi xe. Súng xuyên vào người / túi thì chỉnh `[Visual] BackX/Y/Z`, `BackRotX/Y/Z` trong `WeaponSystem.ini`; tắt bằng `WeaponOnBack=false`.
 - Độ giật và tốc độ đổi súng là **giả lập**. Script không sửa được thông số thật của súng, vì chúng nằm trong file dữ liệu của game.
 
 **TrunkInventory: kho đồ cốp xe**
-- Đứng **sau đuôi xe** bấm **E**: cửa cốp mở ra, kèm **kho dạng ô lưới, kéo thả bằng chuột** gồm 3 bảng: **TREN NGUOI**, **COP XE / TU DO**, **MAT DAT**.
+- **Kiểu GTA 6 (mặc định):** đứng sau đuôi xe sẽ thấy chữ **MO COP** nổi ngay trên cốp, bấm **E** để mở. Các lựa chọn hiện ngay tại cốp, **mũi tên lên/xuống** hoặc **lăn chuột** để chọn, **E** xác nhận, **Backspace / Esc** quay lại:
+  - **LOADOUT**: danh sách vũ khí *trên người* và *trong cốp*. E trên súng đang mang = cất vào cốp; E trên súng trong cốp = mang theo (lấy luôn đạn cùng loại trong cốp). Súng vượt giới hạn / quá nặng hiện mờ kèm lý do.
+  - **DO DAC**: mở kho ô lưới như bên dưới (đạn, tiền, chiến lợi phẩm…). Đóng kho thì quay lại danh sách.
+  - **CAT XAC** (cần CarryInteract): đang vác người thì đặt họ vào cốp. Xe đó có **LAY XAC** để lấy ra (vác luôn lên vai). Tối đa 4 người trong các cốp; xe biến mất / nổ thì người rơi ra tại chỗ.
+  - **DONG**: đóng cốp.
+  - **Xe lạ bị khóa:** hiện **PHA KHOA**, **giữ E** khoảng 4 giây (vòng chấm chạy quanh phím, thả ra là hủy). 50% hú còi báo động; **xe cảnh sát** luôn hú còi và bị báo cảnh sát. Chỉnh `BreakInSeconds`, `BreakInAlarmChance`.
+  - Muốn kiểu cũ ("Nhan E de mo cop xe" + bảng kho): `PromptUI=false` trong `TrunkInventory.ini`.
+- Kiểu cũ: đứng **sau đuôi xe** bấm **E**: cửa cốp mở ra, kèm **kho dạng ô lưới, kéo thả bằng chuột** gồm 3 bảng: **TREN NGUOI**, **COP XE / TU DO**, **MAT DAT**.
   - Giữ chuột trái trên một món rồi kéo sang bảng khác: từ người sang kho là cất, từ kho sang người là lấy.
   - Kéo sang **Mat dat**, hoặc kéo ra **ngoài cửa sổ**, là **vứt xuống đường**: món đồ thành vật thể thật, bấm E để nhặt lại.
   - Đồ dưới đất quanh bạn (4m) hiện ở bảng Mat dat; kéo vào người hoặc kho để nhặt.

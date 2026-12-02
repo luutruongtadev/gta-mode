@@ -21,6 +21,7 @@
     <Compile Include="..\..\mods\Social\SocialSim.cs" Link="Linked\SocialSim.cs" />
     <Compile Include="..\..\mods\Social\SocialRules.cs" Link="Linked\SocialRules.cs" />
     <Compile Include="..\..\shared\GridLayout.cs" Link="Linked\GridLayout.cs" />
+    <Compile Include="..\..\shared\PromptRules.cs" Link="Linked\PromptRules.cs" />
     <Compile Include="..\..\mods\LeonidaHud\HudRules.cs" Link="Linked\HudRules.cs" />
     <Compile Include="..\..\tools\LeonidaMapTool\Dds.cs" Link="Linked\MapDds.cs" />
     <Compile Include="..\..\tools\LeonidaMapTool\Recolor.cs" Link="Linked\MapRecolor.cs" />

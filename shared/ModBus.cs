@@ -245,7 +245,21 @@ namespace GtaMods.Shared
             return true;
         }
 
-                public static void SetFlag(string modName, bool on) => AppDomain.CurrentDomain.SetData("GtaMods.Flag." + modName, on ? (object)true : null);
+        /// <summary>Hàm có tên trả về giá trị (vd. "Carry.Release" trả về handle người đang vác). Chỉ dùng kiểu của mscorlib.</summary>
+        public static void RegisterFunc<T>(string name, Func<T> func) => AppDomain.CurrentDomain.SetData("GtaMods.Func." + name, func);
+
+        public static void RegisterFunc<TArg, T>(string name, Func<TArg, T> func) => AppDomain.CurrentDomain.SetData("GtaMods.Func." + name, func);
+
+        public static void UnregisterFunc(string name) => AppDomain.CurrentDomain.SetData("GtaMods.Func." + name, null);
+
+        /// <summary>Gọi hàm có tên; mod đăng ký chưa được cài thì trả về fallback.</summary>
+        public static T CallFunc<T>(string name, T fallback) =>
+            AppDomain.CurrentDomain.GetData("GtaMods.Func." + name) is Func<T> f ? f() : fallback;
+
+        public static T CallFunc<TArg, T>(string name, TArg arg, T fallback) =>
+            AppDomain.CurrentDomain.GetData("GtaMods.Func." + name) is Func<TArg, T> f ? f(arg) : fallback;
+
+        public static void SetFlag(string modName, bool on) => AppDomain.CurrentDomain.SetData("GtaMods.Flag." + modName, on ? (object)true : null);
 
         public static bool HasFlag(string modName) => AppDomain.CurrentDomain.GetData("GtaMods.Flag." + modName) is bool b && b;
 
