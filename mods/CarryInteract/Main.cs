@@ -30,7 +30,7 @@ namespace CarryInteract
 
         private Ped _carried;
         private bool _carriedWasDead;
-        private bool _crouched;
+        private bool _crouched, _crouchKeyHeld;
         private Ped _victim;           // người đang bị chĩa súng
         private int _robCooldown;
 
@@ -52,6 +52,7 @@ namespace CarryInteract
 
             Tick += Perf.Wrap(this, "CarryInteract", OnTick);
             KeyDown += Perf.WrapKey(GetType().Namespace, OnKeyDown);
+            KeyUp += (s, e) => { if (e.KeyCode == _crouchKey) _crouchKeyHeld = false; };
             Aborted += (s, e) =>
             {
                 Drop(false); SetCrouch(false);
@@ -70,6 +71,8 @@ namespace CarryInteract
             }
 
             if (_crouchEnabled) Game.DisableControlThisFrame(GTA.Control.Duck);
+            // Đang khom mà chạy nhanh (Shift) thì tự đứng dậy
+            if (_crouched && Game.IsControlPressed(GTA.Control.Sprint)) SetCrouch(false);
 
             if (_carried != null) TickCarry(player);
             TickIntimidate(player);
@@ -83,7 +86,13 @@ namespace CarryInteract
             if (e.KeyCode == _carryKey) OnCarryKey(player);
             else if (e.KeyCode == _robKey) Rob(player);
             else if (e.KeyCode == _kneelKey) Kneel();
-            else if (_crouchEnabled && e.KeyCode == _crouchKey && _carried == null) SetCrouch(!_crouched);
+            else if (_crouchEnabled && e.KeyCode == _crouchKey && _carried == null)
+            {
+                // Giữ Ctrl thì Windows gửi phím lặp liên tục -> chỉ tính lần bấm đầu, nếu không sẽ bật/tắt loạn
+                if (_crouchKeyHeld) return;
+                _crouchKeyHeld = true;
+                SetCrouch(!_crouched);
+            }
         }
 
         // ------------------------------------------------------------------ vác người
