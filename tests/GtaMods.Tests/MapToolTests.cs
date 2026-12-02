@@ -52,6 +52,15 @@ internal static class MapToolTests
         Image32 c = Recolor.Mask(128, 128, "circle", 0f);
         check(c.Rgba[(64 * 128 + 1) * 4 + 3] > 100 && c.Rgba[(10 * 128 + 10) * 4 + 3] == 0 && c.Rgba[(64 * 128 + 64) * 4] == 255, "mat na tron: ngoai vong trong suot, RGB = alpha");
 
+        var src = new Image32(64, 32);
+        for (int yy = 2; yy < 20; yy++)
+            for (int xx = 4; xx < 30; xx++) { int o = (yy * 64 + xx) * 4; src.Rgba[o] = src.Rgba[o + 1] = src.Rgba[o + 2] = src.Rgba[o + 3] = 255; }
+        check(Recolor.WhiteBounds(src, out int bx, out int by, out int bw, out int bh) && bx == 4 && by == 2 && bw == 26 && bh == 18, "tim vung trang cua mat na goc");
+        check(!Recolor.WhiteBounds(new Image32(8, 8), out bx, out by, out bw, out bh), "mat na den: khong co vung trang");
+        Image32 part = Recolor.Mask(64, 32, "rounded", 0.2f, 4, 2, 26, 18);
+        check(part.Rgba[(10 * 64 + 17) * 4 + 3] == 255 && part.Rgba[(10 * 64 + 50) * 4 + 3] == 0 && part.Rgba[(25 * 64 + 17) * 4 + 3] == 0
+              && part.Rgba[(2 * 64 + 4) * 4 + 3] < 128, "mat na theo vung: trong vung dac, ngoai vung den, goc vung bo tron");
+
         var pal = new Palette { LandMax = 0.2f, BuildingMax = 0.42f, Building = new Rgb(255, 120, 190), Detail = 0f };
         check(pal.Classify(30, 30, 30) == Palette.Kind.Land && pal.Classify(80, 80, 80) == Palette.Kind.Building &&
               pal.Classify(200, 200, 200) == Palette.Kind.Road && pal.Classify(30, 60, 120) == Palette.Kind.Water, "phan lop dat / nha / duong / nuoc");

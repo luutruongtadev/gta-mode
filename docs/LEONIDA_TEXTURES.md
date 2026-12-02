@@ -29,6 +29,8 @@ Texture mặt nạ radar: `mods\update\update.rpf\x64\textures\graphics.ytd` →
    ```
    LeonidaMapTool mask C:\LeonidaWork\moi\radarmasksm.dds --like C:\LeonidaWork\goc\radarmasksm.dds --shape rounded --radius 0.12 --preview
    ```
+   - Với `--like`, công cụ tìm **vùng trắng** trong mặt nạ gốc (radarmasksm 512x256 chỉ có hình radar ở góc trên-trái)
+     và vẽ hình mới đúng vào vùng đó, cùng số mip với file gốc. Dòng `Vung radar trong mat na goc: x=.. y=..` cho biết vùng đã tìm thấy.
    - `--shape rounded`: chữ nhật bo góc (khuyên dùng). `--radius`: độ bo, 0.05–0.3.
    - `--shape circle`: radar tròn. Icon ở mép radar có thể vẫn nằm ở góc vuông, vì game không cắt icon theo hình tròn.
 3. Trong OpenIV (Edit mode), mở `graphics.ytd` → chọn `radarmasksm` → **Replace** → chọn file mới → **Save**.
@@ -76,5 +78,6 @@ LeonidaMapTool pastel C:\LeonidaWork\blip_goc C:\LeonidaWork\blip_moi --amount 0
 
 - Công cụ đọc DDS dạng DXT1 / DXT3 / DXT5, không nén (32 / 24 / 8 bit) và dạng DX10 của các định dạng đó.
   Chưa đọc được BC7: nếu báo lỗi BC7 thì xuất lại từ OpenIV sang định dạng khác.
+- `recolor` bỏ qua file bắt đầu bằng `radarmask`. Nếu log không có dòng `bo qua radarmasksm.dds` thì bạn đang dùng exe cũ: lấy bản build mới.
 - File ghi ra luôn là A8R8G8B8 không nén, có đủ mip (giữ số mip của file gốc). File lớn hơn bản nén nhưng OpenIV nhập được.
 - Mặt nạ ghi RGB = alpha nên đúng dù game đọc kênh màu hay kênh alpha.

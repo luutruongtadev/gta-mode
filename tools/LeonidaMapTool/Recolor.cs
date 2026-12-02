@@ -121,12 +121,18 @@ namespace LeonidaMapTool
         /// shape: "rounded" (chữ nhật bo góc, radius = tỉ lệ cạnh ngắn) hoặc "circle".
         /// Ghi cả RGB = alpha để đúng dù game đọc kênh màu hay kênh alpha.
         /// </summary>
-        public static Image32 Mask(int w, int h, string shape, float radius)
+        public static Image32 Mask(int w, int h, string shape, float radius) => Mask(w, h, shape, radius, 0, 0, w, h);
+
+        /// <summary>
+        /// Mặt nạ cỡ w x h, hình chỉ nằm trong vùng (rx, ry, rw, rh), ngoài vùng là đen / trong suốt.
+        /// Dùng khi mặt nạ gốc chỉ có hình radar ở một góc của texture (radarmasksm 512x256).
+        /// </summary>
+        public static Image32 Mask(int w, int h, string shape, float radius, int rx, int ry, int rw, int rh)
         {
             var img = new Image32(w, h);
             bool circle = string.Equals(shape, "circle", StringComparison.OrdinalIgnoreCase);
-            float rad = circle ? Math.Min(w, h) / 2f : Math.Max(0f, Math.Min(0.5f, radius)) * Math.Min(w, h);
-            float cx = w / 2f, cy = h / 2f;
+            float rad = circle ? Math.Min(rw, rh) / 2f : Math.Max(0f, Math.Min(0.5f, radius)) * Math.Min(rw, rh);
+            float cx = rx + rw / 2f, cy = ry + rh / 2f;
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
@@ -135,7 +141,7 @@ namespace LeonidaMapTool
                     else
                     {
                         // khoảng cách có dấu tới chữ nhật bo góc
-                        float qx = Math.Abs(px - cx) - (w / 2f - rad), qy = Math.Abs(py - cy) - (h / 2f - rad);
+                        float qx = Math.Abs(px - cx) - (rw / 2f - rad), qy = Math.Abs(py - cy) - (rh / 2f - rad);
                         float ox = Math.Max(qx, 0f), oy = Math.Max(qy, 0f);
                         d = (float)Math.Sqrt(ox * ox + oy * oy) + Math.Min(Math.Max(qx, qy), 0f) - rad;
                     }
@@ -147,6 +153,28 @@ namespace LeonidaMapTool
                 }
             img.Mips = Dds.MaxMips(w, h);
             return img;
+        }
+
+        /// <summary>
+        /// Khung bao vùng trắng của mặt nạ gốc (độ phủ = min(sáng nhất RGB, alpha) &gt;= 128).
+        /// Trả về false nếu không có điểm trắng nào.
+        /// </summary>
+        public static bool WhiteBounds(Image32 img, out int x, out int y, out int w, out int h)
+        {
+            int x0 = int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1;
+            byte[] p = img.Rgba;
+            for (int yy = 0; yy < img.Height; yy++)
+                for (int xx = 0; xx < img.Width; xx++)
+                {
+                    int o = (yy * img.Width + xx) * 4;
+                    int v = Math.Min(Math.Max(p[o], Math.Max(p[o + 1], p[o + 2])), p[o + 3]);
+                    if (v < 128) continue;
+                    if (xx < x0) x0 = xx; if (xx > x1) x1 = xx;
+                    if (yy < y0) y0 = yy; if (yy > y1) y1 = yy;
+                }
+            if (x1 < 0) { x = y = w = h = 0; return false; }
+            x = x0; y = y0; w = x1 - x0 + 1; h = y1 - y0 + 1;
+            return true;
         }
 
         /// <summary>Phân bố độ sáng (16 khoảng) - dùng để chọn ngưỡng LandMax / BuildingMax.</summary>

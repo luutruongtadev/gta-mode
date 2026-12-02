@@ -146,14 +146,18 @@ namespace LeonidaMapTool
 
         private static int MaskCmd(string output, string[] args)
         {
-            int w = 256, h = 256;
+            int w = 256, h = 256, rx = 0, ry = 0, rw = 0, rh = 0, mips = 0;
             string like = Opt(args, "--like", null);
             if (like != null)
             {
-                Image32 orig = Dds.Load(like);
-                w = orig.Width; h = orig.Height;
                 if (string.Equals(Path.GetFullPath(like), Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("File ra phai khac file goc");
+                Image32 orig = Dds.Load(like);
+                w = orig.Width; h = orig.Height; mips = orig.Mips;
+                // Giữ đúng vị trí / kích thước vùng radar của mặt nạ gốc, chỉ đổi hình dạng.
+                if (Recolor.WhiteBounds(orig, out rx, out ry, out rw, out rh))
+                    Console.WriteLine("Vung radar trong mat na goc: x=" + rx + " y=" + ry + " rong=" + rw + " cao=" + rh);
+                else Console.WriteLine("Mat na goc khong co vung trang, dung ca texture");
             }
             else
             {
@@ -161,7 +165,9 @@ namespace LeonidaMapTool
                 w = int.Parse(size[0]); h = size.Length > 1 ? int.Parse(size[1]) : w;
             }
             float radius = float.Parse(Opt(args, "--radius", "0.12"), CultureInfo.InvariantCulture);
-            Image32 m = Recolor.Mask(w, h, Opt(args, "--shape", "rounded"), radius);
+            if (rw <= 0 || rh <= 0) { rx = 0; ry = 0; rw = w; rh = h; }
+            Image32 m = Recolor.Mask(w, h, Opt(args, "--shape", "rounded"), radius, rx, ry, rw, rh);
+            if (mips > 0) m.Mips = mips; // cùng số mip với file gốc
             string dir = Path.GetDirectoryName(Path.GetFullPath(output));
             Directory.CreateDirectory(dir);
             Write(m, Path.GetFullPath(output), Has(args, "--preview"));
