@@ -32,8 +32,8 @@ namespace LeonidaMapTool
     /// </summary>
     internal sealed class Palette
     {
-        public float LandMax = 0.20f, BuildingMax = 0.42f; // ngưỡng độ sáng 0..1
-        public int WaterBlueMargin = 18;                    // B lớn hơn R và G ít nhất bấy nhiêu -> nước
+        public float LandMax = 0.235f, BuildingMax = 0.34f; // ngưỡng độ sáng 0..1
+        public int WaterBlueMargin = 9;                     // B hơn R ít nhất bấy nhiêu và G hơn R ít nhất một nửa -> nước (xanh ngọc)
         public Rgb? Land, Building, Road, Water;
         public float Detail = 0.6f;                         // 0 = màu phẳng, 1 = giữ hết sáng tối gốc
         public float Strength = 1f;                         // 0..1 trộn với màu gốc
@@ -62,7 +62,8 @@ namespace LeonidaMapTool
 
         public Kind Classify(int r, int g, int b)
         {
-            if (b - r >= WaterBlueMargin && b - g >= WaterBlueMargin / 2) return Kind.Water;
+            // Nước GTA V có R thấp nhất, G và B cao hơn (vd. 57,74,79). Nhà / đất / đường gần như xám trung tính.
+            if (b - r >= WaterBlueMargin && g - r >= WaterBlueMargin / 2) return Kind.Water;
             float l = Luma(r, g, b);
             if (l <= LandMax) return Kind.Land;
             if (l <= BuildingMax) return Kind.Building;

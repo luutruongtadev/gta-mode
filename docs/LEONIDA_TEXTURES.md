@@ -45,13 +45,14 @@ Các file `minimap_sea_*.ytd` là biển, không cần đổi nếu chỉ muốn
    ```
    LeonidaMapTool analyze C:\LeonidaWork\goc
    ```
-   Chỉnh `LandMax` / `BuildingMax` trong `LeonidaMap.ini` sao cho nhà nằm giữa hai ngưỡng. Mặc định 0.20 / 0.42.
+   Chỉnh `LandMax` / `BuildingMax` trong `LeonidaMap.ini` sao cho nhà nằm giữa hai ngưỡng. Mặc định 0.235 / 0.34 (đo trên bản đồ GTA V Legacy: nền đen ~0.12, nhà xám ~0.25–0.33, đường ≥ 0.60).
 3. Đổi màu và xem trước:
    ```
    LeonidaMapTool recolor C:\LeonidaWork\goc C:\LeonidaWork\moi --preview
    ```
    Mở các file `.png` trong `moi\`:
-   - Đường cũng bị hồng → **giảm** `BuildingMax`.
+   - Viền đường bị hồng → **giảm** `BuildingMax`. Đường mòn bị hồng → **tăng** `LandMax`.
+   - Bờ biển / nước nông bị hồng → **giảm** `WaterBlueMargin`.
    - Nhà chưa hồng → **tăng** `BuildingMax`, hoặc giảm `LandMax`.
    - Muốn đổi cả đường / đất / nước thì đặt màu cho `Road=` / `Land=` / `Water=`.
 4. Trong OpenIV, mở từng `minimap_X_Y.ytd` → **Replace** từng texture bằng file cùng tên trong `moi\` → **Save**.

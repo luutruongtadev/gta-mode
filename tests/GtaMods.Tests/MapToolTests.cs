@@ -64,6 +64,10 @@ internal static class MapToolTests
         var pal = new Palette { LandMax = 0.2f, BuildingMax = 0.42f, Building = new Rgb(255, 120, 190), Detail = 0f };
         check(pal.Classify(30, 30, 30) == Palette.Kind.Land && pal.Classify(80, 80, 80) == Palette.Kind.Building &&
               pal.Classify(200, 200, 200) == Palette.Kind.Road && pal.Classify(30, 60, 120) == Palette.Kind.Water, "phan lop dat / nha / duong / nuoc");
+        var def = new Palette();
+        check(def.Classify(30, 31, 30) == Palette.Kind.Land && def.Classify(66, 65, 66) == Palette.Kind.Building &&
+              def.Classify(57, 74, 79) == Palette.Kind.Water && def.Classify(99, 121, 132) == Palette.Kind.Water &&
+              def.Classify(150, 150, 150) == Palette.Kind.Road, "nguong mac dinh theo mau that: nen / nha / nuoc nong / nuoc sau / duong");
         byte r = 80, g = 80, b = 80;
         pal.Apply(ref r, ref g, ref b);
         check(r == 255 && g == 120 && b == 190, "nha doi sang mau hong");
