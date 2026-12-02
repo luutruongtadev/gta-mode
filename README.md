@@ -392,7 +392,11 @@ Mỗi lúc chỉ có **một cảnh** quanh bạn, tối đa 3–4 NPC mới c�
 - **Mua**: tới cửa tiệm quần áo (Binco, Discount Store, Suburban, Ponsonbys), bấm **E**. Hoặc đặt online trong app **"Tui do"** (F2), thêm $50 phí giao và giao ngay.
 - **F7**: đeo, đổi, tháo túi. Menu hiện số kg đang mang trên sức chứa. Túi đã mua thì giữ mãi; mỗi nhân vật có túi riêng.
 - Đang mang nặng hơn sức chứa của túi mới (hoặc của lúc không đeo túi) thì không đổi/tháo được. Cất bớt đồ vào cốp xe hoặc tủ ở nhà trước.
-- Túi **hiện trên người** nhân vật (ẩn khi ngồi xe). Nếu túi hiện lệch hoặc xuyên vào người, chỉnh vị trí trong `Backpack.ini` (`X Y Z`, `RotX RotY RotZ`) rồi bấm Insert.
+- Túi **hiện trên người** nhân vật (ẩn khi ngồi xe). Túi lệch hoặc xuyên vào người thì chỉnh ngay trong game: **F7 → "Chinh vi tri tui"**.
+  - **↑ ↓** chọn trục (X, Y, Z, xoay X/Y/Z), **← →** đổi giá trị (bước 1 cm / 5°; giữ **Shift** để chỉnh tinh 2 mm / 1°).
+  - **R** về mặc định, **Enter** lưu, **Backspace** hủy. Túi đổi vị trí ngay khi bấm, xoay camera ra sau lưng để nhìn.
+  - Lưu **riêng cho từng nhân vật và từng loại túi** (Michael, Franklin, Trevor dáng người khác nhau) trong `GtaMods.save.ini`, mục `BackpackFit`.
+  - Không cần texture. Vị trí mặc định vẫn nằm trong `Backpack.ini` (`X Y Z`, `RotX RotY RotZ`).
 - Sức chứa mới tự áp dụng cho mọi mod dùng kho đồ chung: săn bắn & câu cá, cốp xe, cướp ngân hàng, phi vụ…
 - **Cất túi vào cốp xe hoặc tủ ở nhà** (menu TrunkInventory): túi được tháo ra và nằm trong kho. Chọn túi trong kho để lấy ra đeo lại.
 - **Giữ I: vòng túi đồ** kiểu vòng đổi súng: các món trong túi xếp quanh vòng, có trọng lượng, giá trị, đánh dấu đồ "nóng". Thả I để chọn một món, rồi chọn **Vứt xuống** (món đồ rơi xuống đất thành vật thể thật) hoặc **Xem**.

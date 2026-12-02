@@ -105,6 +105,7 @@ namespace Backpack
             KeyUp += Perf.WrapKey(GetType().Namespace, OnKeyUp);
             Aborted += (s, e) =>
             {
+                _fitting = false;
                 Save();
                 RemoveProp();
                 Carry.SetBonus(0f, "");
@@ -158,6 +159,7 @@ namespace Backpack
             SaveManager.Tick();
             Ped player = ModUtil.PlayerPed;
             if (_grid.Visible) { UpdateGrid(player); return; }
+            if (TickFit(player)) { if (ModUtil.Every(ref _nextCheck, 500)) UpdateProp(player); return; }
             if (!GridUI.AnyOpen) WorldItems.Update(); // cốp xe dạng lưới đang mở: không nhắc "E nhat"
 
 
@@ -188,6 +190,7 @@ namespace Backpack
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
+            if (FitKeyDown(e)) return;
             if (_wheel.Visible || _actions.Visible)
             {
                 RadialMenu m = _actions.Visible ? _actions : _wheel;
@@ -302,8 +305,7 @@ namespace Backpack
             if (_prop == null) return; // không có model: vẫn được cộng sức chứa, chỉ không hiện túi
             _propBag = b.Id;
             _prop.IsCollisionEnabled = false;
-            Function.Call(Hash.ATTACH_ENTITY_TO_ENTITY, _prop, player, Function.Call<int>(Hash.GET_PED_BONE_INDEX, player, b.Bone),
-                b.X, b.Y, b.Z, b.RX, b.RY, b.RZ, true, true, false, true, 1, true);
+            AttachBag(player, b, FitFor(b));
         }
 
         private void RemoveProp()
@@ -353,6 +355,9 @@ namespace Backpack
                 var off = new NativeItem("Thao tui", "Do dang mang phai nam trong suc chua khi khong deo tui.");
                 off.Activated += (o, e) => { Wear(0); OpenMenu(atShop); };
                 _menu.Add(off);
+                var fit = new NativeItem("Chinh vi tri tui", "Tui bi lech / xuyen nguoi: chinh ngay tren nguoi nhan vat, luu rieng cho tung nhan vat.");
+                fit.Activated += (o, e) => StartFit();
+                _menu.Add(fit);
             }
             _menu.Visible = true;
         }
