@@ -22,7 +22,7 @@ namespace Economy
     ///
     /// LƯU Ý: trước khi gỡ mod, hãy rút hết tiền ngân hàng ra ví, nếu không số tiền đó chỉ còn trong file.
     /// </summary>
-    public class Main : Script
+    public partial class Main : Script
     {
         private static readonly string[] AtmModels = { "prop_atm_01", "prop_atm_02", "prop_atm_03", "prop_fleeca_atm" };
         private static readonly string[] DangerZones = { "DAVIS", "STRAW", "RANCHO", "CHAMH", "CYPRE", "EBURO", "SANDY", "STAB" };
@@ -53,7 +53,7 @@ namespace Economy
         public Main()
         {
             _withdrawFee = Settings.GetValue("Bank", "WithdrawFee", 5);
-            _interestPercent = Settings.GetValue("Bank", "InterestPercentPerDay", 0.05f);
+            _interestPercent = Settings.GetValue("Bank", "InterestPercentPerDay", 0.1f);
             _livingCost = Settings.GetValue("Bank", "LivingCostPerDay", 150);
             _keepCashFirstRun = Settings.GetValue("Bank", "CashToKeepOnFirstRun", 500);
             _deathDropPercent = Settings.GetValue("Wallet", "DeathDropPercent", 50);
@@ -73,7 +73,9 @@ namespace Economy
             _mobileWithdraw = Settings.GetValue("Phone", "MobileWithdraw", true);
             _mobileFeePercent = Settings.GetValue("Phone", "MobileFeePercent", 2f);
             _atmBlips = Settings.GetValue("General", "AtmBlips", true);
-            ModBus.RegisterPhoneApp("bank", "Ngan hang", unchecked((int)0xFF14705A), BankAppItems);
+            _transferFeePercent = Settings.GetValue("BuckUp", "TransferFeePercent", 0f);
+            _notifyIncoming = Settings.GetValue("BuckUp", "NotifyIncoming", true);
+            ModBus.RegisterPhoneApp("bank", "BuckUp", unchecked((int)0xFF1DB954), BankAppItems);
 
             Tick += Perf.Wrap(this, "Economy", OnTick);
             Aborted += (s, e) => { Save(); ModBus.Unregister("bank"); ModBus.UnregisterPhoneApp("bank"); RemoveDroppedBag(); ClearAtmBlips(); };
@@ -106,12 +108,14 @@ namespace Economy
                 Notification.Show($"~g~Tai khoan ngan hang da mo.~s~~n~${toBank:N0} da gui vao ngan hang. Dung ATM de rut tien mat.");
             }
             else _bank = _data.GetValue(_character, "Bank", 0);
+            LoadBuckUp();
         }
 
         private void Save()
         {
             if (_character == null) return;
             _data.SetValue(_character, "Bank", _bank);
+            SaveBuckUp();
             _data.Save();
         }
 
@@ -146,8 +150,9 @@ namespace Economy
         {
             if (CharacterKey() == "Other") return 0;
             if (_character == null || _character != CharacterKey()) LoadCharacter();
-            int amount = _bank;
+            int amount = _bank + _savings;
             _bank = 0;
+            _savings = 0;
             Game.Player.Money += amount;
             Save();
             return amount;
@@ -160,6 +165,7 @@ namespace Economy
             if (_character != CharacterKey()) LoadCharacter();
             if (_bank < amount) return false;
             _bank -= amount;
+            Log(-amount, "Thanh toan");
             Save();
             return true;
         }
@@ -170,6 +176,7 @@ namespace Economy
             if (CharacterKey() == "Other" || amount <= 0) return;
             if (_character != CharacterKey()) LoadCharacter();
             _bank += amount;
+            NotifyIncoming(amount);
             Save();
         }
 
@@ -180,6 +187,7 @@ namespace Economy
             if (amount <= 0) { Notification.Show("~r~So du khong du"); return; }
             _bank -= amount + _withdrawFee;
             Game.Player.Money += amount;
+            Log(-(amount + _withdrawFee), "Rut tien ATM");
             Save();
             RefreshBalance();
             Notification.Show($"Da rut ~g~${amount:N0}~s~ (phi ${_withdrawFee})");
@@ -191,6 +199,7 @@ namespace Economy
             if (amount <= 0) { Notification.Show("~r~Khong co tien mat"); return; }
             Game.Player.Money -= amount;
             _bank += amount;
+            Log(amount, "Nap tien mat ATM");
             Save();
             RefreshBalance();
             Notification.Show($"Da gui ~g~${amount:N0}~s~ vao ngan hang");
@@ -204,27 +213,7 @@ namespace Economy
         private int _nextAtmScan;
         private Blip _atmRoute;
 
-        private System.Collections.Generic.List<Tuple<string, string, Action>> BankAppItems()
-        {
-            if (CharacterKey() != "Other" && _character != CharacterKey()) LoadCharacter();
-            var l = new System.Collections.Generic.List<Tuple<string, string, Action>>
-            {
-                Tuple.Create("So du tai khoan", $"${_bank:N0}", (Action)null),
-                Tuple.Create("Tien mat trong vi", $"${Game.Player.Money:N0}", (Action)null),
-                Tuple.Create("Tim ATM gan nhat", "Dat duong chi dan toi cay ATM gan nhat (trong 500m)", (Action)FindNearestAtm),
-            };
-            if (_mobileWithdraw)
-                foreach (int amount in new[] { 500, 1000, 5000, 10000 })
-                {
-                    int fee = MobileFee(amount);
-                    int a = amount;
-                    l.Add(Tuple.Create($"Rut ${amount:N0} qua app", $"Phi ${fee} - khong can toi ATM", (Action)(() => MobileWithdraw(a))));
-                }
-            l.Add(Tuple.Create("Moi ngay", $"Lai {_interestPercent:0.##}% - chi phi sinh hoat ${_livingCost}", (Action)null));
-            return l;
-        }
-
-        private int MobileFee(int amount) => Math.Max(10, (int)(amount * _mobileFeePercent / 100f));
+        private int MobileFee(int amount) => BuckRules.Fee(amount, _mobileFeePercent, 10);
 
         private void MobileWithdraw(int amount)
         {
@@ -232,6 +221,7 @@ namespace Economy
             if (_bank < amount + fee) { Notification.Show("~r~So du khong du."); return; }
             _bank -= amount + fee;
             Game.Player.Money += amount;
+            Log(-(amount + fee), "Rut qua app");
             Save();
             Notification.Show($"Da rut ~g~${amount:N0}~s~ qua app (phi ${fee}).");
         }
@@ -397,17 +387,20 @@ namespace Economy
             if (day == _lastDay) return;
             _lastDay = day;
 
-            int interest = (int)(_bank * _interestPercent / 100f);
-            _bank += interest;
+            // Chỉ tiền TIẾT KIỆM có lãi (tài khoản chính dùng để thanh toán, không lãi)
+            int interest = BuckRules.DailyInterest(_savings, _interestPercent);
+            _savings += interest;
+            if (interest > 0) Log(interest, "Lai tiet kiem");
 
             int cost = _livingCost;
             int fromBank = Math.Min(cost, _bank);
             _bank -= fromBank;
             int fromCash = Math.Min(cost - fromBank, Game.Player.Money);
             Game.Player.Money -= fromCash;
+            if (fromBank > 0) Log(-fromBank, "Chi phi sinh hoat");
             Save();
 
-            Notification.Show($"~b~Ngay moi~s~~n~Lai ngan hang: ~g~+${interest:N0}~s~~n~Chi phi sinh hoat: ~r~-${cost:N0}");
+            Notification.Show($"~b~Ngay moi~s~~n~Lai tiet kiem: ~g~+${interest:N0}~s~~n~Chi phi sinh hoat: ~r~-${cost:N0}");
         }
 
         private void HandleMuggers(Ped player)

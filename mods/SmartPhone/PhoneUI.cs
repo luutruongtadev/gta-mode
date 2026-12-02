@@ -189,8 +189,16 @@ namespace SmartPhone
                     else if (_sel < _items.Count && _items[_sel].Item3 != null)
                     {
                         Action act = _items[_sel].Item3;
+                        string firstBefore = _items.Count > 0 ? _items[0].Item1 : null;
+                        int countBefore = _items.Count;
                         act();
-                        if (_open && _current != null) RefreshItems();
+                        if (_open && _current != null)
+                        {
+                            RefreshItems();
+                            // App tự chuyển trang (vd. BuckUp: Gui tien -> danh sách) thì chọn lại dòng đầu
+                            string firstAfter = _items.Count > 0 ? _items[0].Item1 : null;
+                            if (firstAfter != firstBefore || _items.Count != countBefore) { _sel = 0; _scroll = 0; }
+                        }
                     }
                     break;
                 default: return;

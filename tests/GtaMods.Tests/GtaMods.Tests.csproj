@@ -31,5 +31,6 @@
     <Compile Include="..\..\mods\Backpack\BagRules.cs" Link="Linked\BagRules.cs" />
     <Compile Include="..\..\mods\Valuables\ValuableRules.cs" Link="Linked\ValuableRules.cs" />
     <Compile Include="..\..\mods\Focus\FocusRules.cs" Link="Linked\FocusRules.cs" />
+    <Compile Include="..\..\mods\Economy\BuckRules.cs" Link="Linked\BuckRules.cs" />
   </ItemGroup>
 </Project>

@@ -492,16 +492,23 @@ Tắt từng phần trong `Focus.ini`: đánh dấu mục tiêu, dấu màu, hi�
 
 - **Tìm ATM**:
   - Các cây ATM trong khoảng 150m quanh bạn tự hiện biểu tượng **$ xanh** trên bản đồ thu nhỏ.
-  - App **Ngân hàng** (F2) có mục **"Tim ATM gan nhat"**: dò trong 500m và chỉ đường tới cây gần nhất.
+  - App **BuckUp** (F2 → "Tien mat & ATM") có mục **"Tim ATM gan nhat"**: dò trong 500m và chỉ đường tới cây gần nhất.
   - Rút tiền **qua app** cũng được, không cần tới ATM: mất 2% phí, tối thiểu $10. Tắt được trong `Economy.ini`.
 - Số tiền hiện ở góc màn hình là **tiền mặt**. Phần còn lại nằm trong **ngân hàng**, hiện ngay bên dưới dạng `NH $...`.
 - Lần đầu cài mod, tiền vượt quá $500 sẽ được chuyển vào ngân hàng. Mua đồ chỉ trừ tiền mặt, nên bạn phải **ra ATM** (bấm E) để rút tiền. Mỗi lần rút mất $5.
 - Chết thì **rơi 50% tiền mặt** tại chỗ. Bạn có 5 phút để quay lại nhặt.
-- Mỗi ngày trong game: trừ **chi phí sinh hoạt** và cộng **lãi ngân hàng**.
+- Mỗi ngày trong game: trừ **chi phí sinh hoạt** và cộng **lãi tiết kiệm** (chỉ tiền trong mục Tiết kiệm của BuckUp mới có lãi).
+- **App BuckUp** (điện thoại F2) – ví điện tử / ngân hàng di động, kiểu app chuyển tiền của GTA 6:
+  - Màn hình chính: **tài khoản chính** (dùng thanh toán), **tiết kiệm**, tiền mặt, 3 giao dịch gần nhất.
+  - **Tiết kiệm**: chuyển qua lại miễn phí. Có lãi mỗi ngày (`InterestPercentPerDay`, mặc định 0,1%). Mod khác không trừ được tiền tiết kiệm.
+  - **Lịch sử**: 30 giao dịch gần nhất (nạp / rút ATM, rút qua app, thanh toán của mod khác, tiền nhận, chuyển khoản, lãi, sinh hoạt phí).
+  - **Gửi tiền / Nhận tiền** giữa Michael, Franklin và Trevor (chuyển thật giữa các tài khoản). Phí chuyển chỉnh ở `[BuckUp] TransferFeePercent` (mặc định 0).
+  - Tiền do mod khác chuyển vào (kinh doanh, giao đồ ăn, tài trợ MXH...) được ghi lịch sử và báo bằng tin nhắn điện thoại (`NotifyIncoming`).
+  - Không có "khóa tiền nóng" kiểu GTA 6.
 - Mang trên $5000 tiền mặt đi khu nguy hiểm ban đêm thì dễ bị **trấn lột**.
 - Michael, Franklin và Trevor mỗi người có tài khoản riêng. Dữ liệu lưu ở `scripts\Economy.data.ini`.
 
-> ⚠️ **Trước khi gỡ mod Economy, hãy ra ATM rút hết tiền ngân hàng về ví.** Nếu không, số tiền đó chỉ còn nằm trong file dữ liệu.
+> ⚠️ **Trước khi gỡ mod Economy, hãy ra ATM rút hết tiền ngân hàng về ví** (công cụ gỡ mod trả cả tiền tiết kiệm về ví). Nếu không, số tiền đó chỉ còn nằm trong file dữ liệu.
 
 ## Mod: SmartPolice (cảnh sát thông minh hơn)
 
@@ -526,7 +533,7 @@ Bấm **F2** để mở một **chiếc điện thoại thật** ở góc phải
   - **Việc làm**: giao hàng có giới hạn thời gian.
   - **Bản đồ**: hiện các cửa hàng trên bản đồ.
   - **Cài đặt**: đổi hình nền.
-- **Ứng dụng tự xuất hiện khi cài mod tương ứng**: **Grab** (XeOm), **MXH** (Social), **Phi vu** (Jobs), **Kinh doanh** (Business), **Ngân hàng** (Economy), **Thú cưng** (Pets).
+- **Ứng dụng tự xuất hiện khi cài mod tương ứng**: **Grab** (XeOm), **MXH** (Social), **Phi vu** (Jobs), **Kinh doanh** (Business), **BuckUp** (Economy), **Thú cưng** (Pets).
 - Chữ không dấu vì font của game. Biểu tượng là ô màu kèm chữ viết tắt, không thêm file ảnh.
 
 ## Mod: Social (mạng xã hội) – app MXH

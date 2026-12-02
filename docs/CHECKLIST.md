@@ -235,7 +235,7 @@
 | Hạng mục | Mức | TT | Ở đâu / ghi chú |
 |---|---|---|---|
 | Ứng dụng quản lý phương tiện | 🟢 | 🟨 | SmartPhone (gọi xe cá nhân) |
-| Ứng dụng ngân hàng | 🟢 | ✅ | App Ngân hàng (Economy) trong điện thoại F2 |
+| Ứng dụng ngân hàng | 🟢 | ✅ | App BuckUp (Economy) trong điện thoại F2: tài khoản chính + tiết kiệm có lãi, lịch sử 30 giao dịch, gửi / nhận tiền giữa 3 nhân vật |
 | Tin nhắn NPC theo sự kiện | 🟢 | ✅ | Hộp thư điện thoại: ông trùm (phi vụ), Grab, MXH |
 | Giao diện HUD kiểu GTA 6 | 🟡 | 🟨 | LeonidaHud: sao + icon nhận diện, súng, vòng súng, radio, banner rẽ (tiền / xe dùng HUD gốc). Radar bo góc / tròn, nhà hồng, icon pastel: công cụ LeonidaMapTool + hướng dẫn OpenIV (chưa kiểm chứng trong game) |
 | Mạng xã hội giả lập | 🟡 | ✅ | Social: NPC quay clip thật (dọa xóa được), tự quay clip dọc chấm độ hot, LIVE có chat + donate, reels toàn màn hình (máy quay tới nơi quay clip), fan xin chụp ảnh, người lạ nhận ra gọi cảnh sát, tai tiếng, tài trợ |
