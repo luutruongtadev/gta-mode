@@ -9,13 +9,17 @@ namespace LeonidaMapTool
         public readonly int Width, Height;
         public readonly byte[] Rgba; // R, G, B, A
         public int Mips = 1;        // số mip của file gốc (giữ nguyên khi ghi lại)
+        public DdsFormat Format = DdsFormat.Rgba; // định dạng của file gốc (ghi lại cùng định dạng)
 
         public Image32(int w, int h) { Width = w; Height = h; Rgba = new byte[w * h * 4]; }
     }
 
+    /// <summary>Định dạng ghi DDS. Game cần texture cùng định dạng nén như bản gốc (nhập bản không nén lớn gấp 4-8 lần có thể làm hỏng file .rpf).</summary>
+    internal enum DdsFormat { Rgba, Dxt1, Dxt5 }
+
     /// <summary>
     /// Đọc / ghi DDS. Đọc: DXT1 (BC1), DXT3 (BC2), DXT5 (BC3), không nén 32/24/8 bit (theo mặt nạ màu), cả dạng DX10.
-    /// Ghi: luôn là A8R8G8B8 không nén + đủ mip (OpenIV nhập được). Chỉ đọc mip lớn nhất.
+    /// Ghi: DXT1 / DXT5 (nén, giống bản gốc) hoặc A8R8G8B8, kèm chuỗi mip. Chỉ đọc mip lớn nhất.
     /// </summary>
     internal static class Dds
     {
@@ -61,9 +65,9 @@ namespace LeonidaMapTool
             var img = new Image32(width, height) { Mips = mips };
             if ((pfFlags & 0x4) != 0)
             {
-                if (four == FourDXT1) DecodeBlocks(r, img, 8, 1);
-                else if (four == FourDXT3) DecodeBlocks(r, img, 16, 3);
-                else if (four == FourDXT5) DecodeBlocks(r, img, 16, 5);
+                if (four == FourDXT1) { DecodeBlocks(r, img, 8, 1); img.Format = DdsFormat.Dxt1; }
+                else if (four == FourDXT3) { DecodeBlocks(r, img, 16, 3); img.Format = DdsFormat.Dxt5; }
+                else if (four == FourDXT5) { DecodeBlocks(r, img, 16, 5); img.Format = DdsFormat.Dxt5; }
                 else throw new NotSupportedException("Dinh dang nen chua ho tro: " + FourCC(four));
             }
             else DecodeMasks(r, img, (int)bits, rm, gm, bm, am, pfFlags);
@@ -211,37 +215,54 @@ namespace LeonidaMapTool
             using (var fs = File.Create(path)) Write(img, fs);
         }
 
-        /// <summary>Ghi A8R8G8B8 (byte B, G, R, A) + chuỗi mip thu nhỏ bằng trung bình 2x2.</summary>
-        public static void Write(Image32 img, Stream s)
+        /// <summary>Ghi theo img.Format: DXT1 / DXT5 (nén khối 4x4) hoặc A8R8G8B8 (byte B, G, R, A), kèm chuỗi mip thu nhỏ 2x2.</summary>
+        public static void Write(Image32 img, Stream s) => Write(img, s, img.Format);
+
+        public static void Write(Image32 img, Stream s, DdsFormat format)
         {
             int mips = Math.Max(1, Math.Min(img.Mips, MaxMips(img.Width, img.Height)));
+            bool packed = format != DdsFormat.Rgba;
+            int blockBytes = format == DdsFormat.Dxt1 ? 8 : 16;
             var w = new BinaryWriter(s);
             w.Write(Magic);
             w.Write(124u);
-            uint flags = 0x1 | 0x2 | 0x4 | 0x8 | 0x1000 | (mips > 1 ? 0x20000u : 0u); // caps, height, width, pitch, pixelformat, mipcount
+            // caps, height, width, pixelformat (+ pitch hoặc linearsize) (+ mipcount)
+            uint flags = 0x1 | 0x2 | 0x4 | 0x1000 | (packed ? 0x80000u : 0x8u) | (mips > 1 ? 0x20000u : 0u);
             w.Write(flags);
             w.Write(img.Height); w.Write(img.Width);
-            w.Write(img.Width * 4); // pitch
+            w.Write(packed ? Math.Max(1, (img.Width + 3) / 4) * Math.Max(1, (img.Height + 3) / 4) * blockBytes : img.Width * 4);
             w.Write(0); // depth
             w.Write(mips);
             for (int i = 0; i < 11; i++) w.Write(0);
-            w.Write(32u); w.Write(0x41u); w.Write(0u); w.Write(32u); // pf: size, RGB|ALPHAPIXELS, fourcc, bits
-            w.Write(0x00FF0000u); w.Write(0x0000FF00u); w.Write(0x000000FFu); w.Write(0xFF000000u);
+            if (packed)
+            {
+                w.Write(32u); w.Write(0x4u); w.Write(format == DdsFormat.Dxt1 ? FourDXT1 : FourDXT5);
+                w.Write(0u); w.Write(0u); w.Write(0u); w.Write(0u); w.Write(0u);
+            }
+            else
+            {
+                w.Write(32u); w.Write(0x41u); w.Write(0u); w.Write(32u); // pf: size, RGB|ALPHAPIXELS, fourcc, bits
+                w.Write(0x00FF0000u); w.Write(0x0000FF00u); w.Write(0x000000FFu); w.Write(0xFF000000u);
+            }
             w.Write(0x1000u | (mips > 1 ? 0x400008u : 0u)); // caps: TEXTURE (+ MIPMAP | COMPLEX)
             w.Write(0); w.Write(0); w.Write(0); w.Write(0);
 
             Image32 level = img;
             for (int m = 0; m < mips; m++)
             {
-                var row = new byte[level.Width * level.Height * 4];
-                for (int i = 0; i < level.Width * level.Height; i++)
+                if (packed) w.Write(DxtEncoder.Encode(level, format == DdsFormat.Dxt5));
+                else
                 {
-                    row[i * 4] = level.Rgba[i * 4 + 2];
-                    row[i * 4 + 1] = level.Rgba[i * 4 + 1];
-                    row[i * 4 + 2] = level.Rgba[i * 4];
-                    row[i * 4 + 3] = level.Rgba[i * 4 + 3];
+                    var row = new byte[level.Width * level.Height * 4];
+                    for (int i = 0; i < level.Width * level.Height; i++)
+                    {
+                        row[i * 4] = level.Rgba[i * 4 + 2];
+                        row[i * 4 + 1] = level.Rgba[i * 4 + 1];
+                        row[i * 4 + 2] = level.Rgba[i * 4];
+                        row[i * 4 + 3] = level.Rgba[i * 4 + 3];
+                    }
+                    w.Write(row);
                 }
-                w.Write(row);
                 if (m + 1 < mips) level = Half(level);
             }
             w.Flush();

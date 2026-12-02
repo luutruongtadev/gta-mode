@@ -24,6 +24,7 @@ namespace LeonidaMapTool
             try
             {
                 if (args.Length == 0) return Help();
+                _forceRgba = Has(args, "--rgba");
                 switch (args[0].ToLowerInvariant())
                 {
                     case "analyze": return Analyze(Arg(args, 1));
@@ -48,6 +49,7 @@ namespace LeonidaMapTool
             Console.WriteLine("  LeonidaMapTool pastel  <vao.dds | thu_muc_vao> <thu_muc_ra> [--amount 0.5] [--preview]");
             Console.WriteLine("  LeonidaMapTool mask    <ra.dds> [--like goc.dds | --size 256x256] [--shape rounded|circle] [--radius 0.12] [--preview]");
             Console.WriteLine("--preview: ghi them file .png de xem truoc.");
+            Console.WriteLine("File ra cung dinh dang nen voi file goc (DXT1 / DXT5). --rgba: ghi khong nen (lon hon 4-8 lan, khong nen dung).");
             return 2;
         }
 
@@ -147,13 +149,17 @@ namespace LeonidaMapTool
         private static int MaskCmd(string output, string[] args)
         {
             int w = 256, h = 256, rx = 0, ry = 0, rw = 0, rh = 0, mips = 0;
+            DdsFormat format = DdsFormat.Dxt5;
+            bool opaque = false;
             string like = Opt(args, "--like", null);
             if (like != null)
             {
                 if (string.Equals(Path.GetFullPath(like), Path.GetFullPath(output), StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("File ra phai khac file goc");
                 Image32 orig = Dds.Load(like);
-                w = orig.Width; h = orig.Height; mips = orig.Mips;
+                w = orig.Width; h = orig.Height; mips = orig.Mips; format = orig.Format;
+                opaque = true;
+                for (int i = 3; i < orig.Rgba.Length && opaque; i += 4) opaque = orig.Rgba[i] == 255;
                 // Giữ đúng vị trí / kích thước vùng radar của mặt nạ gốc, chỉ đổi hình dạng.
                 if (Recolor.WhiteBounds(orig, out rx, out ry, out rw, out rh))
                     Console.WriteLine("Vung radar trong mat na goc: x=" + rx + " y=" + ry + " rong=" + rw + " cao=" + rh);
@@ -168,6 +174,9 @@ namespace LeonidaMapTool
             if (rw <= 0 || rh <= 0) { rx = 0; ry = 0; rw = w; rh = h; }
             Image32 m = Recolor.Mask(w, h, Opt(args, "--shape", "rounded"), radius, rx, ry, rw, rh);
             if (mips > 0) m.Mips = mips; // cùng số mip với file gốc
+            m.Format = format;           // cùng định dạng nén với file gốc
+            // Mặt nạ gốc đặc (alpha 255, chỉ đen / trắng) thì giữ đặc: game đọc kênh màu, không có điểm trong suốt.
+            if (opaque) for (int i = 3; i < m.Rgba.Length; i += 4) m.Rgba[i] = 255;
             string dir = Path.GetDirectoryName(Path.GetFullPath(output));
             Directory.CreateDirectory(dir);
             Write(m, Path.GetFullPath(output), Has(args, "--preview"));
@@ -175,8 +184,12 @@ namespace LeonidaMapTool
             return 0;
         }
 
+        /// <summary>--rgba: ghi không nén (A8R8G8B8). Mặc định ghi cùng định dạng nén với file gốc.</summary>
+        private static bool _forceRgba;
+
         private static void Write(Image32 img, string path, bool preview)
         {
+            if (_forceRgba) img.Format = DdsFormat.Rgba;
             Dds.Save(img, path);
             if (preview) SavePng(img, Path.ChangeExtension(path, ".png"));
             Console.WriteLine("  " + Path.GetFileName(path));

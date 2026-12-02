@@ -47,6 +47,43 @@ internal static class MapToolTests
         check(ms.Length == 128 + 64 * 32 * 4 + 32 * 16 * 4 + 16 * 8 * 4 + 8 * 4 * 4, "du chuoi mip trong file");
         check(Dds.MaxMips(256, 128) == 9 && Dds.MaxMips(1, 1) == 1, "so mip toi da");
 
+        // Nén DXT1 / DXT5: đọc lại gần giống ảnh gốc, kích thước file đúng chuẩn
+        var grad = new Image32(64, 32) { Mips = 3 };
+        for (int yy = 0; yy < 32; yy++)
+            for (int xx = 0; xx < 64; xx++)
+            {
+                int o = (yy * 64 + xx) * 4;
+                grad.Rgba[o] = (byte)(xx * 4); grad.Rgba[o + 1] = (byte)(yy * 8); grad.Rgba[o + 2] = (byte)(255 - xx * 2);
+                grad.Rgba[o + 3] = (byte)(xx < 8 ? 0 : 255);
+            }
+        foreach (DdsFormat f in new[] { DdsFormat.Dxt1, DdsFormat.Dxt5 })
+        {
+            var ms2 = new MemoryStream();
+            Dds.Write(grad, ms2, f);
+            int bb = f == DdsFormat.Dxt1 ? 8 : 16;
+            check(ms2.Length == 128 + (16 * 8 + 8 * 4 + 4 * 2) * bb, "nen " + f + ": kich thuoc file + mip dung chuan");
+            ms2.Position = 0;
+            Image32 back2 = Dds.Read(ms2);
+            long err = 0; int cnt = 0; bool alphaOk = true;
+            for (int i = 0; i < 64 * 32; i++)
+            {
+                alphaOk &= (back2.Rgba[i * 4 + 3] >= 128) == (grad.Rgba[i * 4 + 3] >= 128);
+                if (grad.Rgba[i * 4 + 3] < 128) continue;
+                for (int k = 0; k < 3; k++) err += Math.Abs(back2.Rgba[i * 4 + k] - grad.Rgba[i * 4 + k]);
+                cnt += 3;
+            }
+            check(back2.Format == f && back2.Mips == 3, "nen " + f + ": doc lai dung dinh dang va so mip");
+            check(err / (double)cnt < 4.0, "nen " + f + ": sai so mau trung binh nho (" + (err / (double)cnt).ToString("0.00") + ")");
+            check(alphaOk, "nen " + f + ": giu dung vung trong suot");
+        }
+        var re = new MemoryStream();
+        Dds.Write(d1, re);
+        re.Position = 0;
+        Image32 d1b = Dds.Read(re);
+        long e1 = 0;
+        for (int i = 0; i < d1.Rgba.Length; i++) e1 += Math.Abs(d1.Rgba[i] - d1b.Rgba[i]);
+        check(d1.Format == DdsFormat.Dxt1 && d1b.Format == DdsFormat.Dxt1 && e1 / (double)d1.Rgba.Length < 3.0, "DXT1 goc ghi lai van la DXT1, gan nhu khong doi");
+
         Image32 m = Recolor.Mask(128, 128, "rounded", 0.2f);
         check(m.Rgba[3] == 0 && m.Rgba[(64 * 128 + 64) * 4 + 3] == 255 && m.Rgba[(64 * 128 + 1) * 4 + 3] > 200, "mat na bo goc: goc trong suot, giua va canh dac");
         Image32 c = Recolor.Mask(128, 128, "circle", 0f);

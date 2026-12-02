@@ -70,6 +70,14 @@ LeonidaMapTool pastel C:\LeonidaWork\blip_goc C:\LeonidaWork\blip_moi --amount 0
 ```
 `--amount` từ 0 đến 1: càng lớn càng nhạt. Phần đen / trắng của icon (viền, ký hiệu) giữ nguyên.
 
+## Lỗi "Failed zlib call" khi vào game
+
+Do `mods\update\update.rpf` bị hỏng hoặc chứa texture sai định dạng (thường là bản không nén của công cụ cũ).
+1. Xóa `mods\update\update.rpf` (hoặc chép đè bằng bản sao lưu) → game dùng lại bản gốc và vào được.
+   Không cần Verify game: Steam không kiểm tra thư mục `mods\`.
+2. Chép lại `update.rpf` gốc vào `mods\` (OpenIV → Copy to "mods" folder).
+3. Tạo lại texture bằng công cụ bản mới (ghi DXT như bản gốc), rồi nhập **từng nhóm một**: mặt nạ radar → vào game thử → ô bản đồ.
+
 ## Gỡ bỏ / làm lại
 
 - Xóa `mods\update\update.rpf` → game dùng lại bản gốc. Không ảnh hưởng save game.
@@ -80,5 +88,7 @@ LeonidaMapTool pastel C:\LeonidaWork\blip_goc C:\LeonidaWork\blip_moi --amount 0
 - Công cụ đọc DDS dạng DXT1 / DXT3 / DXT5, không nén (32 / 24 / 8 bit) và dạng DX10 của các định dạng đó.
   Chưa đọc được BC7: nếu báo lỗi BC7 thì xuất lại từ OpenIV sang định dạng khác.
 - `recolor` bỏ qua file bắt đầu bằng `radarmask`. Nếu log không có dòng `bo qua radarmasksm.dds` thì bạn đang dùng exe cũ: lấy bản build mới.
-- File ghi ra luôn là A8R8G8B8 không nén, có đủ mip (giữ số mip của file gốc). File lớn hơn bản nén nhưng OpenIV nhập được.
+- File ghi ra **cùng định dạng nén với file gốc** (DXT1 / DXT5, DXT3 ghi thành DXT5), cùng kích thước và số mip.
+  Bản cũ của công cụ ghi A8R8G8B8 không nén (lớn gấp 4-8 lần). Nhập các file đó vào game đã gây lỗi **`Failed zlib call`**.
+  `--rgba` vẫn ghi được dạng không nén nhưng không nên dùng.
 - Mặt nạ ghi RGB = alpha nên đúng dù game đọc kênh màu hay kênh alpha.
