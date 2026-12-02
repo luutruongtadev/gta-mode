@@ -22,7 +22,8 @@ namespace LeonidaHud
         private readonly List<int> _stationIndex = new List<int>();
         private float _wheelTimeScale, _cx, _cy;
         private bool _weaponOpen, _radioOpen, _slowed, _wheelBroken;
-        private int _wheelErrors;
+        private int _wheelErrors, _watchUntil, _forced;
+        private bool _tabWasDown, _slowWarned;
         private int _wheelSel, _radioSel;
         private string _selName = "", _selAmmo = "";
 
@@ -56,10 +57,30 @@ namespace LeonidaHud
             else if (!on && _slowed) { Function.Call(Hash.SET_TIME_SCALE, 1f); _slowed = false; }
         }
 
-        /// <summary>Chốt an toàn: không vòng nào mở mà thời gian vẫn chậm -> trả về bình thường.</summary>
+        /// <summary>
+        /// Chốt an toàn chống kẹt chậm thời gian sau khi bấm TAB / Q:
+        ///  - mod này không mở vòng nào mà vẫn đang chậm -> trả về bình thường;
+        ///  - trong 3 giây sau khi nhả TAB / Q, nếu thời gian của game vẫn chậm (do vòng gốc hoặc mod khác bị kẹt)
+        ///    thì ép về 1.0 (trừ khi Michael / Franklin đang dùng kỹ năng đặc biệt).
+        /// </summary>
         private void EnsureNormalTime()
         {
             if (_slowed && !_weaponOpen && !_radioOpen) SetSlow(false);
+
+            bool down = Game.IsKeyPressed(System.Windows.Forms.Keys.Tab) || Game.IsKeyPressed(System.Windows.Forms.Keys.Q)
+                        || Function.Call<bool>(Hash.IS_DISABLED_CONTROL_PRESSED, 0, CtrlWeaponWheel);
+            if (_tabWasDown && !down) _watchUntil = _now + 3000;
+            _tabWasDown = down;
+            if (down || _weaponOpen || _radioOpen || _now > _watchUntil) return;
+            if (Function.Call<bool>(Hash.IS_SPECIAL_ABILITY_ACTIVE, Game.Player, 0)) return;
+            if (Game.TimeScale >= 0.99f) return;
+            Function.Call(Hash.SET_TIME_SCALE, 1f);
+            if (++_forced > 60 && !_slowWarned)
+            {
+                // có script khác liên tục làm chậm lại -> báo cho người chơi
+                _slowWarned = true;
+                GTA.UI.Notification.Show("~y~LeonidaHud:~s~ co mod khac dang lam cham thoi gian sau khi bam TAB / Q. Kiem tra va go mod HUD / vong sung khac (vd. ViceInterface.dll).");
+            }
         }
 
         /// <summary>Gọi vòng chọn có bắt lỗi: lỗi thì đóng vòng, trả tốc độ thời gian; lỗi 3 lần thì tắt vòng (dùng vòng gốc của game).</summary>

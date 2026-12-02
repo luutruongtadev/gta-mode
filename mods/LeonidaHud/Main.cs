@@ -81,11 +81,30 @@ namespace LeonidaHud
             InitMoney();
             InitFuel();
             InitWheels();
+            DetectConflicts();
 
             Tick += Perf.Wrap(this, ModName, OnTick);
             KeyDown += Perf.WrapKey(ModName, OnKeyDown);
             Aborted += (s, e) => { CloseWheels(); Function.Call(Hash.SET_TIME_SCALE, 1f); SaveMoney(true); RemoveStationBlips(); };
         }
+
+        /// <summary>
+        /// Mod HUD khác cùng giữ phím TAB / Q (vd. ViceInterface) -> hai vòng chọn tranh nhau, game kẹt chậm thời gian.
+        /// Phát hiện thì tắt vòng súng / radio của mod này và báo người chơi.
+        /// </summary>
+        private void DetectConflicts()
+        {
+            for (int i = 0; i < ConflictDlls.Length; i++)
+            {
+                string path = System.IO.Path.Combine(BaseDirectory, ConflictDlls[i]);
+                if (!System.IO.File.Exists(path)) continue;
+                _wheelBroken = true;
+                Notification.Show("~y~LeonidaHud:~s~ phat hien " + ConflictDlls[i] + " - tat vong sung / radio cua LeonidaHud de tranh xung dot. Nen go mod do.");
+                return;
+            }
+        }
+
+        private static readonly string[] ConflictDlls = { "ViceInterface.dll" };
 
         private static int Clamp255(int v) => v < 0 ? 0 : v > 255 ? 255 : v;
 
