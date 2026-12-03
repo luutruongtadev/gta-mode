@@ -21,7 +21,7 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <!-- Code dùng chung (kênh liên lạc giữa các mod + tiện ích), biên dịch thẳng vào từng DLL (trừ công cụ chạy trên PC) -->
-    <Compile Include="$(MSBuildThisFileDirectory)shared\*.cs" Link="Shared\%(Filename)%(Extension)" Condition="'$(MSBuildProjectName)' != 'LeonidaMapTool'" />
+    <Compile Include="$(MSBuildThisFileDirectory)shared\*.cs" Link="Shared\%(Filename)%(Extension)" Condition="'$(MSBuildProjectName)' != 'LeonidaMapTool' And '$(MSBuildProjectName)' != 'BilingualText'" />
   </ItemGroup>
 
   <!-- Icon vật phẩm của kho đồ (tools/icons/make_item_icons.py) -> scripts\GtaModsItems\ (mod có túi đồ / cốp xe) -->

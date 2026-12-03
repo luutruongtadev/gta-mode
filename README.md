@@ -706,6 +706,15 @@ Cài: `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` (dụng cụ n�
 - Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ, xe do mod khác tạo, xe công vụ.
 - Thông số trong `[Theft]`, `[Tools]`, `[MiniGame]`, `[CarScan]` (độ khó mini-game, giá, thời gian giao hàng, vị trí quầy YouTool...).
 
+## Công cụ: BilingualText (phụ đề song ngữ Anh / Việt)
+
+Công cụ chạy trên PC, **không phải mod trong game**. Ghép chữ tiếng Anh gốc của game với gói Việt hóa (cộng đồng) để mỗi câu thoại / chữ nhiệm vụ hiện **tiếng Anh ở trên, tiếng Việt màu xám ở dưới**: vừa chơi vừa học tiếng Anh.
+
+- Chỉ ghép câu từ 3 từ trở lên, giữ nguyên menu (`global.gxt2`) để không tràn khung. Màu, thứ tự, số từ tối thiểu chỉnh bằng tùy chọn.
+- Không chứa chữ của Rockstar hay nhóm dịch: chỉ xử lý file `.gxt2` bạn tự xuất bằng OpenIV. Kết quả cài vào `mods\` bằng OpenIV (không đụng file gốc).
+- Cần gói Việt hóa đã cài (font tiếng Việt + 2 file ASI).
+- Hướng dẫn từng bước: [`docs/SONG_NGU.md`](docs/SONG_NGU.md). Gói: `BilingualText.zip`. **Chưa test với file thật của game.**
+
 ## Gói gộp: Leonida (dùng chung với ViceInterface)
 
 **Một DLL duy nhất** cho người dùng HUD ViceInterface: chỉ gồm những tính năng ViceInterface **không có**. **Chưa test trong game.**

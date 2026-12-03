@@ -32,6 +32,7 @@ internal static class Program
         FocusTests.Run(Check);
         BuckUpTests.Run(Check);
         TheftTests.Run(Check);
+        BilingualTests.Run(Check);
         SocialMediaTests.Run(Check);
         GridTests.Run(Check);
         PromptTests.Run(Check);

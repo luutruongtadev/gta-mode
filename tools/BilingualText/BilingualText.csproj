@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Công cụ chạy trên PC (Windows): ghép phụ đề song ngữ Anh / Việt cho GTA V. KHÔNG phải mod trong game. -->
+  <PropertyGroup>
+    <AssemblyName>BilingualText</AssemblyName>
+    <RootNamespace>BilingualText</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+  </PropertyGroup>
+  <Target Name="CopyBilingualTool" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DistDir)BilingualText" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

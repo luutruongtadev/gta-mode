@@ -31,6 +31,14 @@ if [[ -f "$rel/LeonidaMapTool/LeonidaMapTool.exe" ]]; then
   (cd "$stage" && zip -qr "$out/LeonidaMapTool.zip" LeonidaMapTool); rm -rf "$stage"
   echo "  LeonidaMapTool.zip"
 fi
+# Công cụ phụ đề song ngữ Anh / Việt (chạy trên PC, không chép vào scripts\)
+if [[ -f "$rel/BilingualText/BilingualText.exe" ]]; then
+  stage="$(mktemp -d)"; mkdir -p "$stage/BilingualText"
+  cp "$rel/BilingualText/BilingualText.exe" "$stage/BilingualText/"
+  cp "$root/docs/SONG_NGU.md" "$stage/BilingualText/HUONG_DAN.md"
+  (cd "$stage" && zip -qr "$out/BilingualText.zip" BilingualText); rm -rf "$stage"
+  echo "  BilingualText.zip"
+fi
 # File cấu hình chung riêng một gói (không nhét vào từng mod để tránh ghi đè bản bạn đã chỉnh)
 stage="$(mktemp -d)"; mkdir -p "$stage/scripts"
 cp "$root/config/GtaMods.ini" "$stage/scripts/"
