@@ -43,6 +43,15 @@ internal static class RegistryTests
         var mods = RegistryRules.ParseMods("11:3,x:1,12:-1,,23:14");
         check(mods.Count == 2 && mods[0].Key == 11 && mods[0].Value == 3 && mods[1].Key == 23 && RegistryRules.ParseInts("18,a,22").Count == 2,
               "doc chuoi do do, bo phan sai");
+        check(RegistryRules.SellPrice(10_000, 1000f, 1000f) == 10_000 && RegistryRules.SellPrice(10_000, 500f, 900f) == 5_000
+              && RegistryRules.SellPrice(10_000, -4000f, 1000f) == 4_000 && RegistryRules.SellPrice(-5, 1000f, 1000f) == 0, "gia xuong mua xe theo tinh trang");
+        RegistryRules.Forward(0f, out float fx, out float fy);
+        RegistryRules.Forward(90f, out float gx, out float gy);
+        check(Math.Abs(fx) < 1e-4 && Math.Abs(fy - 1f) < 1e-4 && Math.Abs(gx + 1f) < 1e-4 && Math.Abs(gy) < 1e-4, "huong tu heading (0 = bac, 90 = tay)");
+        check(RegistryRules.DecodeGeo(RegistryRules.EncodeGeo(481.5f, -1317.6f, 29.2f, 135f, 4.5f, -0.25f, -12345), out float x, out float y, out float z,
+                  out float h, out float dep, out float dz, out int mdl)
+              && Math.Abs(x - 481.5f) < 1e-3 && Math.Abs(y + 1317.6f) < 1e-3 && Math.Abs(h - 135f) < 1e-3 && Math.Abs(dz + 0.25f) < 1e-3 && mdl == -12345
+              && !RegistryRules.DecodeGeo("1,2", out x, out y, out z, out h, out dep, out dz, out mdl), "luu / doc vi tri xuong");
         check(RegistryRules.PaintNames.Length == RegistryRules.PaintIds.Length && RegistryRules.PaintIds[0] == -1, "bang mau son");
     }
 }

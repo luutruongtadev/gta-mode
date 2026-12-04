@@ -40,6 +40,41 @@ namespace VehicleTheft
         /// <summary>Phí lấy lại xe bị phá hủy: % giá xe, tối thiểu $500.</summary>
         public static int RecoverFee(int price, int percent) => Math.Max(500, Round50(Math.Max(0, price) * Math.Max(0, percent) / 100.0));
 
+        /// <summary>Giá xưởng mua xe: giá bán lại × tình trạng xe (máy / thân xe 0..1000, xe nát nhất còn 40%), làm tròn 50.</summary>
+        public static int SellPrice(int resale, float engineHealth, float bodyHealth)
+        {
+            float h = Math.Min(engineHealth, bodyHealth) / 1000f;
+            float f = h < 0.4f ? 0.4f : h > 1f ? 1f : h;
+            return Math.Max(0, Round50(Math.Max(0, resale) * f));
+        }
+
+        /// <summary>Vector hướng (x, y) từ heading của GTA (độ, 0 = bắc, ngược chiều kim đồng hồ).</summary>
+        public static void Forward(float headingDeg, out float x, out float y)
+        {
+            double a = headingDeg * Math.PI / 180.0;
+            x = (float)-Math.Sin(a);
+            y = (float)Math.Cos(a);
+        }
+
+        /// <summary>Lưu vị trí xưởng: "x,y,z,heading,sâu,nâng cửa,mẫu cửa".</summary>
+        public static string EncodeGeo(float x, float y, float z, float h, float depth, float doorZ, int model) =>
+            string.Join(",", F(x), F(y), F(z), F(h), F(depth), F(doorZ), model.ToString(CultureInfo.InvariantCulture));
+
+        public static bool DecodeGeo(string s, out float x, out float y, out float z, out float h, out float depth, out float doorZ, out int model)
+        {
+            x = y = z = h = depth = doorZ = 0f; model = 0;
+            if (string.IsNullOrEmpty(s)) return false;
+            string[] f = s.Split(',');
+            if (f.Length < 7) return false;
+            var ci = CultureInfo.InvariantCulture;
+            const NumberStyles ns = NumberStyles.Float;
+            return float.TryParse(f[0], ns, ci, out x) && float.TryParse(f[1], ns, ci, out y) && float.TryParse(f[2], ns, ci, out z)
+                   && float.TryParse(f[3], ns, ci, out h) && float.TryParse(f[4], ns, ci, out depth) && float.TryParse(f[5], ns, ci, out doorZ)
+                   && int.TryParse(f[6], NumberStyles.Integer, ci, out model);
+        }
+
+        private static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+
         /// <summary>Gỡ định vị: xe thường không có định vị; xe sang cần uy tín (đã đăng ký đủ số xe).</summary>
         public static bool CanRemoveTracker(Tier t, int registeredEver, int luxuryNeed) =>
             t != Tier.Luxury || registeredEver >= luxuryNeed;

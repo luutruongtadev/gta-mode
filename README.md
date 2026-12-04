@@ -30,7 +30,7 @@ mods/
   TrunkInventory/               kho đồ cốp xe & tủ ở nhà: vũ khí, đạn, tiền, vật phẩm
 core/GtaMods.Core/              thư viện Core dùng chung (Inventory, EventBus, SaveManager, NpcControl...)
   HuntingFishing/               săn bắn, lột da, câu cá, bán lấy tiền
-  VehicleTheft/                 trộm xe kiểu GTA 6: 3 mức bảo mật, Slim Jim, sao chép chìa, app CarScan, đăng ký xe
+  VehicleTheft/                 trộm xe kiểu GTA 6: 3 mức bảo mật, Slim Jim, sao chép chìa, app CarScan, xưởng đăng ký / bán xe
   QuickMask/                    mặt nạ đeo thật + vòng phụ kiện (giữ O), nối với hệ thống nhận diện
   PerfMonitor/                  bảng hiệu năng + benchmark (F10 / F11)
   ModManager/                   menu bật / tắt bộ mod trong game (F8)
@@ -133,7 +133,7 @@ Mỗi mod là **một bản riêng**, cần mod nào thì copy file của mod đ
 | WeaponSystem | `WeaponSystem.dll`, `WeaponSystem.ini`, `GtaMods.Core.dll` | T bảo dưỡng (ở cốp / nhà) |
 | TrunkInventory | `TrunkInventory.dll`, `TrunkInventory.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll`, thư mục `GtaModsItems\` | E sau đuôi xe · G tủ đồ ở nhà |
 | HuntingFishing | `HuntingFishing.dll`, `HuntingFishing.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E lột da · U câu cá · B còi gọi thú · I túi đồ |
-| VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` | E ở cửa lái xe khóa · N đập kính · M cạy khóa · app CarScan · E tại xưởng đăng ký xe |
+| VehicleTheft | `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll`, `LemonUI.SHVDN3.dll` | E ở cửa lái xe khóa · N đập kính · M cạy khóa · app CarScan · xưởng cửa cuốn: đăng ký / bán xe |
 | QuickMask | `QuickMask.dll`, `QuickMask.ini` | O đeo/tháo · giữ O vòng phụ kiện · Shift+O đổi mặt nạ |
 | PerfMonitor | `PerfMonitor.dll`, `PerfMonitor.ini` | F10 bảng hiệu năng · F11 benchmark · Shift+F11 benchmark đối chứng |
 | BankRobbery | `BankRobbery.dll`, `BankRobbery.ini`, `GtaMods.Core.dll` | chĩa súng trong Fleeca · giữ E ở quầy / két · PageUp đặt vị trí |
@@ -680,7 +680,7 @@ Các điểm thu mua có biểu tượng trên bản đồ. Đại lý thu mua �
 
 ## Mod: VehicleTheft (trộm xe kiểu GTA 6)
 
-Cài: `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` (dụng cụ nằm trong kho đồ chung). Có trong gói gộp **Leonida** (khi đó không cài `VehicleTheft.dll` riêng). **Chưa test trong game.**
+Cài: `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` (dụng cụ nằm trong kho đồ chung), `LemonUI.SHVDN3.dll` (menu xưởng). Có trong gói gộp **Leonida** (khi đó không cài `VehicleTheft.dll` riêng). **Chưa test trong game.**
 
 **Ba mức bảo mật** (theo lớp xe và giá ước tính từ tốc độ tối đa):
 
@@ -709,26 +709,44 @@ Cài: `VehicleTheft.dll`, `VehicleTheft.ini`, `GtaMods.Core.dll` (dụng cụ n�
 - Không ảnh hưởng tới **xe cá nhân** (có biểu tượng trên bản đồ), xe nhiệm vụ, xe do mod khác tạo, xe công vụ.
 - Thông số trong `[Theft]`, `[Tools]`, `[MiniGame]`, `[CarScan]` (độ khó mini-game, giá, thời gian giao hàng, vị trí quầy YouTool...).
 
-### Đăng ký xe (kiểu GTA 6)
+### Đăng ký / bán xe ở xưởng có cửa cuốn (kiểu GTA 6)
 
-Biến xe trộm thành **xe của bạn**, giống thợ máy đăng ký xe trong GTA 6. **Chưa test trong game.**
+Biến xe trộm thành **xe của bạn** hoặc **bán cho xưởng**, giống thợ máy trong GTA 6. Xưởng làm kiểu **nhà có cửa cuốn** như xưởng sơn / LS Customs của game. **Chưa test trong game.**
 
-- **Hai xưởng** (biểu tượng bình sơn màu xanh trên bản đồ): **Xưởng Hayes** (Los Santos, khu đông nam) và **Xưởng Sandy Shores**. Lái xe vào, **dừng hẳn**: chữ thao tác hiện ngay tại xưởng, mũi tên / lăn chuột để chọn, **E** để làm (còi xe được tắt trong lúc này).
-- Xe trộm:
-  - **MAU SON**: bấm E để đổi màu sơn sẽ dùng khi đăng ký (Giữ màu cũ, Đen, Bạc, Trắng, Đỏ, Cam, Vàng, Xanh lá, Xanh dương, Tím, Hồng).
-  - **DANG KY**: sơn lại, rửa xe, **gắn biển số mới**, xe thành xe của bạn (biểu tượng xe cá nhân màu xanh). **Lần đầu miễn phí**, sau đó 5% giá xe (tối thiểu $250).
-  - **Xưởng không nhận xe còn định vị.** Chọn **GO DINH VI** trước: Tầm trung $1,500 chờ 30 giây, Xe sang $6,000 chờ 60 giây (thanh tiến độ). Trong lúc chờ **định vị vẫn báo cảnh sát**; rời xe / ra khỏi xưởng / bị truy nã thì hủy và hoàn tiền.
-  - **Xe sang** chỉ gỡ định vị được khi bạn đã đăng ký ít nhất **3 xe** (uy tín với xưởng).
-- Xe đã đăng ký: **DOI BIEN SO** ($500), **SON LAI** (đổi màu ngay, miễn phí), **HUY DANG KY**.
-- Xưởng **từ chối** khi: đang bị truy nã, có cảnh sát trong 50m, xe chưa dừng, xe quá hỏng, xe nhiệm vụ / công vụ / xe cá nhân của game.
+- **Hai xưởng** (biểu tượng bình sơn màu xanh trên bản đồ): **Xưởng Hayes** (Los Santos) và **Xưởng Sandy Shores**.
+- **Cửa cuốn tự mở**: lái xe tới gần, nếu xưởng nhận xe thì cửa kéo lên; không nhận thì cửa đóng và hiện lý do (đang bị truy nã, có cảnh sát trong 50m, xe quá hỏng, xe nhiệm vụ / công vụ / xe cá nhân của game).
+- **Chạy qua cửa**: màn hình tối một chút, xe vào chỗ đậu bên trong, cửa đóng lại, **camera nhìn vào xe**, mở **menu kiểu LS Customs**:
+
+| Mục | Xe trộm | Xe của bạn |
+|---|---|---|
+| **Mau son chinh / phu** | Lướt qua là **xem trước ngay trên xe**. Chỉ giữ màu khi đăng ký | Đổi màu miễn phí, giữ khi rời xưởng |
+| **Go dinh vi** | Tầm trung $1,500 chờ 30 giây, xe sang $6,000 chờ 60 giây (thanh tiến độ, Backspace hủy và hoàn tiền). Trong lúc chờ **định vị vẫn báo cảnh sát**. Xe sang cần đã đăng ký đủ 3 xe | — |
+| **Dang ky xe** | Biển mới, xe thành xe của bạn. **Lần đầu miễn phí**, sau đó 5% giá xe. Xe còn định vị thì không đăng ký được | — |
+| **Doi bien so** | — | $500, biển cũ trong hồ sơ truy nã không còn khớp |
+| **Huy dang ky** | — | Xe thành xe thường |
+| **Ban xe** | Giá bán lại × tình trạng xe (xe nát còn 40%), nhận **tiền mặt**. Xưởng **không mua xe còn định vị** | Bán được, xe bị xóa khỏi danh sách |
+| **Roi xuong** | Xe trở về màu cũ | Giữ màu mới |
+
+  - Sau mỗi lần bán phải chờ **5 phút** mới bán tiếp (`SellCooldownMinutes`), để không trộm - bán liên tục.
+  - Backspace / Esc thoát menu = rời xưởng: cửa mở, xe ra ngoài quay đầu về phía đường, cửa tự đóng khi bạn đi xa.
 - **Xe của bạn** (tối đa 10, lưu theo **biển số** trong `GtaMods.save.ini`: mẫu xe, màu, đồ độ, biển):
   - Không bị khóa, không phải câu điện, không còn định vị.
   - App **CarScan** → mục **"Xe cua ban"**: **gọi xe** (xe chạy tới chỗ bạn sau ~15 giây), **tìm xe** đang ở ngoài, **lấy lại xe bị phá hủy** (3% giá xe, tối thiểu $500, sẵn sàng sau 3 phút), chỉ đường tới xưởng gần nhất.
   - Thẻ CarScan hiện "XE CUA BAN · DA DANG KY" khi quét xe của bạn; xe trộm hiện thêm tình trạng **đã bị báo mất** hay chưa.
-- **Biển số và hồ sơ truy nã** (RealisticWanted): đăng ký / đổi biển xong thì biển cũ trong hồ sơ không còn khớp, cảnh sát không nhận ra xe nữa.
 - **Cảnh sát quét biển** (mặc định **TẮT**, bật bằng `[Registry] PolicePlateScan=true`): lái xe trộm **đã bị báo mất** (báo động hú, có người thấy, cướp xe có người lái, định vị đã báo) gần cảnh sát (25m) thì có thể bị quét ra và truy nã 1 sao. Xe đã đăng ký thì an toàn.
-- Xe của mod **không bao giờ bị xóa**: xe cũ chỉ được bỏ ghim, game tự dọn khi bạn đi xa. Gọi lại mà xe cũ còn ở gần thì dùng lại xe đó.
-- Thông số và tọa độ hai xưởng trong `[Registry]`. **Tọa độ xưởng chưa kiểm tra trong game**: lệch thì sửa `Shop1X/Y/Z`, `Shop2X/Y/Z`.
+- Xe của bạn không bị xóa khi đổi / gọi xe khác (chỉ bỏ ghim, game tự dọn khi bạn đi xa). Chỉ xe đã **bán** cho xưởng mới bị xóa.
+
+**Đặt xưởng vào đúng tòa nhà (làm một lần):** cửa cuốn là vật thể của mod gắn vào khung cửa của một tòa nhà. Tọa độ mặc định **chưa kiểm tra trong game**, nên có thể cửa lơ lửng hoặc lệch. Chỉnh ngay trong game:
+
+1. Mở app **CarScan** → **"Chinh vi tri xuong"** (menu cài đặt).
+2. Chọn **Xuong** (Hayes / Sandy Shores). Có thể chọn **"Dat diem den toi xuong nay"** để đi tới đó.
+3. Đi bộ tới **giữa khung cửa** của một garage / nhà kho còn trống, **mặt hướng vào trong**, chọn **"Dat cua tai cho dang dung"**.
+4. Chỉnh **"Do sau cho dau xe"** (vòng tròn xanh là chỗ xe đậu, phải nằm trong nhà), **"Nang / ha cua"** cho mép dưới chạm đất, **"Mau cua cuon"** cho vừa khung, bấm **"Mo / dong cua (thu)"** để xem cửa kéo lên có lọt khung không.
+5. Vị trí được lưu trong `GtaMods.save.ini`. **"Ve vi tri mac dinh"** để bỏ. Không muốn dòng cài đặt trong app thì đặt `SetupInApp=false`.
+
+Không dùng xưởng thật của game (Pay 'n' Spray, LS Customs) vì script gốc của game sẽ bật menu riêng và tranh với mod.
+
+Cài bản riêng: thêm `LemonUI.SHVDN3.dll` (menu xưởng). Thông số trong `[Registry]`.
 
 ## Công cụ: BilingualText (phụ đề song ngữ Anh / Việt)
 
@@ -751,7 +769,7 @@ Cài: chép `Leonida.dll`, `Leonida.ini`, `LemonUI.SHVDN3.dll` và thư mục `G
 | Túi đeo: tăng sức chứa, vòng túi đồ (giữ I), túi dạng lưới, chỉnh vị trí túi (F7) | Backpack |
 | Cốp xe kiểu GTA 6: LOADOUT, đồ đạc, phá khóa (giữ E), tủ đồ ở nhà (G) | TrunkInventory |
 | Vác người (J), cất xác vào cốp, cướp ví (K), bắt quỳ (L), ngồi thụp (Ctrl) | CarryInteract |
-| Trộm xe kiểu GTA 6: 3 mức bảo mật, Slim Jim, sao chép chìa, đập kính (N), cạy khóa (M), app CarScan, **đăng ký xe** (2 xưởng) | VehicleTheft |
+| Trộm xe kiểu GTA 6: 3 mức bảo mật, Slim Jim, sao chép chìa, đập kính (N), cạy khóa (M), app CarScan, **xưởng cửa cuốn: đăng ký / bán xe** (2 xưởng) | VehicleTheft |
 | Súng dài đeo sau lưng (`[Visual] WeaponOnBack`) | bản độc lập, không cần WeaponSystem |
 
 | Không đưa vào (ViceInterface đã có) |

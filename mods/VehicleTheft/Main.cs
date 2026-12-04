@@ -155,7 +155,12 @@ namespace VehicleTheft
         {
             TickCarScanApp(); // ô app iFruit: mỗi frame, trước mọi lệnh return
             Ped player = ModUtil.PlayerPed;
-            if (player.IsDead || ModUtil.ShouldPause()) { CancelHotwire(); CancelDoorAction(); HideDoorPrompt(); return; }
+            if (player.IsDead || ModUtil.ShouldPause())
+            {
+                CancelHotwire(); CancelDoorAction(); HideDoorPrompt();
+                if (_regOn && _gState != GState.None) EndSession(false);
+                return;
+            }
 
             TickTools(player);
             TickCarScanCard(player);

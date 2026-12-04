@@ -6,5 +6,7 @@
   <ItemGroup>
     <!-- Cần GtaMods.Core.dll (kho đồ chung: Slim Jim, máy sao chép chìa nằm trong túi) -->
     <ProjectReference Include="..\..\core\GtaMods.Core\GtaMods.Core.csproj" />
+    <!-- Menu xưởng đăng ký xe (kiểu LS Customs): cần LemonUI.SHVDN3.dll trong scripts\ -->
+    <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
   </ItemGroup>
 </Project>
