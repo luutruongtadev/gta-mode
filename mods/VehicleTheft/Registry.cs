@@ -67,6 +67,7 @@ namespace VehicleTheft
 
             LoadRegistry();
             InitGarages();
+            InitLscHook();
         }
 
         private void ShutdownRegistry()

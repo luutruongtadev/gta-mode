@@ -38,6 +38,9 @@ namespace VehicleTheft
             public Vector3 Fwd => new Vector3(-(float)Math.Sin(Heading * Math.PI / 180.0), (float)Math.Cos(Heading * Math.PI / 180.0), 0f);
             public Vector3 Right => new Vector3(Fwd.Y, -Fwd.X, 0f);
             public Vector3 CarSpot => Pos + Fwd * Depth;
+            public bool HasExit;              // xưởng thật của game (LscHook): ra thì đặt xe ở điểm đường này
+            public Vector3 Exit;
+            public float ExitHeading;
         }
 
         private enum GState { None, Menu, Removing }
@@ -195,6 +198,7 @@ namespace VehicleTheft
             TickDoors(player, now);
             if (_setupMenu != null && _setupMenu.Visible) { DrawSetupMarkers(); return; }
             if (_gState != GState.None) { TickSession(player); return; }
+            if (TickLscHook(player, now)) return;
 
             Vehicle v = player.CurrentVehicle;
             Shop near = null;
@@ -295,12 +299,13 @@ namespace VehicleTheft
                 v.IsPositionFrozen = false;
             }
 
-            Vector3 outPos = s.Pos - s.Fwd * 6f;
+            Vector3 outPos = s.HasExit ? s.Exit : s.Pos - s.Fwd * 6f;
+            float outHeading = s.HasExit ? s.ExitHeading : s.Heading + 180f;
             if (sold)
             {
                 if (ModUtil.IsAlive(v) && player.CurrentVehicle == v) player.Task.WarpOutOfVehicle(v);
-                player.Position = outPos;
-                player.Heading = s.Heading + 180f;
+                player.Position = outPos + new Vector3(0f, 0f, 0.5f);
+                player.Heading = outHeading;
                 Yield(); // chờ người chơi ra khỏi xe hẳn rồi mới xóa xe
                 if (v != null && v.Exists())
                 {
@@ -311,7 +316,7 @@ namespace VehicleTheft
             else if (ModUtil.IsAlive(v))
             {
                 Function.Call(Hash.SET_ENTITY_COORDS_NO_OFFSET, v, outPos.X, outPos.Y, outPos.Z + 0.3f, false, false, false);
-                v.Heading = s.Heading + 180f;
+                v.Heading = outHeading;
                 Function.Call(Hash.SET_VEHICLE_ON_GROUND_PROPERLY, v, 5f);
                 Function.Call(Hash.SET_VEHICLE_ENGINE_ON, v, true, true, false);
             }
@@ -333,6 +338,7 @@ namespace VehicleTheft
         private void TickSession(Ped player)
         {
             if (!ModUtil.IsAlive(_gCar) || player.IsDead || player.CurrentVehicle != _gCar) { EndSession(false); return; }
+            if (_gShop.HasExit) SuppressLscScript(); // đang dùng menu mod trong LS Customs thật: không cho script gốc mở lại
             Function.Call(Hash.HIDE_HUD_AND_RADAR_THIS_FRAME);
             Game.DisableControlThisFrame(GTA.Control.VehicleExit);
             Game.DisableControlThisFrame(GTA.Control.VehicleHorn);

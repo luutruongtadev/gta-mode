@@ -744,7 +744,13 @@ Biến xe trộm thành **xe của bạn** hoặc **bán cho xưởng**, giống
 4. Chỉnh **"Do sau cho dau xe"** (vòng tròn xanh là chỗ xe đậu, phải nằm trong nhà), **"Nang / ha cua"** cho mép dưới chạm đất, **"Mau cua cuon"** cho vừa khung, bấm **"Mo / dong cua (thu)"** để xem cửa kéo lên có lọt khung không.
 5. Vị trí được lưu trong `GtaMods.save.ini`. **"Ve vi tri mac dinh"** để bỏ. Không muốn dòng cài đặt trong app thì đặt `SetupInApp=false`.
 
-Không dùng xưởng thật của game (Pay 'n' Spray, LS Customs) vì script gốc của game sẽ bật menu riêng và tranh với mod.
+**Nút phụ trong Los Santos Customs THẬT của game** (không sửa file nào của game):
+
+- Đang ở menu độ xe gốc của LS Customs, giữa trên màn hình hiện **"K: Dang ky / Ban xe / Go dinh vi (mod)"**.
+- Bấm **K**: mod **đóng menu gốc** (dừng script xưởng của game trong phiên chơi, trả lại camera / HUD / điều khiển) rồi mở **menu của mod** ngay tại chỗ (màu sơn, gỡ định vị, đăng ký, đổi biển, bán xe). Xưởng không nhận xe (bị truy nã, có cảnh sát gần...) thì menu gốc giữ nguyên và hiện lý do.
+- Rời menu mod: xe được đưa ra đường trước xưởng. Muốn độ xe tiếp thì chạy vào lại, game tự mở menu gốc như thường.
+- Không làm thêm mục vào chính menu gốc được (phải sửa script đã biên dịch của Rockstar, hỏng mỗi lần game cập nhật).
+- Chưa test trong game: nếu sau khi bấm K bị kẹt camera / kẹt cửa xưởng thì tắt bằng `[Registry] LsCustomsButton=false` và báo lại. Đổi phím: `LsCustomsKey`.
 
 Cài bản riêng: thêm `LemonUI.SHVDN3.dll` (menu xưởng). Thông số trong `[Registry]`.
 

@@ -237,6 +237,7 @@ namespace VehicleTheft
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
+            if (_regOn && e.KeyCode == _lscKey) _lscPressedAt = Game.GameTime;
             if (e.KeyCode != _smashKey && e.KeyCode != _pickKey) return;
             Ped player = ModUtil.PlayerPed;
             if (player.IsInVehicle() || player.IsDead || DoorBusy) return;
