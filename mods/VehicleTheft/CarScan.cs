@@ -25,7 +25,7 @@ namespace VehicleTheft
         private readonly WorldPrompt _card = new WorldPrompt();
 
         // Kết quả quét gần nhất (chuỗi dựng một lần lúc quét, không dựng mỗi frame)
-        private string _scanName, _scanTier, _scanLock, _scanAlarm, _scanTracker, _scanResale, _scanTool;
+        private string _scanName, _scanTier, _scanLock, _scanAlarm, _scanTracker, _scanResale, _scanTool, _scanStatus;
         private bool _scanEligible;
 
         private readonly List<Action> _scanActions = new List<Action>();
@@ -87,9 +87,21 @@ namespace VehicleTheft
             if (string.IsNullOrEmpty(_scanName) || _scanName == "NULL") _scanName = v.DisplayName;
             _scanEligible = Eligible(v);
             _card.Add("CARSCAN", null, true);
+            RegEntry mine = EntryOf(v);
+            if (mine != null)
+            {
+                _scanTier = "Xe cua ban";
+                _scanStatus = "Da dang ky · bien " + mine.Plate;
+                _scanLock = _scanAlarm = _scanTracker = _scanResale = _scanTool = null;
+                _card.Add(_scanName.ToUpperInvariant(), "XE CUA BAN");
+                _card.Add("DA DANG KY", "BIEN " + mine.Plate);
+                Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "SELECT", "HUD_FRONTEND_DEFAULT_SOUNDSET", true);
+                return;
+            }
             if (!_scanEligible)
             {
                 _scanTier = "Khong the trom";
+                _scanStatus = null;
                 _scanLock = _scanAlarm = _scanTracker = _scanResale = _scanTool = null;
                 _card.Add(_scanName.ToUpperInvariant(), "XE CA NHAN / NHIEM VU / CONG VU");
                 Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "ERROR", "HUD_FRONTEND_DEFAULT_SOUNDSET", true);
@@ -104,6 +116,7 @@ namespace VehicleTheft
             _scanTracker = st.Tracker ? "Co dinh vi" : "Khong dinh vi";
             _scanResale = "~$" + TheftRules.Resale(st.Price, st.Tier).ToString("N0");
             _scanTool = TheftRules.ToolHint(st.Tier, locked);
+            _scanStatus = st.Reported ? "Xe trom · da bi bao mat" : "Chua bi bao mat";
 
             _card.Add(_scanName.ToUpperInvariant(), _scanTier.ToUpperInvariant() + " · GIA ~$" + st.Price.ToString("N0"));
             _card.Add(_scanLock.ToUpperInvariant(), "KHOA", false, !locked);
@@ -111,6 +124,7 @@ namespace VehicleTheft
             _card.Add(_scanTracker.ToUpperInvariant(), "DINH VI", false, !st.Tracker);
             _card.Add(_scanResale, "GIA BAN LAI");
             _card.Add(_scanTool.ToUpperInvariant(), "DUNG CU");
+            if (_regOn) _card.Add(st.Reported ? "DA BI BAO MAT" : "CHUA BI BAO MAT", "TINH TRANG", false, !st.Reported);
             Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "SELECT", "HUD_FRONTEND_DEFAULT_SOUNDSET", true);
         }
 
@@ -142,17 +156,20 @@ namespace VehicleTheft
             else
             {
                 l.Add(Row(_scanName, _scanTier));
-                if (_scanEligible)
+                if (_scanLock == null && _scanStatus != null && !_scanEligible) l.Add(Row("Tinh trang", _scanStatus));
+                else if (_scanEligible)
                 {
                     l.Add(Row("Khoa", _scanLock));
                     l.Add(Row("Bao dong", _scanAlarm));
                     l.Add(Row("Dinh vi", _scanTracker));
                     l.Add(Row("Gia ban lai", _scanResale));
                     l.Add(Row("Dung cu", _scanTool));
+                    if (_regOn) l.Add(Row("Tinh trang", _scanStatus));
                 }
                 else l.Add(Row("Xe ca nhan / nhiem vu / cong vu", "Khong trom duoc"));
             }
             l.Add(Row("Quet lai", "Quet xe dang nhin, the hien tren xe", Scan));
+            AddRegistryRows(l);
 
             l.Add(Row("--- Do nghe", null));
             l.Add(Row("Dang co", $"Slim Jim x{ToolCount(ToolSlimJim)} · May sao chep: {(HasTool(ToolCloner) ? "co" : "chua")}"));

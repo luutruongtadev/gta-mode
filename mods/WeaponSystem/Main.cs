@@ -397,7 +397,7 @@ namespace WeaponSystem
                     Notification.Show("Bao duong bi gian doan.");
                     return;
                 }
-                ModUtil.HelpText($"Dang bao duong vu khi... {(end - Game.GameTime) / 1000f:0.0}s");
+                ProgressUI.Bar("DANG BAO DUONG VU KHI", 1f - (end - Game.GameTime) / 4000f);
                 Yield();
             }
 

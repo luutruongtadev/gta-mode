@@ -393,7 +393,7 @@ namespace RealisticWanted
 
             if (_state == State.Clean && callIn >= 0)
             {
-                text = $"~y~{_witnesses.Active.Count} nhan chung dang goi 911~s~ ({callIn / 1000f:0.0}s)~n~Chia sung de doa hoac chay khoi khu vuc";
+                text = $"~y~{_witnesses.Active.Count} nhan chung dang goi 911~s~~n~Chia sung de doa hoac chay khoi khu vuc";
             }
             else if (_state == State.Clean && ProfileActive && !_profileHudOff)
             {
@@ -406,7 +406,7 @@ namespace RealisticWanted
                 else if (Util.StarsGreyedOut())
                 {
                     text = _disguisedSince > 0
-                        ? $"~g~Dang cat duoi...~s~ {Math.Max(0, _disguiseLoseMs - (Game.GameTime - _disguisedSince)) / 1000f:0.0}s"
+                        ? "~g~Dang cat duoi..."
                         : "~o~Mat dau~s~ - doi xe hoac thay do de cat duoi";
                 }
                 else text = "~r~Canh sat co dac diem nhan dang cua ban";
@@ -432,7 +432,23 @@ namespace RealisticWanted
             }
             if (_hudText == null) return;
             _hud.Draw();
+            DrawProgressBars();
         }
+
+        /// <summary>Tiến độ dạng thanh (thay cho đếm giây bằng chữ): cuộc gọi 911 của nhân chứng, cắt đuôi khi mất dấu.</summary>
+        private void DrawProgressBars()
+        {
+            if (_state == State.Clean)
+            {
+                float call = _witnesses.NextCallProgress();
+                if (call >= 0f) ProgressUI.Bar("NHAN CHUNG GOI 911", call, CallColor);
+            }
+            else if (_state == State.Wanted && !_surrendering && _description != null && _disguisedSince > 0 && Util.StarsGreyedOut())
+                ProgressUI.Bar("DANG CAT DUOI", (Game.GameTime - _disguisedSince) / (float)Math.Max(1, _disguiseLoseMs), LoseColor);
+        }
+
+        private static readonly System.Drawing.Color CallColor = System.Drawing.Color.FromArgb(255, 240, 200, 60),
+            LoseColor = System.Drawing.Color.FromArgb(255, 90, 210, 120);
 
         // ------------------------------------------------------------------ tiện ích
 

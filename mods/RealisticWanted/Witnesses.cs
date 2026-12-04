@@ -30,7 +30,7 @@ namespace RealisticWanted
     {
         public Ped Ped;
         public Blip Blip;
-        public int CallDoneAt;
+        public int CallStartAt, CallDoneAt;
         public bool Intimidated;
     }
 
@@ -119,6 +119,7 @@ namespace RealisticWanted
             {
                 Ped = ped,
                 Blip = blip,
+                CallStartAt = Game.GameTime,
                 CallDoneAt = Game.GameTime + _rng.Next(_callMin, _callMax)
             });
         }
@@ -180,6 +181,18 @@ namespace RealisticWanted
             int min = int.MaxValue;
             for (int i = 0; i < _witnesses.Count; i++) if (_witnesses[i].CallDoneAt < min) min = _witnesses[i].CallDoneAt;
             return Math.Max(0, min - Game.GameTime);
+        }
+
+        /// <summary>Tiến độ 0..1 của cuộc gọi sắp xong nhất (-1 nếu không có ai đang gọi).</summary>
+        public float NextCallProgress()
+        {
+            int best = -1;
+            for (int i = 0; i < _witnesses.Count; i++)
+                if (best < 0 || _witnesses[i].CallDoneAt < _witnesses[best].CallDoneAt) best = i;
+            if (best < 0) return -1f;
+            Witness w = _witnesses[best];
+            int total = Math.Max(1, w.CallDoneAt - w.CallStartAt);
+            return Math.Min(1f, Math.Max(0f, (Game.GameTime - w.CallStartAt) / (float)total));
         }
 
         private void Report(bool byCop)

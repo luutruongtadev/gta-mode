@@ -31,6 +31,7 @@ namespace VehicleTheft
             public int Price;
             public bool Alarm, Tracker;
             public bool TrackerFired;
+            public bool Reported;    // đã bị báo mất (báo động hú, có người thấy, cướp xe có người lái, định vị đã báo)
         }
 
         private readonly Dictionary<int, CarState> _cars = new Dictionary<int, CarState>();
@@ -46,6 +47,7 @@ namespace VehicleTheft
         private int _nextScan;
         private Vehicle _near;
         private readonly TextElement _hud;
+        private static readonly Color PickColor = Color.FromArgb(255, 170, 110, 255), WireColor = Color.FromArgb(255, 255, 200, 60);
 
         // Xe trộm có định vị đang lái
         private Vehicle _trackedCar;
@@ -68,6 +70,7 @@ namespace VehicleTheft
             InitTools();
             InitDoorPrompt();
             InitCarScan();
+            InitRegistry();
 
             ModBus.SetFlag("VehicleTheft", true);
             Tick += Perf.Wrap(this, "VehicleTheft", OnTick);
@@ -78,6 +81,7 @@ namespace VehicleTheft
                 ShutdownDoorPrompt();
                 ShutdownTools();
                 ShutdownCarScan();
+                ShutdownRegistry();
             };
         }
 
@@ -94,9 +98,10 @@ namespace VehicleTheft
         private static int PriceOf(Vehicle v) =>
             TheftRules.EstimatePrice((int)v.ClassType, Function.Call<float>(Hash.GET_VEHICLE_MODEL_ESTIMATED_MAX_SPEED, v.Model.Hash));
 
-        private static bool Eligible(Vehicle v)
+        private bool Eligible(Vehicle v)
         {
             if (v == null || !v.Exists() || v.IsDead) return false;
+            if (IsRegistered(v)) return false;                                            // xe đã đăng ký của bạn
             switch (v.ClassType)
             {
                 case VehicleClass.Cycles:
@@ -154,11 +159,12 @@ namespace VehicleTheft
 
             TickTools(player);
             TickCarScanCard(player);
+            TickRegistry(player);
 
             Vehicle current = player.CurrentVehicle;
             if (current != _lastVehicle)
             {
-                if (current != null && current.Driver == player) OnEnteredDriverSeat(current);
+                if (current != null && current.Driver == player) { RegistryOnEntered(current); OnEnteredDriverSeat(current); }
                 if (current == null) { CancelHotwire(); _trackedCar = null; }
                 _lastVehicle = current;
             }
@@ -205,6 +211,7 @@ namespace VehicleTheft
             if (st != null && !st.TrackerFired)
             {
                 st.TrackerFired = true;
+                st.Reported = true;
                 Notification.Show("~r~Xe co dinh vi!~s~ Canh sat dang nhan vi tri. Bo xe hoac chay that xa.");
             }
             ModBus.ReportCrime("Xe trom bi dinh vi", 1, v.Position, true);
@@ -247,10 +254,14 @@ namespace VehicleTheft
             if (st.Alarm)
             {
                 TriggerAlarm(v);
+                st.Reported = true;
                 ModBus.ReportCrime("Dap kinh trom xe", 1, v.Position, false);
             }
             else if (ModUtil.Rng.Next(100) < _smashWitnessChance / 2)
+            {
+                st.Reported = true;
                 ModBus.ReportCrime("Dap kinh trom xe", 1, v.Position, false);
+            }
         }
 
         private void Lockpick(Ped player, Vehicle v, CarState st)
@@ -288,9 +299,7 @@ namespace VehicleTheft
                         return;
                     }
                 }
-                int pct = (Game.GameTime - start) * 100 / pickMs;
-                _hud.Caption = $"Dang cay khoa... ~b~{pct}%~s~  (Backspace: bo)";
-                _hud.Draw();
+                ProgressUI.WorldRing(DoorPos(v), (Game.GameTime - start) / (float)pickMs, PickColor, "CAY KHOA · Backspace: bo");
                 Yield();
             }
 
@@ -312,9 +321,14 @@ namespace VehicleTheft
             if (st.Alarm)
             {
                 TriggerAlarm(v);
+                st.Reported = true;
                 ModBus.ReportCrime(crime, 1, v.Position, false);
             }
-            else if (ModUtil.Rng.Next(100) < 30) ModBus.ReportCrime(crime, 1, v.Position, false);
+            else if (ModUtil.Rng.Next(100) < 30)
+            {
+                st.Reported = true;
+                ModBus.ReportCrime(crime, 1, v.Position, false);
+            }
         }
 
         private static void Unlock(Vehicle v, CarState st, bool keyCopied)
@@ -329,6 +343,8 @@ namespace VehicleTheft
         private void OnEnteredDriverSeat(Vehicle v)
         {
             CarState st = StateOf(v);
+            if (st == null && Eligible(v)) st = Decide(v);
+            if (st != null && !st.Parked && Eligible(v)) st.Reported = true; // cướp xe đang có người lái: chủ xe báo mất
             if (st == null || !st.Parked || !Eligible(v)) return;
             if (st.Hotwired)
             {
@@ -357,9 +373,8 @@ namespace VehicleTheft
             Function.Call(Hash.SET_VEHICLE_ENGINE_ON, v, false, true, true);
 
             int elapsed = Game.GameTime - _hotwireStart;
-            int pct = Math.Min(100, elapsed * 100 / _hotwireDuration);
-            _hud.Caption = _hotwireCopier ? $"Dang sao chep chia... ~p~{pct}%" : $"Dang cau dien... ~y~{pct}%";
-            _hud.Draw();
+            ProgressUI.Bar(_hotwireCopier ? "DANG SAO CHEP CHIA" : "DANG CAU DIEN", elapsed / (float)_hotwireDuration,
+                _hotwireCopier ? PickColor : WireColor);
             if (elapsed < _hotwireDuration) return;
 
             CarState st = StateOf(v);

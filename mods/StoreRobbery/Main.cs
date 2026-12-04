@@ -59,6 +59,7 @@ namespace StoreRobbery
         private Store _store;
         private Ped _clerk;
         private int _progressMs, _lastTick, _notAimingSince, _silentAlarmAt;
+        private static readonly Color RobColor = Color.FromArgb(255, 90, 210, 120);
         private bool _alarmed;
         private readonly List<Ped> _customers = new List<Ped>();
         private readonly TextElement _hud;
@@ -247,11 +248,12 @@ namespace StoreRobbery
                 }
             }
 
-            int pct = Math.Min(100, _progressMs * 100 / _robTimeMs);
-            _hud.Caption = aiming
-                ? $"Thu ngan dang bo tien vao tui... ~g~{pct}%"
-                : "~o~Chia sung vao thu ngan!~s~ Ho dang lien tuc lien nhin ban...";
-            _hud.Draw();
+            if (aiming) ProgressUI.Bar("THU NGAN DANG BO TIEN VAO TUI", _progressMs / (float)_robTimeMs, RobColor);
+            else
+            {
+                _hud.Caption = "~o~Chia sung vao thu ngan!~s~ Ho dang lien tuc lien nhin ban...";
+                _hud.Draw();
+            }
 
             if (_progressMs >= _robTimeMs) Payout(player);
         }

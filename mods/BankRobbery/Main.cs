@@ -217,7 +217,7 @@ namespace BankRobbery
             if (!_counterTaken && Counter(_bank).DistanceTo(player.Position) < 2.2f)
             {
                 hud += "~n~Giu ~b~E~s~ de lay tien quay";
-                if (holdE && HoldAction(4000, "Dang vet tien quay...")) TakeBag(BankRules.CounterCash(_rng), "tien quay");
+                if (holdE && HoldAction(4000, "DANG VET TIEN QUAY")) TakeBag(BankRules.CounterCash(_rng), "tien quay");
                 _counterTaken |= _counterBagTaken;
             }
 
@@ -226,7 +226,8 @@ namespace BankRobbery
             {
                 if (!_vaultOpen)
                 {
-                    hud += $"~n~Giu ~b~E~s~ de khoan ket ({_drilled / _drillSec * 100f:0}%)";
+                    hud += "~n~Giu ~b~E~s~ de khoan ket";
+                    if (_drilled > 0f) ProgressUI.WorldRing(Vault(_bank) + new Vector3(0f, 0f, 0.6f), _drilled / _drillSec, ProgressUI.DefaultAccent, holdE ? "DANG KHOAN KET" : null);
                     if (holdE)
                     {
                         _vaultTouched = true;
@@ -239,7 +240,7 @@ namespace BankRobbery
                 else if (_vaultBagsLeft > 0)
                 {
                     hud += $"~n~Giu ~b~E~s~ de lay tui tien ({_vaultBagsLeft} tui con lai)";
-                    if (holdE && HoldAction(5000, "Dang nhoi tien vao tui..."))
+                    if (holdE && HoldAction(5000, "DANG NHOI TIEN VAO TUI"))
                     {
                         if (TakeBag(BankRules.VaultBagValue(_rng), "tien trong ket")) _vaultBagsLeft--;
                     }
@@ -263,7 +264,7 @@ namespace BankRobbery
             {
                 if (!Game.IsControlPressed(GTA.Control.Context) || player.IsDead || player.IsRagdoll || player.Position.DistanceTo(start) > 1.5f) return false;
                 Game.DisableControlThisFrame(GTA.Control.Attack);
-                ModUtil.HelpText($"{text} {(end - Game.GameTime) / 1000f:0.0}s");
+                ProgressUI.Bar(text, 1f - (end - Game.GameTime) / (float)ms);
                 Yield();
             }
             return true;

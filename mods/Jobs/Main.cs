@@ -325,7 +325,7 @@ namespace Jobs
             while (Game.GameTime < end)
             {
                 if (!Game.IsControlPressed(GTA.Control.Context) || player.IsDead || player.Position.DistanceTo(rear) > 2.5f) return;
-                ModUtil.HelpText($"Dang lay tien... {(end - Game.GameTime) / 1000f:0.0}s");
+                ProgressUI.Bar("DANG LAY TIEN", 1f - (end - Game.GameTime) / 4000f);
                 Yield();
             }
             if (CashBags.Add(JobRules.VanBagValue(_rng), out string err)) { _bagsLeft--; Notification.Show($"~g~+1 tui tien~s~ ({_bagsLeft} con lai)."); }

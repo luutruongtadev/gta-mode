@@ -305,7 +305,7 @@ namespace Valuables
 
         private void UpdateSearch(Ped player)
         {
-            ModUtil.HelpText("Dang luc soat...");
+            ProgressUI.Bar("DANG LUC SOAT", 1f - (_searchUntil - Game.GameTime) / 2800f);
             if (_searchTarget == null || !_searchTarget.Exists() || player.Position.DistanceTo(_searchTarget.Position) > 4f) { EndSearch(false); return; }
             if (Game.GameTime >= _searchUntil) EndSearch(true);
         }

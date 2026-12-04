@@ -142,8 +142,9 @@ namespace Valuables
             if (_safe.Position.DistanceTo(player.Position) > 1.6f) { _crack = Math.Max(0f, _crack - 0.01f); return false; }
 
             bool holding = Game.IsControlPressed(GTA.Control.Context);
-            int pct = (int)(_crack * 100f);
-            ModUtil.HelpText(holding ? $"Dang pha ket... {pct}%" : $"Giu ~INPUT_CONTEXT~ de pha ket sat ({pct}%)");
+            if (!holding) ModUtil.HelpText("Giu ~INPUT_CONTEXT~ de pha ket sat");
+            if (holding || _crack > 0f)
+                ProgressUI.WorldRing(_safe.Position + new GTA.Math.Vector3(0f, 0f, 0.7f), _crack, ProgressUI.DefaultAccent, holding ? "DANG PHA KET" : null);
             if (!holding) { _lastCrackTick = 0; return true; }
 
             int now = Game.GameTime;

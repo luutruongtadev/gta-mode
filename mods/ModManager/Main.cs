@@ -28,7 +28,7 @@ namespace ModManager
             ("RealisticWanted", "Truy na: nhan chung, ho so, vung do, camera, 6 sao"),
             ("SmartPolice", "Canh sat: chot chan, dai dinh, bo dam"),
             ("StoreRobbery", "Cuop cua hang"),
-            ("VehicleTheft", "Trom xe kieu GTA 6: Slim Jim, sao chep chia, CarScan"),
+            ("VehicleTheft", "Trom xe kieu GTA 6: Slim Jim, sao chep chia, CarScan, dang ky xe"),
             ("QuickMask", "Deo / thao mat na nhanh"),
             ("LivelyNPC", "NPC song dong"),
             ("WildAnimals", "Thu hoang"),

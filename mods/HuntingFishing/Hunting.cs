@@ -220,7 +220,7 @@ namespace HuntingFishing
                     player.Task.ClearAll();
                     return false;
                 }
-                ModUtil.HelpText($"Dang lot da... {(end - Game.GameTime) / 1000f:0.0}s");
+                ProgressUI.Bar("DANG LOT DA", 1f - (end - Game.GameTime) / (float)Math.Max(1, durationMs));
                 Script.Yield();
             }
             player.Task.ClearAll();

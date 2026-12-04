@@ -33,6 +33,7 @@
     <Compile Include="..\..\mods\Focus\FocusRules.cs" Link="Linked\FocusRules.cs" />
     <Compile Include="..\..\mods\Economy\BuckRules.cs" Link="Linked\BuckRules.cs" />
     <Compile Include="..\..\mods\VehicleTheft\TheftRules.cs" Link="Linked\TheftRules.cs" />
+    <Compile Include="..\..\mods\VehicleTheft\RegistryRules.cs" Link="Linked\RegistryRules.cs" />
     <Compile Include="..\..\tools\BilingualText\Gxt2.cs" Link="Linked\Gxt2.cs" />
     <Compile Include="..\..\tools\BilingualText\Merge.cs" Link="Linked\BilingualMerge.cs" />
   </ItemGroup>
